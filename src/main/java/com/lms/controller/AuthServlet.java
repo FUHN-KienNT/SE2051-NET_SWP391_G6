@@ -7,15 +7,19 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet("/auth/*")
+@WebServlet(urlPatterns = {
+    "/login", "/register", "/forgot-password", "/logout",
+    "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/logout"
+})
 public class AuthServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String action = action(request);
-        if ("register".equals(action)) {
+        String path = request.getServletPath();
+
+        if (path.endsWith("/register")) {
             render(request, response, "auth/register");
-        } else if ("forgot-password".equals(action)) {
+        } else if (path.endsWith("/forgot-password")) {
             render(request, response, "auth/forgot-password");
         } else {
             render(request, response, "auth/login");
@@ -25,12 +29,6 @@ public class AuthServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
-        // TODO: Gọi AuthService sau khi schema account/password/reset được chốt.
-        redirect(request, response, "/auth/login");
-    }
-
-    private String action(HttpServletRequest request) {
-        String path = request.getPathInfo();
-        return path == null || path.isBlank() ? "login" : path.substring(1);
+        redirect(request, response, "/login");
     }
 }

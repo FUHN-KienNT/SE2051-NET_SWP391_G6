@@ -1,0 +1,48 @@
+/* LMS Project - Main Stylesheet */
+:root {
+    --primary-color: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --bg-color: #f8fafc;
+    --text-color: #1e293b;
+    --border-color: #e2e8f0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+}
+
+/* Header & Navbar */
+.navbar-brand span {
+    letter-spacing: -0.5px;
+}
+
+.nav-link {
+    transition: color 0.15s ease-in-out;
+}
+
+.nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+/* Hover effects */
+.hover-white {
+    transition: color 0.2s ease-in-out;
+}
+
+.hover-white:hover {
+    color: #ffffff !important;
+}
+
+/* Footer social buttons */
+footer .btn-outline-secondary {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+footer .btn-outline-secondary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
