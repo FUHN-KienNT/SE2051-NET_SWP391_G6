@@ -57,8 +57,8 @@
                                             <i class="bi bi-envelope"></i>
                                         </span>
                                         <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
-                                            name="email" placeholder="name@example.com"
-                                            value="<c:out value='${param.email}' />" required autofocus>
+                                            name="txtEmail" placeholder="name@example.com"
+                                            value="<c:out value='${not empty email ? email : (not empty param.txtEmail ? param.txtEmail : param.email)}' />" required autofocus>
                                     </div>
                                 </div>
 
@@ -77,7 +77,7 @@
                                             <i class="bi bi-lock"></i>
                                         </span>
                                         <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                            id="passwordInput" name="password" placeholder="Nhập mật khẩu" required>
+                                            id="passwordInput" name="txtPassword" placeholder="Nhập mật khẩu" required>
                                         <button class="btn btn-light border border-start-0 text-muted" type="button"
                                             id="togglePassword" title="Ẩn/Hiện mật khẩu">
                                             <i class="bi bi-eye"></i>
