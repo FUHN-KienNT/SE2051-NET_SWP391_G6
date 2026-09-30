@@ -36,13 +36,122 @@ body {
     color: #ffffff !important;
 }
 
-/* Footer social buttons */
-footer .btn-outline-secondary {
-    border-color: rgba(255, 255, 255, 0.2);
+/* ==========================================================================
+   Footer Styles & Responsive Mobile Scaling
+   ========================================================================== */
+.site-footer {
+    background-color: #0f172a !important; /* Premium slate dark */
+    color: #94a3b8;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-footer .btn-outline-secondary:hover {
-    background-color: var(--primary-color);
+.site-footer .footer-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #e2e8f0;
+    margin-bottom: 0.75rem;
+}
+
+.site-footer .footer-desc {
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+.site-footer .footer-links {
+    font-size: 0.875rem;
+}
+
+.site-footer .footer-links li {
+    padding: 0.2rem 0;
+}
+
+.site-footer .footer-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.15s ease-in-out;
+}
+
+.site-footer .footer-contact-item {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    padding: 0.2rem 0;
+}
+
+.site-footer .footer-contact-item a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.site-footer .social-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+}
+
+.site-footer .social-btn:hover {
+    background: var(--primary-color);
     border-color: var(--primary-color);
     color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.site-footer .footer-bottom {
+    font-size: 0.8125rem;
+    color: #64748b;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Mobile Responsive Optimization (<= 768px) */
+@media (max-width: 767.98px) {
+    .site-footer {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.25rem !important;
+    }
+
+    .site-footer .footer-title {
+        font-size: 0.75rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .site-footer .footer-desc {
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        margin-bottom: 0.6rem !important;
+    }
+
+    .site-footer .footer-links {
+        font-size: 0.8125rem;
+    }
+
+    .site-footer .footer-links li {
+        padding: 0.15rem 0;
+    }
+
+    .site-footer .footer-contact-item {
+        font-size: 0.8125rem;
+        padding: 0.15rem 0;
+    }
+
+    .site-footer .social-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .site-footer .footer-bottom {
+        font-size: 0.75rem;
+        padding-top: 0.6rem !important;
+        margin-top: 0.75rem !important;
+    }
 }
