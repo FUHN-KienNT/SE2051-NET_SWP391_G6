@@ -74,7 +74,7 @@ public class AuthServlet extends BaseServlet {
             throws ServletException, IOException {
         String email = request.getParameter("txtEmail");
         String password = request.getParameter("txtPassword");
-        
+
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             request.setAttribute("error", "Vui lòng nhập đầy đủ Email và Mật khẩu!");
             request.setAttribute("email", email);
@@ -98,6 +98,19 @@ public class AuthServlet extends BaseServlet {
         }
     }
 
+    private void handleRegister(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String emailRegister  = request.getParameter("txtEmail").trim();
+        String fullName = request.getParameter("txtName").trim();
+        String password = request.getParameter("txtPassword").trim();
+        if(!emailRegister.contains("@")){
+            request.setAttribute("emailError", "Please input correct email !");
+        }
+        if(password.length() < 8 ){
+            request.setAttribute("passwordError", "Please input password greater than 8 digits");
+        }
+    }
+
     private void handleLogout(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         HttpSession session = request.getSession(false);
@@ -106,5 +119,5 @@ public class AuthServlet extends BaseServlet {
         }
         redirect(request, response, "/home");
     }
-    
+
 }
