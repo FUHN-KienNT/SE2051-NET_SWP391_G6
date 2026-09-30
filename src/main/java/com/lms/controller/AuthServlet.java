@@ -13,8 +13,8 @@ import java.io.IOException;
 import java.util.Optional;
 
 @WebServlet(urlPatterns = {
-        "/login", "/register", "/forgot-password", "/logout",
-        "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/logout"
+    "/login", "/register", "/forgot-password", "/logout",
+    "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/logout"
 })
 public class AuthServlet extends BaseServlet {
 
@@ -53,14 +53,16 @@ public class AuthServlet extends BaseServlet {
 
         switch (path) {
             case "/login":
-
+            case "/auth/login":
                 handleLogin(request, response);
                 break;
             case "/register":
-                ;
+            case "/auth/register":
+                render(request, response, "auth/register");
                 break;
             case "/forgot-password":
-
+            case "/auth/forgot-password":
+                render(request, response, "auth/forgot-password");
                 break;
             default:
                 render(request, response, "/home");
@@ -70,8 +72,8 @@ public class AuthServlet extends BaseServlet {
 
     private void handleLogin(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String email = request.getParameter("txtEmail").trim();
-        String password = request.getParameter("txtPassword").trim();
+        String email = request.getParameter("txtEmail");
+        String password = request.getParameter("txtPassword");
 
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             request.setAttribute("error", "Vui lòng nhập đầy đủ Email và Mật khẩu!");
@@ -80,7 +82,7 @@ public class AuthServlet extends BaseServlet {
             return;
         }
 
-        Optional<User> userOpt = userDAO.findUser(email.trim(), password);
+        Optional<User> userOpt = userDAO.findUser(email.trim(), password.trim());
 
         if (userOpt.isPresent()) { // return True iff find map User
             User user = userOpt.get();
@@ -104,5 +106,4 @@ public class AuthServlet extends BaseServlet {
         }
         redirect(request, response, "/home");
     }
-
 }
