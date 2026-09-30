@@ -9,4 +9,8 @@ public abstract class DBContext {
     protected Connection openConnection() throws SQLException {
         return ConnectionManager.getConnection();
     }
+
+    protected Connection getConnection() throws SQLException {
+        return ConnectionManager.getConnection();
+    }
 }
