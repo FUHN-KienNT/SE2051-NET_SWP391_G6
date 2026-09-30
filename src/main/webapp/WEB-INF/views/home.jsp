@@ -10,7 +10,7 @@
                 <div class="container-fluid py-1">
                     <h2 class="h4 fw-bold text-primary mb-2">LMS - Learning Management System</h2>
                     <p class="col-md-9 text-muted mb-3 small">
-                        Nền tảng quản lý học tập và kiểm tra trực tuyến. Hệ thống MVC sẵn sàng tích hợp cơ sở dữ liệu
+                        Nền tảng quản lý học tập và kiểm trSSa trực tuyến. Hệ thống MVC sẵn sàng tích hợp cơ sở dữ liệu
                         PostgreSQL.
                     </p>
                     <div class="d-flex flex-wrap gap-2">
