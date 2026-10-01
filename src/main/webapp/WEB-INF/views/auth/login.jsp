@@ -57,8 +57,8 @@
                                             <i class="bi bi-envelope"></i>
                                         </span>
                                         <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
-                                            name="email" placeholder="name@example.com"
-                                            value="<c:out value='${param.email}' />" required autofocus>
+                                            name="txtEmail" placeholder="name@example.com"
+                                            value="<c:out value='${not empty email ? email : (not empty param.txtEmail ? param.txtEmail : param.email)}' />" required autofocus>
                                     </div>
                                 </div>
 
@@ -77,7 +77,7 @@
                                             <i class="bi bi-lock"></i>
                                         </span>
                                         <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                            id="passwordInput" name="password" placeholder="Nhập mật khẩu" required>
+                                            id="passwordInput" name="txtPassword" placeholder="Nhập mật khẩu" required>
                                         <button class="btn btn-light border border-start-0 text-muted" type="button"
                                             id="togglePassword" title="Ẩn/Hiện mật khẩu">
                                             <i class="bi bi-eye"></i>
@@ -126,6 +126,17 @@
                                     class="text-primary text-decoration-none fw-semibold ms-1">
                                     Đăng ký ngay
                                 </a>
+                            </div>
+
+                            <!-- Tài khoản kiểm thử (Mocktest) -->
+                            <div class="mt-4 pt-3 border-top">
+                                <p class="text-muted small mb-2 fw-semibold">Tài khoản test (email:pass - role):</p>
+                                <div class="bg-light p-2 rounded small text-secondary font-monospace" style="font-size: 12px; line-height: 1.7;">
+                                    admin@lms.com:admin123 - ADMIN<br>
+                                    manager@lms.com:manager123 - MANAGER<br>
+                                    expert@lms.com:expert123 - EXPERT<br>
+                                    student@lms.com:student123 - STUDENT
+                                </div>
                             </div>
                         </div>
 
