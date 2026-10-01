@@ -1,74 +1,103 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<jsp:include page="/WEB-INF/views/common/header.jsp">
-    <jsp:param name="title" value="Dashboard - LMS Admin" />
-</jsp:include>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - LMS</title>
 
-<main class="container my-5 flex-grow-1">
-    <div class="row g-4">
-        <!-- Sidebar -->
-        <div class="col-lg-3">
-            <jsp:include page="/WEB-INF/views/common/admin_sidebar.jsp">
-                <jsp:param name="active" value="dashboard" />
-            </jsp:include>
-        </div>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/admin.css">
+</head>
+<body>
 
-        <!-- Main Content -->
-        <div class="col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold text-primary mb-0">Dashboard</h2>
+<div class="admin-wrapper d-flex">
+    <jsp:include page="/WEB-INF/views/admin/common/admin_sidebar.jsp"/>
+
+    <div class="admin-main">
+        <jsp:include page="/WEB-INF/views/admin/common/admin_topbar.jsp"/>
+
+        <main class="admin-content">
+            <div class="page-heading">
+                <h4>Admin Dashboard</h4>
+                <p>Learning Management System overview.</p>
             </div>
-            
-            <div class="row g-4 mb-4">
-                <div class="col-md-4">
-                    <div class="card bg-primary text-white border-0 shadow-sm h-100">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="card-title mb-1 opacity-75">Tổng số User</h6>
-                                    <h2 class="mb-0 fw-bold">1,250</h2>
-                                </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                    <i class="bi bi-people fs-3"></i>
-                                </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-xl-4">
+                    <div class="admin-card p-3">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted small mb-2">
+                                    Total Users
+                                </p>
+                                <h3 class="fw-bold">${totalUsers}</h3>
+                            </div>
+                            <div class="admin-avatar"
+                                 style="background:#e7f0ff;color:#3978bd;">
+                                <i class="fa-solid fa-users"></i>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card bg-success text-white border-0 shadow-sm h-100">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="card-title mb-1 opacity-75">Tổng số Khóa học</h6>
-                                    <h2 class="mb-0 fw-bold">45</h2>
-                                </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                    <i class="bi bi-journal-bookmark fs-3"></i>
-                                </div>
+
+                <div class="col-md-6 col-xl-4">
+                    <div class="admin-card p-3">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="text-muted small mb-2">
+                                    Total Courses
+                                </p>
+                                <h3 class="fw-bold">${totalCourses}</h3>
                             </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card bg-info text-white border-0 shadow-sm h-100">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="card-title mb-1 opacity-75">Tổng số Setting</h6>
-                                    <h2 class="mb-0 fw-bold">12</h2>
-                                </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                    <i class="bi bi-gear fs-3"></i>
-                                </div>
+                            <div class="admin-avatar"
+                                 style="background:#e4f5eb;color:#36835a;">
+                                <i class="fa-solid fa-book-open"></i>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h6 class="fw-bold mb-0">Quick Access</h6>
+                </div>
+
+                <div class="admin-card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="${pageContext.request.contextPath}/admin/users"
+                           class="btn btn-outline-primary">
+                            <i class="fa-solid fa-users me-1"></i>
+                            Manage Users
+                        </a>
+
+                        <a href="${pageContext.request.contextPath}/admin/courses"
+                           class="btn btn-outline-primary">
+                            <i class="fa-solid fa-book me-1"></i>
+                            View Courses
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-</main>
+</div>
 
-<jsp:include page="/WEB-INF/views/common/footer.jsp" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const toggle = document.getElementById("sidebarToggle");
+    const sidebar = document.querySelector(".admin-sidebar");
+
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", () => {
+            sidebar.classList.toggle("show");
+        });
+    }
+</script>
+</body>
+</html>
