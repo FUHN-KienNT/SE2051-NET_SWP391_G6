@@ -127,6 +127,17 @@
                                     Đăng ký ngay
                                 </a>
                             </div>
+
+                            <!-- Tài khoản kiểm thử (Mocktest) -->
+                            <div class="mt-4 pt-3 border-top">
+                                <p class="text-muted small mb-2 fw-semibold">Tài khoản test (email:pass - role):</p>
+                                <div class="bg-light p-2 rounded small text-secondary font-monospace" style="font-size: 12px; line-height: 1.7;">
+                                    admin@lms.com:admin123 - ADMIN<br>
+                                    manager@lms.com:manager123 - MANAGER<br>
+                                    expert@lms.com:expert123 - EXPERT<br>
+                                    student@lms.com:student123 - STUDENT
+                                </div>
+                            </div>
                         </div>
 
                     </div>

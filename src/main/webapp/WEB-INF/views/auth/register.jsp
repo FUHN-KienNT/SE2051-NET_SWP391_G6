@@ -34,7 +34,7 @@
                                 </div>
                             </c:if>
 
-                            <!-- Thông báo thành công (nếu có từ đăng ký/đổi mk) -->
+                            
                             <c:if test="${not empty message}">
                                 <div class="alert alert-success alert-dismissible fade show d-flex align-items-center py-2 px-3 small rounded-3"
                                     role="alert">
@@ -47,7 +47,7 @@
                                 </div>
                             </c:if>
 
-                            <!-- Form Đăng Ký -->
+                            
                             <form method="post" action="${pageContext.request.contextPath}/register" novalidate>
                                 <!-- Hàng 1: Họ tên và Email (2 cột) -->
                                 <div class="row">
@@ -70,13 +70,13 @@
                                                 <i class="bi bi-envelope"></i>
                                             </span>
                                             <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
-                                                name="email" placeholder="name@example.com"
+                                                name="txtEmail" placeholder="name@example.com"
                                                 value="<c:out value='${param.email}' />" required>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Hàng 2: Mật khẩu và Xác nhận Mật khẩu (2 cột) -->
+                                
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="passwordInput" class="form-label small fw-semibold">Mật khẩu</label>

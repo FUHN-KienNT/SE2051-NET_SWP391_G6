@@ -18,13 +18,16 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
 
     @Override
     public Optional<User> findUser(String email, String password) {
-        
-        String sql = "SELECT user_id, role_id, full_name, email, password, status FROM \"user\" WHERE email = ? AND password = ?";
+        if (email == null || password == null) {
+            return Optional.empty();
+        }
+
+        String sql = "SELECT user_id, role_id, full_name, email, password, status FROM \"user\" WHERE LOWER(email) = LOWER(?) AND password = ?";
 
         try (Connection conn = openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, email);
+            ps.setString(1, email.trim());
             ps.setString(2, password);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -33,7 +36,18 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            try (Connection conn = openConnection();
+                 PreparedStatement ps = conn.prepareStatement("SELECT user_id, role_id, full_name, email, password, status FROM users WHERE LOWER(email) = LOWER(?) AND password = ?")) {
+                ps.setString(1, email.trim());
+                ps.setString(2, password);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return Optional.of(mapUser(rs));
+                    }
+                }
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
         }
         return Optional.empty();
     }
@@ -91,6 +105,56 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
         }
         return list;
     }
+    public boolean existsByEmail(String email) {
+        if (email == null) return false;
+        String sql = "SELECT 1 FROM \"user\" WHERE LOWER(email) = LOWER(?)";
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return true;
+            }
+        } catch (SQLException e) {
+            try (Connection conn = openConnection();
+                 PreparedStatement ps = conn.prepareStatement("SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)")) {
+                ps.setString(1, email.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) return true;
+                }
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        }
+        return false;
+    }
+
+    public boolean insert(User user) {
+        if (user == null) return false;
+        String sql = "INSERT INTO \"user\" (role_id, full_name, email, password, status) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, user.getRoleId() != null ? user.getRoleId() : 4L);
+            ps.setString(2, user.getFullName());
+            ps.setString(3, user.getEmail());
+            ps.setString(4, user.getPassword());
+            ps.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            try (Connection conn = openConnection();
+                 PreparedStatement ps = conn.prepareStatement("INSERT INTO users (role_id, full_name, email, password, status) VALUES (?, ?, ?, ?, ?)")) {
+                ps.setLong(1, user.getRoleId() != null ? user.getRoleId() : 4L);
+                ps.setString(2, user.getFullName());
+                ps.setString(3, user.getEmail());
+                ps.setString(4, user.getPassword());
+                ps.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+                return ps.executeUpdate() > 0;
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        }
+        return false;
+    }
+
     private User mapUser(ResultSet rs) throws SQLException {
         User user = new User();
         user.setUserId(rs.getLong("user_id"));
