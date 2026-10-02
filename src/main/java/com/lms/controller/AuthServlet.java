@@ -58,7 +58,7 @@ public class AuthServlet extends BaseServlet {
                 break;
             case "/register":
             case "/auth/register":
-                render(request, response, "auth/register");
+                handleRegister(request, response);
                 break;
             case "/forgot-password":
             case "/auth/forgot-password":
@@ -98,6 +98,60 @@ public class AuthServlet extends BaseServlet {
         }
     }
 
+    private void handleRegister(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        // Hỗ trợ đọc cả param từ name="txtName"/name="email" hoặc tiền tố txt
+        String fullName = request.getParameter("txtName");
+        String email = request.getParameter("email");
+        if (email == null) email = request.getParameter("txtEmail");
+
+        String password = request.getParameter("password");
+        if (password == null) password = request.getParameter("txtPassword");
+
+        String confirmPassword = request.getParameter("confirmPassword");
+        if (confirmPassword == null) confirmPassword = request.getParameter("txtConfirmPassword");
+
+        boolean agreeTerms = request.getParameter("agreeTerms") != null;
+
+        // 1. Đóng gói vào DTO
+        com.lms.dto.RegisterDTO registerDTO = new com.lms.dto.RegisterDTO(
+                fullName != null ? fullName.trim() : "",
+                email != null ? email.trim() : "",
+                password != null ? password : "",
+                confirmPassword != null ? confirmPassword : "",
+                agreeTerms
+        );
+
+        // 2. Validate bằng DTO
+        java.util.Map<String, String> errors = registerDTO.validate();
+
+        // Kiểm tra trùng email trong DB
+        if (errors.isEmpty() && userDAO.existsByEmail(registerDTO.getEmail())) {
+            errors.put("emailError", "Email này đã được đăng ký trong hệ thống!");
+        }
+
+        if (!errors.isEmpty()) {
+            // Đẩy lỗi đầu tiên vào "error" để alert hiện lên
+            request.setAttribute("error", errors.values().iterator().next());
+            request.setAttribute("errors", errors);
+            request.setAttribute("dto", registerDTO);
+            render(request, response, "auth/register");
+            return;
+        }
+
+        // 3. Chuyển đổi DTO -> Model User Entity để lưu DB
+        User newUser = registerDTO.toEntity();
+        boolean created = userDAO.insert(newUser);
+
+        if (created) {
+            request.setAttribute("message", "Đăng ký thành công! Vui lòng đăng nhập.");
+            render(request, response, "auth/login");
+        } else {
+            request.setAttribute("error", "Có lỗi xảy ra khi tạo tài khoản. Vui lòng thử lại!");
+            render(request, response, "auth/register");
+        }
+    }
+
     private void handleLogout(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         HttpSession session = request.getSession(false);
@@ -106,5 +160,5 @@ public class AuthServlet extends BaseServlet {
         }
         redirect(request, response, "/home");
     }
-    
+
 }
