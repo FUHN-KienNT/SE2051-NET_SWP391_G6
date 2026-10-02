@@ -11,158 +11,125 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Data Access Object cho thực thể User dựa trên bảng "user" trong ERD.
- * Cột: user_id (PK), role_id (FK), full_name, email, password, status
+ * .
+ *
+ *
  */
 public class UserDAO extends DBContext implements BaseDao<User, Long> {
 
-    @Override
-    public Optional<User> findUser(String email, String password) {
+    private static final String USER_COLUMNS = "user_id, role_id, full_name, email, password, status";
+
+    /**
+     *
+     */
+    public Optional<User> findByEmailAndPassword(String email, String password)
+            throws SQLException {
         if (email == null || password == null) {
             return Optional.empty();
         }
 
-        String sql = "SELECT user_id, role_id, full_name, email, password, status FROM \"user\" WHERE LOWER(email) = LOWER(?) AND password = ?";
+        String sql = "SELECT " + USER_COLUMNS
+                + " FROM \"user\""
+                + " WHERE LOWER(email) = LOWER(?)"
+                + " AND password = ?"
+                + " AND status = 'ACTIVE'";
 
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection connection = openConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
 
-            ps.setString(1, email.trim());
-            ps.setString(2, password);
+            statement.setString(2, password);
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapUser(rs));
-                }
-            }
-        } catch (SQLException e) {
-            try (Connection conn = openConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT user_id, role_id, full_name, email, password, status FROM users WHERE LOWER(email) = LOWER(?) AND password = ?")) {
-                ps.setString(1, email.trim());
-                ps.setString(2, password);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(mapUser(rs));
-                    }
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next()
+                        ? Optional.of(mapUser(resultSet))
+                        : Optional.empty();
             }
         }
-        return Optional.empty();
     }
 
     @Override
-    public Optional<User> findById(Long id) {
-        String sql = "SELECT user_id, role_id, full_name, email, password, status FROM \"user\" WHERE user_id = ?";
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    public Optional<User> findById(Long id) throws SQLException {
+        if (id == null) {
+            return Optional.empty();
+        }
 
-            ps.setLong(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapUser(rs));
-                }
-            }
-        } catch (SQLException e) {
-            try (Connection conn = openConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE user_id = ? OR id = ?")) {
-                ps.setLong(1, id);
-                ps.setLong(2, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(mapUser(rs));
-                    }
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
+        String sql = "SELECT " + USER_COLUMNS
+                + " FROM \"user\" WHERE user_id = ?";
+
+        try (Connection connection = openConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next()
+                        ? Optional.of(mapUser(resultSet))
+                        : Optional.empty();
             }
         }
-        return Optional.empty();
     }
 
     @Override
-    public List<User> findAll() {
-        List<User> list = new ArrayList<>();
-        String sql = "SELECT user_id, role_id, full_name, email, password, status FROM \"user\"";
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+    public List<User> findAll() throws SQLException {
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT " + USER_COLUMNS + " FROM \"user\" ORDER BY user_id";
 
-            while (rs.next()) {
-                list.add(mapUser(rs));
-            }
-        } catch (SQLException e) {
-            try (Connection conn = openConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM users");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapUser(rs));
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
+        try (Connection connection = openConnection();
+                PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                users.add(mapUser(resultSet));
             }
         }
-        return list;
+
+        return users;
     }
-    public boolean existsByEmail(String email) {
-        if (email == null) return false;
+
+    public boolean existsByEmail(String email) throws SQLException {
+        if (email == null || email.trim().isEmpty()) {
+            return false;
+        }
+
         String sql = "SELECT 1 FROM \"user\" WHERE LOWER(email) = LOWER(?)";
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim());
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return true;
-            }
-        } catch (SQLException e) {
-            try (Connection conn = openConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)")) {
-                ps.setString(1, email.trim());
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) return true;
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
+        try (Connection connection = openConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
             }
         }
-        return false;
     }
 
-    public boolean insert(User user) {
-        if (user == null) return false;
-        String sql = "INSERT INTO \"user\" (role_id, full_name, email, password, status) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, user.getRoleId() != null ? user.getRoleId() : 4L);
-            ps.setString(2, user.getFullName());
-            ps.setString(3, user.getEmail());
-            ps.setString(4, user.getPassword());
-            ps.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            try (Connection conn = openConnection();
-                 PreparedStatement ps = conn.prepareStatement("INSERT INTO users (role_id, full_name, email, password, status) VALUES (?, ?, ?, ?, ?)")) {
-                ps.setLong(1, user.getRoleId() != null ? user.getRoleId() : 4L);
-                ps.setString(2, user.getFullName());
-                ps.setString(3, user.getEmail());
-                ps.setString(4, user.getPassword());
-                ps.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
-                return ps.executeUpdate() > 0;
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
+    @Override
+    public boolean insert(User user) throws SQLException {
+        if (user == null) {
+            return false;
         }
-        return false;
+
+        String sql = "INSERT INTO \"user\""
+                + " (role_id, full_name, email, password, status)"
+                + " VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection connection = openConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, user.getRoleId() != null ? user.getRoleId() : 4L);
+            statement.setString(2, user.getFullName());
+            statement.setString(3, user.getEmail());
+            statement.setString(4, user.getPassword());
+            statement.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+            return statement.executeUpdate() == 1;
+        }
     }
 
-    private User mapUser(ResultSet rs) throws SQLException {
+    private User mapUser(ResultSet resultSet) throws SQLException {
         User user = new User();
-        user.setUserId(rs.getLong("user_id"));
-        user.setRoleId(rs.getLong("role_id"));
-        user.setFullName(rs.getString("full_name"));
-        user.setEmail(rs.getString("email"));
-        user.setPassword(rs.getString("password"));
-        user.setStatus(rs.getString("status"));
+        user.setUserId(resultSet.getLong("user_id"));
+        user.setRoleId(resultSet.getLong("role_id"));
+        user.setFullName(resultSet.getString("full_name"));
+        user.setEmail(resultSet.getString("email"));
+        user.setPassword(resultSet.getString("password"));
+        user.setStatus(resultSet.getString("status"));
         return user;
     }
 }

@@ -1,13 +1,13 @@
 package com.lms.dao;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 public interface BaseDao<T, ID> {
-    Optional<T> findById(ID id);
-    List<T> findAll();
+    Optional<T> findById(ID id) throws SQLException;
 
-    default Optional<T> findUser(String email, String password) {
-        return Optional.empty();
-    }
+    List<T> findAll() throws SQLException;
+
+    boolean insert(T entity) throws SQLException;
 }

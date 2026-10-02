@@ -29,7 +29,7 @@
                                     <div>
                                         <c:out value="${error}" />
                                     </div>
-                                    <button type="button" class="btn-close small" data-bs-dismiss="alert"
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
                                         aria-label="Close"></button>
                                 </div>
                             </c:if>
@@ -42,7 +42,7 @@
                                     <div>
                                         <c:out value="${message}" />
                                     </div>
-                                    <button type="button" class="btn-close small" data-bs-dismiss="alert"
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
                                         aria-label="Close"></button>
                                 </div>
                             </c:if>
@@ -59,7 +59,7 @@
                                             </span>
                                             <input type="text" class="form-control border-start-0 ps-1" id="nameInput"
                                                 name="txtName" placeholder="Nguyen Van A"
-                                                value="<c:out value='${param.name}' />" required autofocus>
+                                                value="<c:out value='${not empty userDTO ? userDTO.fullName : param.txtName}' />" required autofocus>
                                         </div>
                                     </div>
 
@@ -71,7 +71,7 @@
                                             </span>
                                             <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
                                                 name="txtEmail" placeholder="name@example.com"
-                                                value="<c:out value='${param.email}' />" required>
+                                                value="<c:out value='${not empty userDTO ? userDTO.email : param.txtEmail}' />" required>
                                         </div>
                                     </div>
                                 </div>
@@ -85,7 +85,7 @@
                                                 <i class="bi bi-lock"></i>
                                             </span>
                                             <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                                id="passwordInput" name="password" placeholder="Nhập mật khẩu" required>
+                                                id="passwordInput" name="txtPassword" placeholder="Nhập mật khẩu" required>
                                             <button class="btn btn-light border border-start-0 text-muted" type="button"
                                                 id="togglePassword" title="Ẩn/Hiện mật khẩu">
                                                 <i class="bi bi-eye"></i>
@@ -100,7 +100,7 @@
                                                 <i class="bi bi-shield-check"></i>
                                             </span>
                                             <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                                id="confirmPasswordInput" name="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                                                id="confirmPasswordInput" name="txtConfirmPassword" placeholder="Nhập lại mật khẩu" required>
                                             <button class="btn btn-light border border-start-0 text-muted" type="button"
                                                 id="toggleConfirmPassword" title="Ẩn/Hiện mật khẩu">
                                                 <i class="bi bi-eye"></i>
@@ -111,7 +111,8 @@
 
                                 <!-- Đồng ý điều khoản -->
                                 <div class="form-check mb-4">
-                                    <input class="form-check-input" type="checkbox" name="agreeTerms" id="agreeTerms" required>
+                                    <input class="form-check-input" type="checkbox" name="agreeTerms" id="agreeTerms"
+                                        <c:if test="${not empty userDTO and userDTO.agreeTerms}">checked</c:if> required>
                                     <label class="form-check-label small text-secondary" for="agreeTerms">
                                         Tôi đồng ý với <a href="#" class="text-primary text-decoration-none">Điều khoản sử dụng</a> và <a href="#" class="text-primary text-decoration-none">Chính sách</a>
                                     </label>
@@ -134,10 +135,10 @@
                                 </span>
                             </div>
 
-                            <!-- Đăng nhập bằng Google / FPT Mail -->
+                            <!-- Đăng nhập bằng Google -->
                             <div class="d-grid gap-2">
                                 <a href="#"
-                                    class="btn btn-outline-secondary btn-sm py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 text-secondary">
+                                    class="btn btn-outline-secondary google-auth-btn btn-sm py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 text-secondary">
                                     <i class="bi bi-google text-danger"></i>
                                     <span class="small fw-medium">Đăng ký bằng Google</span>
                                 </a>
