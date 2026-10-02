@@ -1,8 +1,8 @@
 package com.lms.controller;
 
 import com.lms.dao.UserDAO;
-import com.lms.dto.UserDetailDTO;
 import com.lms.model.User;
+import com.lms.model.Role;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -12,8 +12,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -22,17 +22,12 @@ public class UserServlet extends HttpServlet {
 
     private UserDAO userDAO;
 
-    private static final Set<Long> VALID_ROLES =
-            Set.of(1L, 2L, 3L, 4L);
-
-    private static final Set<String> VALID_STATUSES =
-            Set.of("ACTIVE", "INACTIVE", "LOCKED");
-
     @Override
     public void init() {
         userDAO = new UserDAO();
     }
 
+// GET: chỉ tải trang và điều hướng
     @Override
     protected void doGet(
             HttpServletRequest request,
@@ -47,80 +42,24 @@ public class UserServlet extends HttpServlet {
             } catch (SQLException ex) {
                 Logger.getLogger(UserServlet.class.getName()).log(Level.SEVERE, null, ex);
             }
-        } else {
-            try {
-                showUserList(request, response);
-            } catch (SQLException ex) {
-                Logger.getLogger(UserServlet.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-    }
-
-    private void showUserList(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
-
-        try {
-            request.setAttribute("users", userDAO.findAll());
-
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/user_list.jsp")
-                    .forward(request, response);
-
-        } catch (RuntimeException e) {
-            throw new ServletException(
-                    "Cannot load user list", e);
-        }
-    }
-
-    private void showUserDetail(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
-
-        String idParam = request.getParameter("id");
-
-        Long userId = parseId(idParam);
-
-        if (userId == null) {
-            response.sendError(
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Invalid user ID");
             return;
         }
 
-        try {
-            Optional<User> optionalUser = userDAO.findById(userId);
-
-            if (optionalUser.isEmpty()) {
-                response.sendError(
-                        HttpServletResponse.SC_NOT_FOUND,
-                        "User not found");
-                return;
-            }
-
-            UserDetailDTO dto =
-                    new UserDetailDTO(optionalUser.get());
-
-            request.setAttribute("userDetail", dto);
-
-            if ("1".equals(request.getParameter("updated"))) {
-                request.setAttribute(
-                        "successMessage",
-                        "User information updated successfully.");
-            }
+        if ("create".equals(action)) {
+            List<Role> roles = userDAO.findAllRoles();
+            request.setAttribute("roles", roles);
 
             request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/user_detail.jsp")
+                    "/WEB-INF/views/admin/user_create.jsp")
                     .forward(request, response);
-
-        } catch (RuntimeException e) {
-            throw new ServletException(
-                    "Cannot load user detail", e);
+            return;
         }
+
+        // Mặc định mở danh sách user
+        showUserList(request, response, "", null, "");
     }
 
+// POST: xử lý search, filter và tạo user
     @Override
     protected void doPost(
             HttpServletRequest request,
@@ -131,164 +70,229 @@ public class UserServlet extends HttpServlet {
 
         String action = request.getParameter("action");
 
-        if ("update".equals(action)) {
+        if ("search".equals(action)) {
+            String search = request.getParameter("search");
+            String roleParam = request.getParameter("roleId");
+            String status = request.getParameter("status");
+
+            Long roleId = null;
+
+            if (roleParam != null && !roleParam.isBlank()) {
+                try {
+                    roleId = Long.parseLong(roleParam);
+                    if (roleId <= 0) {
+                        response.sendError(
+                                HttpServletResponse.SC_BAD_REQUEST,
+                                "Invalid role ID");
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    response.sendError(
+                            HttpServletResponse.SC_BAD_REQUEST,
+                            "Invalid role ID");
+                    return;
+                }
+            }
+
+            if (status == null) {
+                status = "";
+            }
+
+            if (!status.isBlank()
+                    && !status.equals("ACTIVE")
+                    && !status.equals("INACTIVE")
+                    && !status.equals("LOCKED")) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Invalid status");
+                return;
+            }
+
+            showUserList(request, response, search, roleId, status);
+            return;
+        }
+
+        if ("create".equals(action)) {
             try {
-                updateUser(request, response);
+                createUser(request, response);
             } catch (SQLException ex) {
                 Logger.getLogger(UserServlet.class.getName()).log(Level.SEVERE, null, ex);
             }
-        } else {
-            response.sendError(
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Unsupported action");
+            return;
         }
+
+        response.sendError(
+                HttpServletResponse.SC_BAD_REQUEST,
+                "Unsupported action");
     }
 
-    private void updateUser(
+// Hiển thị danh sách và kết quả tìm kiếm
+    private void showUserList(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            String search,
+            Long roleId,
+            String status)
+            throws ServletException, IOException {
+
+        List<User> users = userDAO.searchUsers(
+                search, roleId, status);
+
+        List<Role> roles = userDAO.findAllRoles();
+
+        request.setAttribute("users", users);
+        request.setAttribute("roles", roles);
+
+        request.setAttribute("search", search == null ? "" : search);
+        request.setAttribute("roleId", roleId);
+        request.setAttribute("status", status == null ? "" : status);
+
+        request.getRequestDispatcher(
+                "/WEB-INF/views/admin/user_list.jsp")
+                .forward(request, response);
+    }
+
+// Hiển thị chi tiết user
+    private void showUserDetail(
             HttpServletRequest request,
             HttpServletResponse response)
             throws ServletException, IOException, SQLException {
 
-        Long userId = parseId(request.getParameter("userId"));
-
-        String fullName = trim(request.getParameter("fullName"));
-        String email = trim(request.getParameter("email"));
-        String roleParam = request.getParameter("roleId");
-        String status = request.getParameter("status");
-
-        Long roleId = parseId(roleParam);
-
-        UserDetailDTO dto = new UserDetailDTO();
-
-        dto.setUserId(userId);
-        dto.setFullName(fullName);
-        dto.setEmail(email);
-        dto.setRoleId(roleId);
-        dto.setStatus(status);
-
-        String error = validateUser(dto);
-
-        if (error != null) {
-            forwardWithError(request, response, dto, error);
-            return;
-        }
+        String idParam = request.getParameter("id");
 
         try {
-            Optional<User> existing = userDAO.findById(userId);
+            long id = Long.parseLong(idParam);
 
-            if (existing.isEmpty()) {
+            if (id <= 0) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Invalid user ID");
+                return;
+            }
+
+            Optional<User> optionalUser = userDAO.findById(id);
+
+            if (optionalUser.isEmpty()) {
                 response.sendError(
                         HttpServletResponse.SC_NOT_FOUND,
                         "User not found");
                 return;
             }
 
-            if (userDAO.existsByEmailExceptId(email, userId)) {
-                forwardWithError(
-                        request,
-                        response,
-                        dto,
-                        "This email is already used by another account.");
-                return;
+            User user = optionalUser.get();
+            request.setAttribute("user", user);
+
+            // Nếu UserDetailDto của bạn có các trường bổ sung,
+            // hãy chuyển User thành DTO tại đây.
+            request.getRequestDispatcher(
+                    "/WEB-INF/views/admin/user_detail.jsp")
+                    .forward(request, response);
+
+        } catch (NumberFormatException | NullPointerException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid user ID");
+        }
+    }
+
+// Tạo user mới
+    private void createUser(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException, SQLException {
+
+        String fullName = request.getParameter("fullName");
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
+        String roleParam = request.getParameter("roleId");
+        String status = request.getParameter("status");
+
+        fullName = fullName == null ? "" : fullName.trim();
+        email = email == null ? "" : email.trim();
+
+        Long roleId;
+
+        try {
+            roleId = Long.parseLong(roleParam);
+            if (roleId <= 0) {
+                throw new NumberFormatException();
             }
+        } catch (NumberFormatException | NullPointerException e) {
+            forwardCreateError(
+                    request, response,
+                    "Please select a valid role.");
+            return;
+        }
 
-            User user = existing.get();
+        if (fullName.isBlank()
+                || email.isBlank()
+                || password == null
+                || password.isBlank()) {
+            forwardCreateError(
+                    request, response,
+                    "Please fill in all required fields.");
+            return;
+        }
 
-            user.setFullName(fullName);
-            user.setEmail(email);
-            user.setRoleId(roleId);
-            user.setStatus(status);
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            forwardCreateError(
+                    request, response,
+                    "Invalid email address.");
+            return;
+        }
 
-            boolean updated = userDAO.updateUser(user);
+        if (userDAO.existsByEmail(email)) {
+            forwardCreateError(
+                    request, response,
+                    "Email already exists.");
+            return;
+        }
 
-            if (!updated) {
-                forwardWithError(
-                        request,
-                        response,
-                        dto,
-                        "Unable to update user information.");
-                return;
-            }
+        if (status == null || status.isBlank()) {
+            status = "ACTIVE";
+        }
 
+        if (!status.equals("ACTIVE")
+                && !status.equals("INACTIVE")
+                && !status.equals("LOCKED")) {
+            forwardCreateError(
+                    request, response,
+                    "Invalid account status.");
+            return;
+        }
+
+        User user = new User();
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPassword(password);
+        user.setRoleId(roleId);
+        user.setStatus(status);
+
+        boolean created = userDAO.insert(user);
+
+        if (created) {
             response.sendRedirect(
                     request.getContextPath()
-                    + "/admin/users?action=detail&id="
-                    + userId + "&updated=1");
-
-        } catch (RuntimeException e) {
-            log("Error updating user", e);
-
-            forwardWithError(
-                    request,
-                    response,
-                    dto,
-                    "An error occurred while updating the user.");
+                    + "/admin/users?created=1");
+        } else {
+            forwardCreateError(
+                    request, response,
+                    "Could not create user. Please try again.");
         }
     }
 
-    private String validateUser(UserDetailDTO user) {
-
-        if (user.getUserId() == null) {
-            return "Invalid user ID.";
-        }
-
-        if (user.getFullName() == null
-                || user.getFullName().isBlank()) {
-            return "Full name is required.";
-        }
-
-        if (user.getEmail() == null
-                || user.getEmail().isBlank()) {
-            return "Email is required.";
-        }
-
-        if (!user.getEmail().matches(
-                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-            return "Invalid email format.";
-        }
-
-        if (user.getRoleId() == null
-                || !VALID_ROLES.contains(user.getRoleId())) {
-            return "Invalid role.";
-        }
-
-        if (user.getStatus() == null
-                || !VALID_STATUSES.contains(user.getStatus())) {
-            return "Invalid account status.";
-        }
-
-        return null;
-    }
-
-    private void forwardWithError(
+    private void forwardCreateError(
             HttpServletRequest request,
             HttpServletResponse response,
-            UserDetailDTO dto,
             String message)
             throws ServletException, IOException {
 
-        request.setAttribute("userDetail", dto);
-        request.setAttribute("errorMessage", message);
+        request.setAttribute("error", message);
+        request.setAttribute("roles", userDAO.findAllRoles());
 
         request.getRequestDispatcher(
-                "/WEB-INF/views/admin/user_detail.jsp")
+                "/WEB-INF/views/admin/user_create.jsp")
                 .forward(request, response);
     }
 
-    private Long parseId(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        try {
-            long id = Long.parseLong(value);
-            return id > 0 ? id : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    private String trim(String value) {
-        return value == null ? null : value.trim();
-    }
 }

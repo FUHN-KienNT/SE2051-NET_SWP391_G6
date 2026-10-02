@@ -1,5 +1,6 @@
 package com.lms.dao;
 
+import com.lms.model.Role;
 import com.lms.model.User;
 
 import java.sql.Connection;
@@ -171,5 +172,82 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
         }
     }
 
-    
+    public List<Role> findAllRoles() {
+        List<Role> roles = new ArrayList<>();
+
+        String sql = "SELECT role_id, role_name FROM role ORDER BY role_id";
+
+        try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Role role = new Role();
+                role.setRoleId(rs.getLong("role_id"));
+                role.setRoleName(rs.getString("role_name"));
+                roles.add(role);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return roles;
+    }
+
+    public List<User> searchUsers(
+            String search,
+            Long roleId,
+            String status) {
+
+        List<User> users = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT user_id, role_id, full_name, email, password, status "
+                + "FROM \"user\" WHERE 1=1"
+        );
+
+        if (search != null && !search.trim().isEmpty()) {
+            sql.append(" AND (LOWER(full_name) LIKE LOWER(?) ");
+            sql.append(" OR LOWER(email) LIKE LOWER(?))");
+        }
+
+        if (roleId != null) {
+            sql.append(" AND role_id = ?");
+        }
+
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND status = ?");
+        }
+
+        sql.append(" ORDER BY user_id");
+
+        try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int index = 1;
+
+            if (search != null && !search.trim().isEmpty()) {
+                String keyword = "%" + search.trim() + "%";
+                ps.setString(index++, keyword);
+                ps.setString(index++, keyword);
+            }
+
+            if (roleId != null) {
+                ps.setLong(index++, roleId);
+            }
+
+            if (status != null && !status.isBlank()) {
+                ps.setString(index++, status);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    users.add(mapUser(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return users;
+    }
 }
