@@ -107,10 +107,12 @@ public class AuthServlet extends BaseServlet {
             session.setAttribute(AppConstants.AUTH_USER, user);
             session.setAttribute("user", user);
 
-            if ("EXPERT".equalsIgnoreCase(user.getRole()) || user.getRoleId() == 3) {
+            if ("EXPERT".equalsIgnoreCase(user.getRole()) || (user.getRoleId() != null && user.getRoleId() == 3)) {
                 redirect(request, response, "/expert/dashboard");
+            } else if ("ADMIN".equalsIgnoreCase(user.getRole()) || (user.getRoleId() != null && user.getRoleId() == 1)) {
+                redirect(request, response, "/admin/dashboard");
             } else {
-                redirect(request, response, "/home");
+                redirect(request, response, "/student/home");
             }
         } else {
             request.setAttribute("error", "Email hoặc mật khẩu không chính xác!");

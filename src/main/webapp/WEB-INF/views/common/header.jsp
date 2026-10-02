@@ -43,6 +43,11 @@
                                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary"
                                     href="${pageContext.request.contextPath}/expert/dashboard">
                             </c:when>
+                            <c:when
+                                test="${sessionScope.user.role == 'STUDENT' or sessionScope.user.roleId == 4 or sessionScope.account.role == 'Student' or sessionScope.account.role == 'STUDENT' or param.activeNav == 'home'}">
+                                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary"
+                                    href="${pageContext.request.contextPath}/student/home">
+                            </c:when>
                             <c:otherwise>
                                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary"
                                     href="${pageContext.request.contextPath}/home">
@@ -67,27 +72,34 @@
                                     <c:choose>
                                         <c:when
                                             test="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}">
-                                            <a class="nav-link px-3 active fw-medium"
+                                            <a class="nav-link px-3 active fw-semibold text-primary"
                                                 href="${pageContext.request.contextPath}/expert/dashboard">
-                                                <i class="bi bi-house-door me-1"></i>Trang chủ
+                                                <i class="bi bi-house-door-fill me-1"></i>Trang chủ
+                                            </a>
+                                        </c:when>
+                                        <c:when
+                                            test="${sessionScope.user.role == 'STUDENT' or sessionScope.user.roleId == 4 or sessionScope.account.role == 'Student' or sessionScope.account.role == 'STUDENT' or param.activeNav == 'home'}">
+                                            <a class="nav-link px-3 active fw-semibold text-primary"
+                                                href="${pageContext.request.contextPath}/student/home">
+                                                <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:when>
                                         <c:otherwise>
-                                            <a class="nav-link px-3 active fw-medium"
+                                            <a class="nav-link px-3 active fw-semibold text-primary"
                                                 href="${pageContext.request.contextPath}/home">
-                                                <i class="bi bi-house-door me-1"></i>Trang chủ
+                                                <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:otherwise>
                                     </c:choose>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link px-3 fw-medium"
+                                    <a class="nav-link px-3 fw-medium text-secondary"
                                         href="${pageContext.request.contextPath}/courses">
                                         <i class="bi bi-journal-bookmark me-1"></i>Khóa học
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link px-3 fw-medium" href="${pageContext.request.contextPath}/about">
+                                    <a class="nav-link px-3 fw-medium text-secondary" href="${pageContext.request.contextPath}/about">
                                         <i class="bi bi-info-circle me-1"></i>Giới thiệu
                                     </a>
                                 </li>
@@ -97,9 +109,9 @@
                             <form class="d-flex me-lg-3 mb-2 mb-lg-0" role="search"
                                 action="${pageContext.request.contextPath}/courses" method="get">
                                 <div class="input-group">
-                                    <input class="form-control form-control-sm bg-light border-end-0" type="search"
-                                        name="keyword" placeholder="Tìm khóa học..." aria-label="Search">
-                                    <button class="btn btn-sm btn-light border border-start-0 text-muted" type="submit">
+                                    <input class="form-control form-control-sm bg-light border-end-0 rounded-start-pill ps-3" type="search"
+                                        name="keyword" placeholder="Tìm khóa học..." aria-label="Search" style="font-size: 0.85rem; width: 180px;">
+                                    <button class="btn btn-sm btn-light border border-start-0 text-muted rounded-end-pill pe-3" type="submit">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
@@ -108,27 +120,44 @@
                             <!-- Auth / User Profile Actions -->
                             <div class="d-flex align-items-center gap-2">
                                 <c:choose>
-                                    <%-- When user is logged in --%>
-                                        <c:when test="${not empty sessionScope.user or not empty sessionScope.account}">
+                                    <%-- When user is logged in OR on student home with studentName --%>
+                                        <c:when test="${not empty sessionScope.user or not empty sessionScope.account or not empty studentName}">
                                             <div class="dropdown">
                                                 <button
                                                     class="btn btn-light d-flex align-items-center gap-2 dropdown-toggle rounded-pill px-3 py-1 border"
                                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                                     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
                                                         style="width: 28px; height: 28px; font-size: 13px;">
-                                                        <c:out
-                                                            value="${empty sessionScope.user.fullName ? 'U' : sessionScope.user.fullName.substring(0, 1).toUpperCase()}" />
+                                                        <c:choose>
+                                                            <c:when test="${not empty sessionScope.user.fullName}">
+                                                                <c:out value="${sessionScope.user.fullName.substring(0, 1).toUpperCase()}" />
+                                                            </c:when>
+                                                            <c:when test="${not empty studentName}">
+                                                                <c:out value="${studentName.substring(0, 1).toUpperCase()}" />
+                                                            </c:when>
+                                                            <c:otherwise>S</c:otherwise>
+                                                        </c:choose>
                                                     </div>
-                                                    <span class="small fw-semibold">
-                                                        <c:out
-                                                            value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : (not empty sessionScope.account.email ? sessionScope.account.email : 'Tài khoản')}" />
+                                                    <span class="small fw-semibold text-dark">
+                                                        <c:choose>
+                                                            <c:when test="${not empty sessionScope.user.fullName}">
+                                                                <c:out value="${sessionScope.user.fullName}" />
+                                                            </c:when>
+                                                            <c:when test="${not empty studentName}">
+                                                                <c:out value="${studentName}" />
+                                                            </c:when>
+                                                            <c:when test="${not empty sessionScope.account.email}">
+                                                                <c:out value="${sessionScope.account.email}" />
+                                                            </c:when>
+                                                            <c:otherwise>Tris Student</c:otherwise>
+                                                        </c:choose>
                                                     </span>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                     <li>
                                                         <h6 class="dropdown-header">Xin chào,
                                                             <c:out
-                                                                value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : 'Học viên'}" />
+                                                                value="${not empty sessionScope.user.fullName ? sessionScope.user.fullName : (not empty studentName ? studentName : 'Tris Student')}" />
                                                             !
                                                         </h6>
                                                     </li>

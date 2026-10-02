@@ -103,4 +103,91 @@ public final class MockCourseData {
     public static int totalStudents(List<Course> courses) {
         return courses.stream().mapToInt(Course::getStudentCount).sum();
     }
+
+    /**
+     * Trả về danh sách khóa học học viên đang học (Student Home).
+     */
+    public static List<Course> getLearningCourses() {
+        List<Course> list = new ArrayList<>();
+
+        Course c1 = new Course();
+        c1.setCourseId(101L);
+        c1.setTitle("Xây dựng ứng dụng Web với Java Servlet & JSP");
+        c1.setCategoryName("Lập trình Java Web");
+        c1.setInstructorName("Expert Instructor");
+        c1.setProgress(65);
+        c1.setCompletedLessons(6);
+        c1.setTotalLessons(10);
+        c1.setStatus("Đang học");
+        c1.setThumbnail("/assets/images/courses/course_java_web.jpg");
+        list.add(c1);
+
+        Course c2 = new Course();
+        c2.setCourseId(102L);
+        c2.setTitle("Thiết kế cơ sở dữ liệu quan hệ với PostgreSQL");
+        c2.setCategoryName("Cơ sở dữ liệu");
+        c2.setInstructorName("Data Specialist");
+        c2.setProgress(40);
+        c2.setCompletedLessons(4);
+        c2.setTotalLessons(10);
+        c2.setStatus("Đang học");
+        c2.setThumbnail("/assets/images/courses/course_postgresql.jpg");
+        list.add(c2);
+
+        Course c3 = new Course();
+        c3.setCourseId(103L);
+        c3.setTitle("Lập trình RESTful API với Spring Boot & Microservices");
+        c3.setCategoryName("Java Frameworks");
+        c3.setInstructorName("Senior Architect");
+        c3.setProgress(20);
+        c3.setCompletedLessons(2);
+        c3.setTotalLessons(10);
+        c3.setStatus("Đang học");
+        c3.setThumbnail("/assets/images/courses/course_spring_boot.jpg");
+        list.add(c3);
+
+        return list;
+    }
+
+    /**
+     * Trả về danh sách khóa học đề xuất cho học viên (Student Home).
+     */
+    public static List<Course> getRecommendedCourses() {
+        List<Course> list = new ArrayList<>();
+
+        Course c1 = new Course();
+        c1.setCourseId(201L);
+        c1.setTitle("Kiểm thử tự động & Tích hợp liên tục CI/CD cho Java");
+        c1.setCategoryName("DevOps & Testing");
+        c1.setRating(4.9);
+        c1.setReviewCount(120);
+        c1.setLessonCount(16);
+        c1.setDescription("Làm chủ quy trình CI/CD với Jenkins, JUnit 5, Mockito và Docker trong môi trường Java Enterprise.");
+        c1.setThumbnail("/assets/images/courses/course_devops.jpg");
+        list.add(c1);
+
+        Course c2 = new Course();
+        c2.setCourseId(202L);
+        c2.setTitle("Thuật toán và Cấu trúc dữ liệu nâng cao");
+        c2.setCategoryName("Khoa học máy tính");
+        c2.setRating(4.8);
+        c2.setReviewCount(85);
+        c2.setLessonCount(20);
+        c2.setDescription("Luyện tư duy phân tích độ phức tạp thuật toán, cây nhị phân cân bằng, AVL, đồ thị và quy hoạch động.");
+        c2.setThumbnail("/assets/images/courses/course_algorithms.jpg");
+        list.add(c2);
+
+        Course c3 = new Course();
+        c3.setCourseId(203L);
+        c3.setTitle("Lập trình Java cơ bản cho người mới bắt đầu");
+        c3.setCategoryName("Lập trình cơ bản");
+        c3.setRating(5.0);
+        c3.setReviewCount(240);
+        c3.setLessonCount(12);
+        c3.setDescription("Nền tảng cú pháp Java vững chắc, 4 tính chất OOP cốt lõi và tư duy xử lý ngoại lệ bài bản.");
+        c3.setThumbnail("/assets/images/courses/course_java_basic.jpg");
+        list.add(c3);
+
+        return list;
+    }
 }
