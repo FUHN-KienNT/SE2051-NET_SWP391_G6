@@ -7,6 +7,14 @@ public class Course {
     private String status;
     private Long createdBy;
 
+    /* ── Các trường bổ sung cho Expert Dashboard ── */
+    private String categoryName;
+    private String thumbnail;
+    private int lessonCount;
+    private int studentCount;
+    private String createdDate;
+    private String rejectionReason;
+
     public Course() {
     }
 
@@ -17,6 +25,8 @@ public class Course {
         this.status = status;
         this.createdBy = createdBy;
     }
+
+    // ── Getters & Setters (các trường gốc) ──
 
     public Long getCourseId() {
         return courseId;
@@ -56,6 +66,56 @@ public class Course {
 
     public void setCreatedBy(Long createdBy) {
         this.createdBy = createdBy;
+    }
+
+    // ── Getters & Setters (các trường bổ sung cho Dashboard) ──
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
+    public String getThumbnail() {
+        return thumbnail;
+    }
+
+    public void setThumbnail(String thumbnail) {
+        this.thumbnail = thumbnail;
+    }
+
+    public int getLessonCount() {
+        return lessonCount;
+    }
+
+    public void setLessonCount(int lessonCount) {
+        this.lessonCount = lessonCount;
+    }
+
+    public int getStudentCount() {
+        return studentCount;
+    }
+
+    public void setStudentCount(int studentCount) {
+        this.studentCount = studentCount;
+    }
+
+    public String getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(String createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
     }
 }
 

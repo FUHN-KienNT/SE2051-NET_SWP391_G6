@@ -1,4 +1,6 @@
 /* LMS Project - Main Stylesheet */
+@import url('expert-dashboard.css');
+
 :root {
     --primary-color: #0d6efd;
     --primary-hover: #0b5ed7;

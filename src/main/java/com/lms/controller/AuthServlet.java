@@ -107,7 +107,11 @@ public class AuthServlet extends BaseServlet {
             session.setAttribute(AppConstants.AUTH_USER, user);
             session.setAttribute("user", user);
 
-            redirect(request, response, "/home");
+            if ("EXPERT".equalsIgnoreCase(user.getRole()) || user.getRoleId() == 3) {
+                redirect(request, response, "/expert/dashboard");
+            } else {
+                redirect(request, response, "/home");
+            }
         } else {
             request.setAttribute("error", "Email hoặc mật khẩu không chính xác!");
             request.setAttribute("userDTO", userDTO);
