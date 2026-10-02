@@ -1,16 +1,16 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <!-- Footer -->
-<footer class="site-footer bg-dark text-white pt-4 pb-3 pt-md-5 pb-md-4 mt-auto">
+<footer class="site-footer bg-dark text-white py-2 py-md-3 mt-auto">
     <div class="container">
-        <div class="row g-3 g-md-4">
+        <div class="row g-2 g-md-3">
             <!-- Brand and About -->
             <div class="col-12 col-md-5 col-lg-4">
-                <div class="d-flex align-items-center gap-2 mb-2 mb-md-3">
-                    <i class="bi bi-mortarboard-fill fs-3 text-primary"></i>
-                    <span class="fs-5 fw-bold text-white">LMS<span class="text-primary">.edu</span></span>
+                <div class="d-flex align-items-center gap-2 mb-1 mb-md-2">
+                    <i class="bi bi-mortarboard-fill fs-4 text-primary"></i>
+                    <span class="fs-6 fw-bold text-white">LMS<span class="text-primary">.edu</span></span>
                 </div>
-                <p class="footer-desc text-secondary small mb-2 mb-md-3">
+                <p class="footer-desc text-secondary small mb-1 mb-md-2">
                     Nền tảng quản lý học tập &amp; thi trực tuyến hiện đại.
                 </p>
                 <div class="d-flex gap-2">
@@ -60,7 +60,7 @@
             </div>
         </div>
 
-        <div class="footer-bottom mt-3 pt-3 mt-md-4 pt-md-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1 gap-sm-2 text-center text-sm-start">
+        <div class="footer-bottom mt-2 pt-2 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1 text-center text-sm-start">
             <div>
                 &copy; <%= java.time.Year.now().getValue() %> <strong>LMS.edu</strong>. All rights reserved.
             </div>

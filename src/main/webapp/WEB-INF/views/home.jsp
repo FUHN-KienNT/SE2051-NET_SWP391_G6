@@ -10,66 +10,194 @@
                 <div class="container-fluid py-1">
                     <h2 class="h4 fw-bold text-primary mb-2">LMS - Learning Management System</h2>
                     <p class="col-md-9 text-muted mb-3 small">
-                        Nền tảng quản lý học tập và kiểm tra trực tuyến. Hệ thống MVC sẵn sàng tích hợp cơ sở dữ liệu
-                        PostgreSQL.
+                        Xin chào Thầy Cô , đây là SWP391 nhóm em 
                     </p>
                     <div class="d-flex flex-wrap gap-2">
                         <a href="${pageContext.request.contextPath}/login" class="btn btn-sm btn-primary px-3">Đăng
                             nhập</a>
                         <a href="${pageContext.request.contextPath}/register"
-                            class="btn btn-sm btn-outline-primary px-3">Đăng ký tài khoản</a>
+                            class="btn btn-sm btn-outline-success px-3">Đăng ký tài khoản</a>
                     </div>
                 </div>
             </div>
-            <div class="row g-4 mt-2">
-                <h4 class="fw-bold"><i class="bi bi-people-fill text-primary me-2"></i>Các vai trò trong hệ thống</h4>
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold text-danger"><i class="bi bi-shield-lock me-1"></i>Admin</h5>
-                            <p class="card-text text-muted small">Cài đặt hệ thống, quản lý master data, phân quyền tài
-                                khoản và danh mục khóa học.</p>
+            <!-- Section: Top 10 -->
+            <section class="mb-5">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                            Khóa học nổi bật 
+                                                    </h4>
+                        <p class="text-muted small mb-0">Các được quan tâm và đăng ký nhiều nhất</p>
+                    </div>
+                    <a href="${pageContext.request.contextPath}/courses"
+                        class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">
+                        Xem tất cả <i class="bi bi-chevron-right small"></i>
+                    </a>
+                </div>
+
+                <!-- Grid: 5 1 inline-->
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3">
+                    <!-- Course 1 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">1</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 2 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">2</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 3 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">3</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 4 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">4</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 5 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">5</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 6 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">6</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 7 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">7</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 8 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">8</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 9 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">9</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 10 -->
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <div class="course-thumb-blank">
+
+                            </div>
+                            <div class="card-body p-3 d-flex flex-column">
+                                <h6 class="course-title mb-3">10</h6>
+                                <div class="mt-auto">
+                                    <a href="${pageContext.request.contextPath}/courses"
+                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold text-warning"><i class="bi bi-briefcase me-1"></i>Manager</h5>
-                            <p class="card-text text-muted small">Quản lý tiến trình đăng ký học, duyệt yêu cầu và phân
-                                bổ khóa học cho học viên.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold text-info"><i class="bi bi-patch-check me-1"></i>Expert</h5>
-                            <p class="card-text text-muted small">Xây dựng bài giảng, soạn câu hỏi ngân hàng đề thi và
-                                cấu hình bài thi quiz.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold text-success"><i class="bi bi-mortarboard me-1"></i>Student
-                            </h5>
-                            <p class="card-text text-muted small">Đăng ký môn học, tham gia bài giảng trực tuyến, làm
-                                bài kiểm tra và theo dõi điểm số.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title fw-bold text-secondary"><i class="bi bi-person me-1"></i>Guest</h5>
-                            <p class="card-text text-muted small">Xem danh sách các khóa học công khai, thông tin giới
-                                thiệu và đăng ký tài khoản mới.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </main>
 
         <jsp:include page="/WEB-INF/views/common/footer.jsp" />

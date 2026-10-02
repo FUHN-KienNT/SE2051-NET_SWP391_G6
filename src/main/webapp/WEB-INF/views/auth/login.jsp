@@ -29,7 +29,7 @@
                                     <div>
                                         <c:out value="${error}" />
                                     </div>
-                                    <button type="button" class="btn-close small" data-bs-dismiss="alert"
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
                                         aria-label="Close"></button>
                                 </div>
                             </c:if>
@@ -42,7 +42,7 @@
                                     <div>
                                         <c:out value="${message}" />
                                     </div>
-                                    <button type="button" class="btn-close small" data-bs-dismiss="alert"
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
                                         aria-label="Close"></button>
                                 </div>
                             </c:if>
@@ -58,7 +58,7 @@
                                         </span>
                                         <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
                                             name="txtEmail" placeholder="name@example.com"
-                                            value="<c:out value='${not empty email ? email : (not empty param.txtEmail ? param.txtEmail : param.email)}' />" required autofocus>
+                                            value="<c:out value='${not empty userDTO ? userDTO.email : (not empty email ? email : (not empty param.txtEmail ? param.txtEmail : param.email))}' />" required autofocus>
                                     </div>
                                 </div>
 
@@ -113,7 +113,7 @@
                             <!-- Đăng nhập bằng Google / FPT Mail -->
                             <div class="d-grid gap-2">
                                 <a href="#"
-                                    class="btn btn-outline-secondary btn-sm py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 text-secondary">
+                                    class="btn btn-outline-secondary google-auth-btn btn-sm py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 text-secondary">
                                     <i class="bi bi-google text-danger"></i>
                                     <span class="small fw-medium">Đăng nhập bằng Google</span>
                                 </a>

@@ -19,7 +19,7 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
         <!-- Custom CSS -->
-        <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=2.9">
     </head>
     <body class="d-flex flex-column min-vh-100">
 
@@ -152,7 +152,7 @@
                                     <a href="${pageContext.request.contextPath}/login" class="btn btn-outline-primary btn-sm px-3 fw-medium">
                                         <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                                     </a>
-                                    <a href="${pageContext.request.contextPath}/register" class="btn btn-primary btn-sm px-3 fw-medium">
+                                    <a href="${pageContext.request.contextPath}/register" class="btn btn-success btn-sm px-3 fw-medium">
                                         <i class="bi bi-person-plus me-1"></i>Đăng ký
                                     </a>
                                 </c:otherwise>
