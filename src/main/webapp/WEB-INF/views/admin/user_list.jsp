@@ -72,6 +72,15 @@
                 </div>
             </c:if>
 
+            <%-- Success message for update --%>
+            <c:if test="${not empty successMessage}">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i>
+                    <c:out value="${successMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
             <%-- User list card --%>
             <div class="admin-card">
 

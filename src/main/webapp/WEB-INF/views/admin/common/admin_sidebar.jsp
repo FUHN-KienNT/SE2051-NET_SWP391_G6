@@ -1,59 +1,57 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
-<aside class="admin-sidebar">
-    <div class="sidebar-brand">
-        <div class="brand-icon">
-            <i class="fa-solid fa-graduation-cap"></i>
+<c:set var="reqURI" value="${requestScope['javax.servlet.forward.request_uri'] != null ? requestScope['javax.servlet.forward.request_uri'] : pageContext.request.requestURI}" />
+
+
+<aside class="admin-sidebar d-flex flex-column justify-content-between">
+    <div class="sidebar-top">
+        <div class="sidebar-brand mb-4 border-0 pb-0">
+            <div class="brand-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h5 class="mb-0 fs-5 text-dark fw-bold">LMS<span class="text-primary">.edu</span></h5>
+                <small class="text-muted" style="font-size: 12px;">Administration</small>
+            </div>
         </div>
-        <div>
-            <h5>LMS</h5>
-            <small>Administration</small>
+
+        <div class="sidebar-menu d-flex flex-column">
+            <a href="${pageContext.request.contextPath}/admin/dashboard" 
+               class="sidebar-link ${fn:contains(reqURI, 'dashboard') ? 'active' : ''}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin/settings" 
+               class="sidebar-link ${fn:contains(reqURI, 'settings') ? 'active' : ''}">
+                <i class="fa-solid fa-gear"></i>
+                <span>System Settings</span>
+            </a>
+
+            <form method="post" action="${pageContext.request.contextPath}/admin/users" 
+                  class="sidebar-form m-0">
+                <input type="hidden" name="action" value="list">
+                <button type="submit"
+                        class="sidebar-link w-100 text-start border-0 ${fn:contains(reqURI, 'user') ? 'active' : ''}">
+                    <i class="fa-solid fa-users"></i>
+                    <span>User Management</span>
+                </button>
+            </form>
+
+            <a href="${pageContext.request.contextPath}/admin/courses" class="sidebar-link ${fn:contains(reqURI, 'course') ? 'active' : ''}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Course Management</span>
+            </a>
         </div>
     </div>
 
-    <div class="sidebar-section">MAIN MENU</div>
-
-    <a href="${pageContext.request.contextPath}/admin/dashboard"
-       class="sidebar-link">
-        <i class="fa-solid fa-chart-line"></i>
-        <span>Dashboard</span>
-    </a>
-
-    <div class="sidebar-section">MANAGEMENT</div>
-
-    <a href="${pageContext.request.contextPath}/admin/settings"
-       class="sidebar-link">
-        <i class="fa-solid fa-gear"></i>
-        <span>System Settings</span>
-    </a>
-
-<!--    <a href="${pageContext.request.contextPath}/admin/users"
-       class="sidebar-link">
-        <i class="fa-solid fa-users"></i>
-        <span>User Management</span>
-    </a>-->
-    <form method="post"
-          action="${pageContext.request.contextPath}/admin/users"
-          class="sidebar-form">
-        <input type="hidden" name="action" value="list">
-
-        <button type="submit" class="sidebar-link">
-            <i class="fa-solid fa-users"></i>
-            User Management
-        </button>
-    </form>
-
-    <a href="${pageContext.request.contextPath}/admin/courses"
-       class="sidebar-link">
-        <i class="fa-solid fa-book-open"></i>
-        <span>Course Management</span>
-    </a>
-
-    <div class="sidebar-section">ACCOUNT</div>
-
-    <a href="${pageContext.request.contextPath}/logout"
-       class="sidebar-link">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Logout</span>
-    </a>
+    <div class="sidebar-bottom">
+        <hr class="text-secondary opacity-25 my-3">
+        <a href="${pageContext.request.contextPath}/logout" class="sidebar-link">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
 </aside>

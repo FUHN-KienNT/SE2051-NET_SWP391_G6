@@ -11,6 +11,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
           rel="stylesheet">
     <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/admin.css">
 </head>
 <body>
@@ -37,9 +39,9 @@
                                 </p>
                                 <h3 class="fw-bold">${totalUsers}</h3>
                             </div>
-                            <div class="admin-avatar"
-                                 style="background:#e7f0ff;color:#3978bd;">
-                                <i class="fa-solid fa-users"></i>
+                            <div class="admin-avatar bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center"
+                                 style="width: 48px; height: 48px; font-size: 1.5rem;">
+                                <i class="bi bi-people-fill"></i>
                             </div>
                         </div>
                     </div>
@@ -54,9 +56,9 @@
                                 </p>
                                 <h3 class="fw-bold">${totalCourses}</h3>
                             </div>
-                            <div class="admin-avatar"
-                                 style="background:#e4f5eb;color:#36835a;">
-                                <i class="fa-solid fa-book-open"></i>
+                            <div class="admin-avatar bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center"
+                                 style="width: 48px; height: 48px; font-size: 1.5rem;">
+                                <i class="bi bi-journal-bookmark-fill"></i>
                             </div>
                         </div>
                     </div>
@@ -72,13 +74,13 @@
                     <div class="d-flex flex-wrap gap-2">
                         <a href="${pageContext.request.contextPath}/admin/users"
                            class="btn btn-outline-primary">
-                            <i class="fa-solid fa-users me-1"></i>
+                            <i class="bi bi-people-fill me-1"></i>
                             Manage Users
                         </a>
 
                         <a href="${pageContext.request.contextPath}/admin/courses"
-                           class="btn btn-outline-primary">
-                            <i class="fa-solid fa-book me-1"></i>
+                           class="btn btn-outline-success">
+                            <i class="bi bi-journal-text me-1"></i>
                             View Courses
                         </a>
                     </div>

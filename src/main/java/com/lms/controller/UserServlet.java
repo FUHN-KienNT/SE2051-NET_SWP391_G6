@@ -407,10 +407,12 @@ public class UserServlet extends HttpServlet {
         user.setStatus(status);
 
         if (userDAO.updateUser(user)) {
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/users/success"
+            request.setAttribute(
+                "successMessage",
+                "User updated successfully."
             );
+
+            showUserList(request, response, "", null, "");
         } else {
             forwardDetailError(
                     request, response, userId,
