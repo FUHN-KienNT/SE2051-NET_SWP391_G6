@@ -144,7 +144,7 @@ public final class MockCourseData {
     /**
      * Danh sách category unique từ khóa học PUBLISHED (phục vụ filter).
      */
-    public static List<String> getCategories() {
+    public static List<String> getPublishedCategories() {
         Set<String> unique = new LinkedHashSet<>();
         for (Course course : getPublishedCourses()) {
             if (course.getCategoryName() != null && !course.getCategoryName().isBlank()) {
@@ -152,6 +152,10 @@ public final class MockCourseData {
             }
         }
         return new ArrayList<>(unique);
+    }
+
+    public static List<String> getCategories() {
+        return getPublishedCategories();
     }
 
     /** Đếm số khóa học theo status */
