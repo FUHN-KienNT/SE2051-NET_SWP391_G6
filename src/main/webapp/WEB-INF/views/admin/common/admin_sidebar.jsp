@@ -49,7 +49,7 @@
 
     <div class="sidebar-bottom">
         <hr class="text-secondary opacity-25 my-3">
-        <a href="${pageContext.request.contextPath}/logout" class="sidebar-link">
+        <a href="${pageContext.request.contextPath}/logout" class="sidebar-link logout-active">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>

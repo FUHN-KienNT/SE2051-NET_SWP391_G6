@@ -109,6 +109,17 @@ body {
     color: #fff;
 }
 
+.sidebar-link.logout-active,
+.sidebar-link.logout-active:hover {
+    background-color: #dc3545;
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(220, 53, 69, 0.2);
+}
+
+.sidebar-link.logout-active i {
+    color: #fff;
+}
+
 .admin-main {
     min-width: 0;
     flex: 1;
