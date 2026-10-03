@@ -27,11 +27,21 @@
         <span>System Settings</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/users"
+<!--    <a href="${pageContext.request.contextPath}/admin/users"
        class="sidebar-link">
         <i class="fa-solid fa-users"></i>
         <span>User Management</span>
-    </a>
+    </a>-->
+    <form method="post"
+          action="${pageContext.request.contextPath}/admin/users"
+          class="sidebar-form">
+        <input type="hidden" name="action" value="list">
+
+        <button type="submit" class="sidebar-link">
+            <i class="fa-solid fa-users"></i>
+            User Management
+        </button>
+    </form>
 
     <a href="${pageContext.request.contextPath}/admin/courses"
        class="sidebar-link">

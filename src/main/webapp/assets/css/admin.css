@@ -161,6 +161,27 @@ body {
     vertical-align: middle;
 }
 
+.sidebar-form {
+    margin: 0;
+}
+
+.sidebar-link {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    text-align: left;
+    color: #cfd8dc;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sidebar-link:hover {
+    background-color: #1c2b36;
+    border-radius: 5px;
+}
+
 @media (max-width: 991px) {
     .admin-sidebar {
         position: fixed;

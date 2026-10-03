@@ -1,245 +1,339 @@
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <!DOCTYPE html>
-
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <title>User Management - LMS</title>
 
-```
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
-      rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-      rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-<link rel="stylesheet"
-      href="${pageContext.request.contextPath}/assets/css/admin.css">
-```
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          rel="stylesheet">
 
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/admin.css">
 </head>
+
 <body>
 
 <div class="admin-wrapper d-flex">
+
+    <%-- Sidebar --%>
     <jsp:include page="/WEB-INF/views/admin/common/admin_sidebar.jsp"/>
 
-```
-<div class="admin-main">
-    <jsp:include page="/WEB-INF/views/admin/common/admin_topbar.jsp"/>
+    <div class="admin-main">
 
-    <main class="admin-content">
+        <%-- Topbar --%>
+        <jsp:include page="/WEB-INF/views/admin/common/admin_topbar.jsp"/>
 
-        <!-- Page heading -->
-        <div class="page-heading d-flex flex-wrap justify-content-between
-                    align-items-center gap-3">
-            <div>
-                <h4>User Management</h4>
-                <p>Manage system accounts and user information.</p>
-            </div>
+        <main class="admin-content">
 
-            <a href="${pageContext.request.contextPath}/admin/users?action=create"
-               class="btn btn-primary">
-                <i class="fa-solid fa-plus me-1"></i>
-                Create New User
-            </a>
-        </div>
+            <%-- Page heading --%>
+            <div class="page-heading d-flex flex-wrap
+                        justify-content-between align-items-center gap-3">
 
-        <!-- Notifications -->
-        <c:if test="${param.created == '1'}">
-            <div class="alert alert-success alert-dismissible fade show">
-                User created successfully.
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
-            </div>
-        </c:if>
+                <div>
+                    <h4>User Management</h4>
+                    <p>Manage system accounts and user information.</p>
+                </div>
 
-        <c:if test="${not empty error}">
-            <div class="alert alert-danger">
-                <c:out value="${error}"/>
-            </div>
-        </c:if>
-
-        <!-- User List Card -->
-        <div class="admin-card">
-            <div class="admin-card-header">
-                <h6 class="fw-bold mb-0">User List</h6>
-            </div>
-
-            <div class="admin-card-body">
-
-                <!-- Search and Filter -->
+                <%-- Open create user form --%>
                 <form method="post"
-                      action="${pageContext.request.contextPath}/admin/users"
-                      class="row g-2 mb-4">
+                      action="${pageContext.request.contextPath}/admin/users">
+                      
 
-                    <input type="hidden" name="action" value="search">
+                    <input type="hidden"
+                           name="action"
+                           value="createForm">
 
-                    <!-- Search -->
-                    <div class="col-lg-5">
-                        <div class="input-group">
-                            <span class="input-group-text bg-white">
-                                <i class="fa-solid fa-search text-muted"></i>
-                            </span>
-
-                            <input type="text"
-                                   class="form-control"
-                                   name="search"
-                                   placeholder="Search by name or email"
-                                   value="<c:out value='${search}'/>">
-                        </div>
-                    </div>
-
-                    <!-- Role -->
-                    <div class="col-lg-3">
-                        <select class="form-select" name="roleId">
-                            <option value="">All Roles</option>
-
-                            <c:forEach items="${roles}" var="role">
-                                <option value="${role.roleId}"
-                                    <c:if test="${roleId == role.roleId}">
-                                        selected
-                                    </c:if>>
-                                    <c:out value="${role.roleName}"/>
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-
-                    <!-- Status -->
-                    <div class="col-lg-2">
-                        <select class="form-select" name="status">
-                            <option value="">All Status</option>
-
-                            <option value="ACTIVE"
-                                <c:if test="${status == 'ACTIVE'}">
-                                    selected
-                                </c:if>>
-                                Active
-                            </option>
-
-                            <option value="INACTIVE"
-                                <c:if test="${status == 'INACTIVE'}">
-                                    selected
-                                </c:if>>
-                                Inactive
-                            </option>
-
-                            <option value="LOCKED"
-                                <c:if test="${status == 'LOCKED'}">
-                                    selected
-                                </c:if>>
-                                Locked
-                            </option>
-                        </select>
-                    </div>
-
-                    <!-- Buttons -->
-                    <div class="col-lg-2 d-flex gap-2">
-                        <button type="submit"
-                                class="btn btn-primary flex-grow-1">
-                            <i class="fa-solid fa-filter me-1"></i>
-                            Filter
-                        </button>
-
-                        <a href="${pageContext.request.contextPath}/admin/users"
-                           class="btn btn-outline-secondary"
-                           title="Reset filters">
-                            <i class="fa-solid fa-rotate-left"></i>
-                        </a>
-                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-plus me-1"></i>
+                        Create New User
+                    </button>
                 </form>
+            </div>
 
-                <!-- User Table -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>ID</th>
-                                <th>Full Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th class="text-center">Action</th>
-                            </tr>
-                        </thead>
+            <%-- Success message --%>
+            <c:if test="${created == true}">
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
 
-                        <tbody>
-                            <c:forEach items="${users}" var="u">
+                    <i class="fa-solid fa-circle-check me-2"></i>
+                    User created successfully.
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            </c:if>
+
+            <%-- User list card --%>
+            <div class="admin-card">
+
+                <div class="admin-card-header">
+                    <h6 class="fw-bold mb-0">User List</h6>
+                </div>
+
+                <div class="admin-card-body">
+
+                    <%-- Search and filter --%>
+                    <form action="${pageContext.request.contextPath}/admin/users"
+                          method="post"
+                          class="row g-2 mb-4">
+
+                        <input type="hidden"
+                               name="action"
+                               value="search">
+
+                        <%-- Search by name or email --%>
+                        <div class="col-lg-5">
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-white">
+                                    <i class="fa-solid fa-search text-muted"></i>
+                                </span>
+
+                                <input type="text"
+                                       class="form-control"
+                                       name="search"
+                                       placeholder="Search by name or email"
+                                       value="<c:out value='${search}'/>">
+                            </div>
+                        </div>
+
+                        <%-- Role filter --%>
+                        <div class="col-lg-3">
+
+                            <select class="form-select" name="roleId">
+
+                                <option value="">All Roles</option>
+
+                                <c:forEach items="${roles}" var="role">
+
+                                    <option value="${role.roleId}"
+                                        ${roleId != null &&
+                                          roleId == role.roleId
+                                            ? 'selected' : ''}>
+
+                                        <c:out value="${role.roleName}"/>
+
+                                    </option>
+
+                                </c:forEach>
+
+                            </select>
+                        </div>
+
+                        <%-- Status filter --%>
+                        <div class="col-lg-2">
+
+                            <select class="form-select" name="status">
+
+                                <option value="">All Status</option>
+
+                                <option value="ACTIVE"
+                                    ${status == 'ACTIVE'
+                                        ? 'selected' : ''}>
+                                    Active
+                                </option>
+
+                                <option value="INACTIVE"
+                                    ${status == 'INACTIVE'
+                                        ? 'selected' : ''}>
+                                    Inactive
+                                </option>
+
+                                <option value="LOCKED"
+                                    ${status == 'LOCKED'
+                                        ? 'selected' : ''}>
+                                    Locked
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <%-- Filter and reset --%>
+                        <div class="col-lg-2 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+                                Filter
+                            </button>
+
+                            <button type="submit"
+                                    form="resetFilterForm"
+                                    class="btn btn-outline-secondary"
+                                    title="Reset filters">
+
+                                <i class="fa-solid fa-rotate-left"></i>
+
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <%-- Reset form --%>
+                    <form id="resetFilterForm"
+                          action="${pageContext.request.contextPath}/admin/users"
+                          method="post">
+
+                        <input type="hidden"
+                               name="action"
+                               value="list">
+
+                    </form>
+
+                    <%-- User table --%>
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
                                 <tr>
-                                    <td>#${u.userId}</td>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
 
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="admin-avatar">
-                                                <i class="fa-solid fa-user"></i>
+                            </thead>
+
+                            <tbody>
+
+                                <c:forEach items="${users}" var="u">
+
+                                    <tr>
+
+                                        <%-- User ID --%>
+                                        <td>
+                                            #<c:out value="${u.userId}"/>
+                                        </td>
+
+                                        <%-- Full name --%>
+                                        <td>
+
+                                            <div class="d-flex align-items-center gap-2">
+
+                                                <div class="admin-avatar">
+                                                    <i class="fa-solid fa-user"></i>
+                                                </div>
+
+                                                <span class="fw-semibold">
+                                                    <c:out value="${u.fullName}"/>
+                                                </span>
+
                                             </div>
 
-                                            <span class="fw-semibold">
-                                                <c:out value="${u.fullName}"/>
+                                        </td>
+
+                                        <%-- Email --%>
+                                        <td>
+                                            <c:out value="${u.email}"/>
+                                        </td>
+
+                                        <%-- Role --%>
+                                        <td>
+
+                                            <span class="badge text-bg-light border">
+                                                <c:out value="${u.roleName}"/>
                                             </span>
-                                        </div>
-                                    </td>
 
-                                    <td>
-                                        <c:out value="${u.email}"/>
-                                    </td>
+                                        </td>
 
-                                    <td>
-                                        <span class="badge text-bg-light border">
-                                            <c:out value="${u.roleName}"/>
-                                        </span>
-                                    </td>
+                                        <%-- Status --%>
+                                        <td>
 
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${u.status == 'ACTIVE'}">
-                                                <span class="badge text-bg-success">
-                                                    Active
-                                                </span>
-                                            </c:when>
+                                            <c:choose>
 
-                                            <c:when test="${u.status == 'LOCKED'}">
-                                                <span class="badge text-bg-danger">
-                                                    Locked
-                                                </span>
-                                            </c:when>
+                                                <c:when test="${u.status == 'ACTIVE'}">
+                                                    <span class="badge text-bg-success">
+                                                        Active
+                                                    </span>
+                                                </c:when>
 
-                                            <c:otherwise>
-                                                <span class="badge text-bg-secondary">
-                                                    Inactive
-                                                </span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
+                                                <c:when test="${u.status == 'LOCKED'}">
+                                                    <span class="badge text-bg-danger">
+                                                        Locked
+                                                    </span>
+                                                </c:when>
 
-                                    <td class="text-center">
-                                        <a class="btn btn-sm btn-outline-primary"
-                                           href="${pageContext.request.contextPath}/admin/users?action=detail&id=${u.userId}">
-                                            <i class="fa-solid fa-eye me-1"></i>
-                                            Details
-                                        </a>
-                                    </td>
-                                </tr>
-                            </c:forEach>
+                                                <c:otherwise>
+                                                    <span class="badge text-bg-secondary">
+                                                        Inactive
+                                                    </span>
+                                                </c:otherwise>
 
-                            <c:if test="${empty users}">
-                                <tr>
-                                    <td colspan="6"
-                                        class="text-center text-muted py-4">
-                                        No users found.
-                                    </td>
-                                </tr>
-                            </c:if>
-                        </tbody>
-                    </table>
+                                            </c:choose>
+
+                                        </td>
+
+                                        <%-- View detail --%>
+                                        <td class="text-center">
+
+                                            <form action="${pageContext.request.contextPath}/admin/users"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="action"
+                                                       value="detail">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="${u.userId}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-primary">
+
+                                                    <i class="fa-solid fa-eye me-1"></i>
+                                                    Details
+
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+
+                                </c:forEach>
+
+                                <%-- Empty result --%>
+                                <c:if test="${empty users}">
+
+                                    <tr>
+                                        <td colspan="6"
+                                            class="text-center text-muted py-4">
+
+                                            <i class="fa-solid fa-user-slash me-2"></i>
+                                            No users found.
+
+                                        </td>
+                                    </tr>
+
+                                </c:if>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
                 </div>
 
             </div>
-        </div>
-    </main>
-</div>
-```
+
+        </main>
+
+    </div>
 
 </div>
 
@@ -258,3 +352,4 @@
 
 </body>
 </html>
+
