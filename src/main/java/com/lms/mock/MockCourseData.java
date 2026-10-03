@@ -3,7 +3,9 @@ package com.lms.mock;
 import com.lms.model.Course;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Mock data cho Expert Dashboard.
@@ -31,6 +33,7 @@ public final class MockCourseData {
         c1.setStudentCount(92);
         c1.setCreatedDate("02/10/2026");
         c1.setThumbnail("assets/images/courses/course_java_web.jpg");
+        c1.setDescription("Học cách xây dựng ứng dụng web MVC với Jakarta Servlet, JSP và Bootstrap.");
         c1.setCreatedBy(3L);
         courses.add(c1);
 
@@ -73,6 +76,7 @@ public final class MockCourseData {
         c4.setStudentCount(64);
         c4.setCreatedDate("25/09/2026");
         c4.setThumbnail("assets/images/courses/course_devops.jpg");
+        c4.setDescription("Làm chủ quy trình CI/CD với Jenkins, JUnit 5 và Docker cho dự án Java.");
         c4.setCreatedBy(3L);
         courses.add(c4);
 
@@ -92,6 +96,62 @@ public final class MockCourseData {
         courses.add(c5);
 
         return courses;
+    }
+
+    /**
+     * Khóa học công khai cho guest: chỉ status PUBLISHED.
+     * Tái sử dụng course PUBLISHED của Expert và bổ sung vài khóa đã có trên Student Home.
+     */
+    public static List<Course> getPublishedCourses() {
+        List<Course> published = new ArrayList<>();
+        for (Course course : getCourses()) {
+            if ("PUBLISHED".equalsIgnoreCase(course.getStatus())) {
+                published.add(course);
+            }
+        }
+
+        Course springBoot = new Course();
+        springBoot.setCourseId(6L);
+        springBoot.setCategoryId(6L);
+        springBoot.setCategoryName("Java Frameworks");
+        springBoot.setTitle("Lập trình RESTful API với Spring Boot & Microservices");
+        springBoot.setStatus("PUBLISHED");
+        springBoot.setLessonCount(20);
+        springBoot.setStudentCount(110);
+        springBoot.setCreatedDate("20/09/2026");
+        springBoot.setThumbnail("assets/images/courses/course_spring_boot.jpg");
+        springBoot.setDescription("Xây dựng REST API, validation và kết nối CSDL với Spring Boot.");
+        springBoot.setCreatedBy(3L);
+        published.add(springBoot);
+
+        Course javaBasic = new Course();
+        javaBasic.setCourseId(7L);
+        javaBasic.setCategoryId(3L);
+        javaBasic.setCategoryName("Lập trình cơ bản");
+        javaBasic.setTitle("Lập trình Java cơ bản cho người mới bắt đầu");
+        javaBasic.setStatus("PUBLISHED");
+        javaBasic.setLessonCount(12);
+        javaBasic.setStudentCount(150);
+        javaBasic.setCreatedDate("10/09/2026");
+        javaBasic.setThumbnail("assets/images/courses/course_java_basic.jpg");
+        javaBasic.setDescription("Nền tảng cú pháp Java vững chắc, 4 tính chất OOP cốt lõi và xử lý ngoại lệ.");
+        javaBasic.setCreatedBy(3L);
+        published.add(javaBasic);
+
+        return published;
+    }
+
+    /**
+     * Danh sách category unique từ khóa học PUBLISHED (phục vụ filter).
+     */
+    public static List<String> getCategories() {
+        Set<String> unique = new LinkedHashSet<>();
+        for (Course course : getPublishedCourses()) {
+            if (course.getCategoryName() != null && !course.getCategoryName().isBlank()) {
+                unique.add(course.getCategoryName());
+            }
+        }
+        return new ArrayList<>(unique);
     }
 
     /** Đếm số khóa học theo status */
