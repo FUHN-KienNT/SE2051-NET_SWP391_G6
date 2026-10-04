@@ -97,6 +97,22 @@ public final class MockCourseData {
 
         return courses;
     }
+    
+    /**
+     * Added by Hưng – Public Course Detail
+     * Tìm 1 course PUBLISHED theo id. Không thấy trả về null.
+     */
+    public static Course getPublishedCourseById(Long courseId) {
+        if (courseId == null) {
+            return null;
+        }
+        for (Course course : getPublishedCourses()) {
+            if (courseId.equals(course.getCourseId())) {
+                return course;
+            }
+        }
+        return null;
+    }
 
     /**
      * Khóa học công khai cho guest: chỉ status PUBLISHED.
