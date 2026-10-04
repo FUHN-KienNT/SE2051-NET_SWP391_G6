@@ -24,6 +24,11 @@ public class ExpertDashboardServlet extends BaseServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        // ── 0. Kiểm tra phân quyền truy cập Chuyên gia / Giảng viên ──
+        if (!authorize(request, response, "EXPERT")) {
+            return;
+        }
+
         // ── 1. Lấy dữ liệu (Mock → sau thay bằng DAO) ──
         List<Course> courses = MockCourseData.getCourses();
 
