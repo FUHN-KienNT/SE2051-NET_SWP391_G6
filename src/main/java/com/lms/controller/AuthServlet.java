@@ -28,6 +28,16 @@ public class AuthServlet extends BaseServlet {
             throws ServletException, IOException {
         String path = request.getServletPath();
 
+        // Nếu người dùng đã đăng nhập mà vẫn vào /login hoặc /register thì chuyển thẳng về dashboard
+        User currentUser = getCurrentUser(request);
+        if (currentUser != null && "ACTIVE".equalsIgnoreCase(currentUser.getStatus())) {
+            if ("/login".equals(path) || "/auth/login".equals(path)
+                    || "/register".equals(path) || "/auth/register".equals(path)) {
+                redirectByRole(request, response, currentUser);
+                return;
+            }
+        }
+
         switch (path) {
             case "/register":
             case "/auth/register":
@@ -106,18 +116,30 @@ public class AuthServlet extends BaseServlet {
             HttpSession session = request.getSession();
             session.setAttribute(AppConstants.AUTH_USER, user);
             session.setAttribute("user", user);
-
-            if ("EXPERT".equalsIgnoreCase(user.getRole()) || (user.getRoleId() != null && user.getRoleId() == 3)) {
-                redirect(request, response, "/expert/dashboard");
-            } else if ("ADMIN".equalsIgnoreCase(user.getRole()) || (user.getRoleId() != null && user.getRoleId() == 1)) {
-                redirect(request, response, "/admin/dashboard");
-            } else {
-                redirect(request, response, "/student/home");
-            }
+            redirectByRole(request, response, user);
         } else {
             request.setAttribute("error", "Email hoặc mật khẩu không chính xác!");
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/login");
+        }
+    }
+
+    private void redirectByRole(HttpServletRequest request, HttpServletResponse response, User user)
+            throws IOException {
+        if (user == null) {
+            redirect(request, response, "/login");
+            return;
+        }
+
+        String role = user.getRole();
+        if ("EXPERT".equalsIgnoreCase(role) || (user.getRoleId() != null && user.getRoleId() == 3)) {
+            redirect(request, response, "/expert/dashboard");
+        } else if ("ADMIN".equalsIgnoreCase(role) || (user.getRoleId() != null && user.getRoleId() == 1)) {
+            redirect(request, response, "/admin/dashboard");
+        } else if ("MANAGER".equalsIgnoreCase(role) || (user.getRoleId() != null && user.getRoleId() == 2)) {
+            redirect(request, response, "/manager/dashboard");
+        } else {
+            redirect(request, response, "/home");
         }
     }
 
