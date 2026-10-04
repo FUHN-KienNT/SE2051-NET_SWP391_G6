@@ -28,6 +28,7 @@ public abstract class BaseServlet extends HttpServlet {
      */
     protected boolean authorize(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
+
         User currentUser = getCurrentUser(request);
         if (currentUser == null) {
             redirect(request, response, "/login");
