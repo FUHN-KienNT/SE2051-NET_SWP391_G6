@@ -196,7 +196,9 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
     public List<User> searchUsers(
             String search,
             Long roleId,
-            String status) {
+            String status,
+            int offset,
+            int limit) {
 
         List<User> users = new ArrayList<>();
 
@@ -218,7 +220,65 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
             sql.append(" AND status = ?");
         }
 
-        sql.append(" ORDER BY user_id");
+        sql.append(" ORDER BY user_id LIMIT ? OFFSET ?");
+
+        try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int index = 1;
+
+            if (search != null && !search.trim().isEmpty()) {
+                String keyword = "%" + search.trim() + "%";
+                ps.setString(index++, keyword);
+                ps.setString(index++, keyword);
+            }
+
+            if (roleId != null) {
+                ps.setLong(index++, roleId);
+            }
+
+            if (status != null && !status.isBlank()) {
+                ps.setString(index++, status);
+            }
+            
+            ps.setInt(index++, limit);
+            ps.setInt(index++, offset);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    users.add(mapUser(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return users;
+    }
+
+    public int countSearchUsers(
+            String search,
+            Long roleId,
+            String status) {
+
+        int count = 0;
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM \"user\" WHERE 1=1"
+        );
+
+        if (search != null && !search.trim().isEmpty()) {
+            sql.append(" AND (LOWER(full_name) LIKE LOWER(?) ");
+            sql.append(" OR LOWER(email) LIKE LOWER(?))");
+        }
+
+        if (roleId != null) {
+            sql.append(" AND role_id = ?");
+        }
+
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND status = ?");
+        }
 
         try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
@@ -239,8 +299,8 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
             }
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    users.add(mapUser(rs));
+                if (rs.next()) {
+                    count = rs.getInt(1);
                 }
             }
 
@@ -248,6 +308,6 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
             e.printStackTrace();
         }
 
-        return users;
+        return count;
     }
 }

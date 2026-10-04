@@ -86,9 +86,25 @@ public class UserServlet extends HttpServlet {
             String status)
             throws ServletException, IOException {
 
+        int page = 1;
+        int limit = 10;
+        
+        String pageParam = request.getParameter("page");
+        if (pageParam != null && !pageParam.isBlank()) {
+            try {
+                page = Integer.parseInt(pageParam);
+                if (page < 1) page = 1;
+            } catch (NumberFormatException ignored) {}
+        }
+        
+        int offset = (page - 1) * limit;
+
         List<User> users = userDAO.searchUsers(
-                search, roleId, status
+                search, roleId, status, offset, limit
         );
+
+        int totalUsers = userDAO.countSearchUsers(search, roleId, status);
+        int totalPages = (int) Math.ceil((double) totalUsers / limit);
 
         List<Role> roles = userDAO.findAllRoles();
 
@@ -97,6 +113,8 @@ public class UserServlet extends HttpServlet {
         request.setAttribute("search", search);
         request.setAttribute("roleId", roleId);
         request.setAttribute("status", status);
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
 
         request.getRequestDispatcher(
                 "/WEB-INF/views/admin/user_list.jsp"

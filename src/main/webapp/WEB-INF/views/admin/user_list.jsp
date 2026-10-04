@@ -91,13 +91,18 @@
                 <div class="admin-card-body">
 
                     <%-- Search and filter --%>
-                    <form action="${pageContext.request.contextPath}/admin/users"
+                    <form id="searchForm" action="${pageContext.request.contextPath}/admin/users"
                           method="post"
                           class="row g-2 mb-4">
 
                         <input type="hidden"
                                name="action"
                                value="search">
+                               
+                        <input type="hidden"
+                               name="page"
+                               id="pageInput"
+                               value="${currentPage != null ? currentPage : 1}">
 
                         <%-- Search by name or email --%>
                         <div class="col-lg-5">
@@ -171,7 +176,8 @@
                         <div class="col-lg-2 d-flex gap-2">
 
                             <button type="submit"
-                                    class="btn btn-primary flex-grow-1">
+                                    class="btn btn-primary flex-grow-1"
+                                    onclick="document.getElementById('pageInput').value = 1;">
                                 Filter
                             </button>
 
@@ -336,6 +342,27 @@
 
                     </div>
 
+                    <%-- Pagination --%>
+                    <c:if test="${totalPages > 1}">
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}); return false;">Prev</a>
+                                </li>
+                                
+                                <c:forEach begin="1" end="${totalPages}" var="i">
+                                    <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                        <a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>
+                                    </li>
+                                </c:forEach>
+
+                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}); return false;">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </c:if>
+
                 </div>
 
             </div>
@@ -356,6 +383,11 @@
         toggle.addEventListener("click", () => {
             sidebar.classList.toggle("show");
         });
+    }
+    
+    function goToPage(page) {
+        document.getElementById('pageInput').value = page;
+        document.getElementById('searchForm').submit();
     }
 </script>
 
