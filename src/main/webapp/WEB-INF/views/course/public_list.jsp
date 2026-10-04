@@ -64,7 +64,7 @@
                         </tr>
                     </c:when>
                     <c:otherwise>
-                        <c:forEach var="course" items="${courses}" varStatus="st">
+<c:forEach var="course" items="${courses}" varStatus="st">
                             <tr>
                                 <td>${st.count}</td>
                                 <td>
@@ -88,8 +88,9 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <%-- TODO Public Course Detail --%>
-                                    <a href="#" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                                    <%-- Hưng: link Public Course Detail --%>
+                                    <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
+                                       class="btn btn-sm btn-outline-primary">Chi tiết</a>
                                 </td>
                             </tr>
                         </c:forEach>
