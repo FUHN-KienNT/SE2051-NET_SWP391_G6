@@ -14,6 +14,10 @@ public final class MockRegistrationData {
     private MockRegistrationData() {
     }
 
+    public static List<Registration> getAll() {
+        return new ArrayList<>(REGISTRATIONS);
+    }
+
     public static Registration getById(Long id) {
         if (id == null) {
             return null;
@@ -26,13 +30,26 @@ public final class MockRegistrationData {
         return null;
     }
 
+    /**
+     * TODO DAO sau: mock in-memory — restart server sẽ mất thay đổi status/note.
+     */
     public static boolean updateStatusAndNote(Long id, String newStatus, String note) {
         Registration registration = getById(id);
         if (registration == null) {
             return false;
         }
-        if (newStatus != null) {
-            registration.setStatus(newStatus);
+        if (newStatus != null && !newStatus.isBlank()) {
+            String trimmedStatus = newStatus.trim();
+            String currentStatus = registration.getStatus();
+            if (currentStatus == null || !currentStatus.equalsIgnoreCase(trimmedStatus)) {
+                String history = registration.getStatusHistory();
+                if (history == null || history.isBlank()) {
+                    registration.setStatusHistory(trimmedStatus);
+                } else {
+                    registration.setStatusHistory(history + " → " + trimmedStatus);
+                }
+            }
+            registration.setStatus(trimmedStatus);
         }
         if (note != null) {
             registration.setNote(note);
