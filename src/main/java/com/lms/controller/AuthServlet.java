@@ -104,7 +104,7 @@ public class AuthServlet extends BaseServlet {
         try {
             userOpt = authService.login(userDTO);
         } catch (SQLException e) {
-
+            e.printStackTrace();
             request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau!");
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/login");
@@ -156,7 +156,7 @@ public class AuthServlet extends BaseServlet {
         try {
             registerResult = authService.register(userDTO);
         } catch (SQLException e) {
-
+            e.printStackTrace();
             request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau!");
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/register");
