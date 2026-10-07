@@ -1,3 +1,4 @@
+
 package com.lms.dao;
 
 import com.lms.model.Course;
@@ -79,4 +80,5 @@ public class CourseDAO extends DBContext {
         course.setLessonCount(resultSet.getInt("lesson_count"));
         return course;
     }
+
 }
