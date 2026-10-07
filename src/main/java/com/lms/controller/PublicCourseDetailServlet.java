@@ -5,6 +5,7 @@
 
 package com.lms.controller;
 
+import com.lms.dao.CourseDAO;
 import com.lms.mock.MockCourseData;
 import com.lms.model.Course;
 import jakarta.servlet.ServletException;
@@ -13,10 +14,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // Public Course Detail - Hưng (Course Registration)
 @WebServlet(urlPatterns = {"/courses/detail"})
 public class PublicCourseDetailServlet extends BaseServlet {
+
+    private static final Logger LOGGER = Logger.getLogger(PublicCourseDetailServlet.class.getName());
+    private final CourseDAO courseDAO = new CourseDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -36,8 +43,14 @@ public class PublicCourseDetailServlet extends BaseServlet {
             return;
         }
 
-        // Load course PUBLISHED by id (mock) – Hưng
-        Course course = MockCourseData.getPublishedCourseById(courseId);
+        Course course;
+        try {
+            course = courseDAO.findPublishedCourseById(courseId)
+                    .orElseGet(() -> MockCourseData.getPublishedCourseById(courseId));
+        } catch (SQLException exception) {
+            LOGGER.log(Level.WARNING, "Could not load the published course from the database.", exception);
+            course = MockCourseData.getPublishedCourseById(courseId);
+        }
         if (course == null) {
             request.setAttribute("error", "Không tìm thấy khóa học.");
             request.setAttribute("course", null);

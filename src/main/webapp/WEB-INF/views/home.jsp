@@ -25,9 +25,9 @@
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <div>
                         <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
-                            Khóa học nổi bật 
-                                                    </h4>
-                        <p class="text-muted small mb-0">Các được quan tâm và đăng ký nhiều nhất</p>
+                            Khóa học nổi bật
+                        </h4>
+                        <p class="text-muted small mb-0">Những khóa học được quan tâm và đăng ký nhiều nhất</p>
                     </div>
                     <a href="${pageContext.request.contextPath}/courses"
                         class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">
@@ -35,168 +35,56 @@
                     </a>
                 </div>
 
-                <!-- Grid: 5 1 inline-->
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3">
-                    <!-- Course 1 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">1</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
+                <c:choose>
+                    <c:when test="${featuredCoursesError}">
+                        <div class="alert alert-warning" role="status">
+                            Hiện chưa tải được danh sách khóa học nổi bật. Vui lòng thử lại sau.
                         </div>
-                    </div>
-
-                    <!-- Course 2 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">2</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                    </c:when>
+                    <c:when test="${not empty featuredCourses}">
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3">
+                            <c:forEach var="course" items="${featuredCourses}" varStatus="loop">
+                                <div class="col">
+                                    <div class="card h-100 course-card shadow-sm">
+                                        <div class="course-thumb-blank">
+                                            <span class="badge text-bg-primary position-absolute top-0 start-0 m-2">
+                                                #<c:out value="${loop.count}" />
+                                            </span>
+                                            <i class="bi bi-mortarboard-fill fs-2" aria-hidden="true"></i>
+                                        </div>
+                                        <div class="card-body p-3 d-flex flex-column">
+                                            <span class="badge text-bg-light border align-self-start mb-2">
+                                                <c:out value="${course.categoryName}" />
+                                            </span>
+                                            <h6 class="course-title mb-2">
+                                                <c:out value="${course.title}" />
+                                            </h6>
+                                            <p class="text-muted small mb-1">
+                                                <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                                <c:out value="${course.instructorName}" />
+                                            </p>
+                                            <p class="text-muted small mb-3">
+                                                <i class="bi bi-people me-1" aria-hidden="true"></i>
+                                                <c:out value="${course.studentCount}" /> đăng ký
+                                                <span class="mx-1">·</span>
+                                                <c:out value="${course.lessonCount}" /> bài học
+                                            </p>
+                                            <div class="mt-auto">
+                                                <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
+                                                   class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            </c:forEach>
                         </div>
-                    </div>
-
-                    <!-- Course 3 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">3</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="alert alert-light border text-muted mb-0" role="status">
+                            Chưa có khóa học nào được xuất bản.
                         </div>
-                    </div>
-
-                    <!-- Course 4 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">4</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 5 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">5</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 6 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">6</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 7 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">7</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 8 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">8</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 9 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">9</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Course 10 -->
-                    <div class="col">
-                        <div class="card h-100 course-card shadow-sm">
-                            <div class="course-thumb-blank">
-
-                            </div>
-                            <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="course-title mb-3">10</h6>
-                                <div class="mt-auto">
-                                    <a href="${pageContext.request.contextPath}/courses"
-                                        class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    </c:otherwise>
+                </c:choose>
             </section>
         </main>
 

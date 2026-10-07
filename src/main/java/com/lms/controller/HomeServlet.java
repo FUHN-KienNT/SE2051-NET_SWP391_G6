@@ -1,14 +1,23 @@
 package com.lms.controller;
 
+import com.lms.dao.CourseDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet(urlPatterns = { "/home" })
 public class HomeServlet extends BaseServlet {
+
+    private static final Logger LOGGER = Logger.getLogger(HomeServlet.class.getName());
+    private final CourseDAO courseDAO = new CourseDAO();
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -18,6 +27,14 @@ public class HomeServlet extends BaseServlet {
         if (path != null && (path.startsWith("/assets/") || path.contains("."))) {
             request.getServletContext().getNamedDispatcher("default").forward(request, response);
             return;
+        }
+
+        try {
+            request.setAttribute("featuredCourses", courseDAO.findTop10FeaturedCourses());
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE, "Could not load featured courses for the home page.", exception);
+            request.setAttribute("featuredCourses", List.of());
+            request.setAttribute("featuredCoursesError", true);
         }
 
         render(request, response, "home");
