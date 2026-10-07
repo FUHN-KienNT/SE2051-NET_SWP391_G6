@@ -306,6 +306,17 @@ body {
     transition: transform 0.3s ease;
 }
 
+.course-thumbnail-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #172554 0%, #1e3a8a 55%, #2563eb 100%);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 2.5rem;
+}
+
 .course-card:hover .course-thumbnail-wrapper img {
     transform: scale(1.03);
 }

@@ -138,6 +138,8 @@ public class AuthServlet extends BaseServlet {
             redirect(request, response, "/admin/dashboard");
         } else if ("MANAGER".equalsIgnoreCase(role) || (user.getRoleId() != null && user.getRoleId() == 2)) {
             redirect(request, response, "/manager/dashboard");
+        } else if ("STUDENT".equalsIgnoreCase(role) || (user.getRoleId() != null && user.getRoleId() == 4)) {
+            redirect(request, response, "/student/home");
         } else {
             redirect(request, response, "/home");
         }

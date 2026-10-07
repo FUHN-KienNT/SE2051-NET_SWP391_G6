@@ -1,7 +1,7 @@
 package com.lms.controller;
 
-import com.lms.mock.MockCourseData;
-import com.lms.model.Course;
+import com.lms.dao.StudentDashboardDAO;
+import com.lms.dao.StudentDashboardDAO.DashboardData;
 import com.lms.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -9,7 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.List;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Servlet điều khiển trang Student Home / Student Dashboard.
@@ -18,31 +20,37 @@ import java.util.List;
 @WebServlet(urlPatterns = {"/student/home", "/student/dashboard"})
 public class StudentHomeServlet extends BaseServlet {
 
+    private static final Logger LOGGER = Logger.getLogger(StudentHomeServlet.class.getName());
+    private final StudentDashboardDAO dashboardDAO = new StudentDashboardDAO();
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Lấy thông tin user hiện tại nếu có
-        User currentUser = getCurrentUser(request);
-        String studentName = "Tris Student";
-        if (currentUser != null && currentUser.getFullName() != null && !currentUser.getFullName().trim().isEmpty()) {
-            studentName = currentUser.getFullName();
+        if (!authorize(request, response, "STUDENT")) {
+            return;
         }
 
-        // Lấy danh sách khóa học từ MockCourseData
-        List<Course> learningCourses = MockCourseData.getLearningCourses();
-        List<Course> recommendedCourses = MockCourseData.getRecommendedCourses();
+        User currentUser = getCurrentUser(request);
+        String studentName = currentUser.getFullName();
+        DashboardData dashboardData;
+        try {
+            dashboardData = dashboardDAO.loadDashboard(currentUser.getUserId());
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE, "Could not load the student dashboard.", exception);
+            dashboardData = DashboardData.empty();
+            request.setAttribute("dashboardError", true);
+        }
 
-        // Truyền dữ liệu thống kê & danh sách sang JSP
         request.setAttribute("studentName", studentName);
-        request.setAttribute("learningCourses", learningCourses);
-        request.setAttribute("recommendedCourses", recommendedCourses);
-        request.setAttribute("learningCourseCount", 3);
-        request.setAttribute("completedCourseCount", 5);
-        request.setAttribute("completedLessonCount", 24);
-        request.setAttribute("certificateCount", 3);
+        request.setAttribute("learningCourses", dashboardData.learningCourses());
+        request.setAttribute("recommendedCourses", dashboardData.recommendedCourses());
+        request.setAttribute("learningCourseCount", dashboardData.learningCourses().size());
+        request.setAttribute("completedCourseCount", dashboardData.completedCourseCount());
+        request.setAttribute("completedLessonCount", dashboardData.completedLessonCount());
+        request.setAttribute("completedLessonsThisWeek", dashboardData.completedLessonsThisWeek());
+        request.setAttribute("passedQuizCount", dashboardData.passedQuizCount());
 
-        // Forward tới JSP
         render(request, response, "student/home");
     }
 }
