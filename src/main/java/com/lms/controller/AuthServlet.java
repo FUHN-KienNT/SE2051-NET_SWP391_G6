@@ -172,8 +172,10 @@ public class AuthServlet extends BaseServlet {
         }
 
         if (registerResult.created()) {
-            request.setAttribute("message", "Đăng ký thành công! Vui lòng đăng nhập.");
-            render(request, response, "auth/login");
+            request.setAttribute("verificationPending", true);
+            request.setAttribute("verificationEmail", userDTO.getEmail());
+            request.setAttribute("emailSent", registerResult.emailSent());
+            render(request, response, "auth/verify-email");
             return;
         }
 

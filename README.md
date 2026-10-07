@@ -6,7 +6,7 @@ JSP, Servlet, JDBC và PostgreSQL
 1. JDK 17 , Tomcat 10.1xx
 2. Maven
 3. IDE IntelJJ , Netbean
-
+4. Config Database in DbConfig.java
 
 ## Package
 

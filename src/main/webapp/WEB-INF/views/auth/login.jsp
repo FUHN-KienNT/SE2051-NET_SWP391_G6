@@ -101,6 +101,11 @@
                                 </button>
                             </form>
 
+                            <div class="text-end mt-2 small">
+                                <a href="${pageContext.request.contextPath}/auth/resend-verification"
+                                   class="text-decoration-none text-primary">Chưa nhận được email kích hoạt?</a>
+                            </div>
+
                             <!-- Divider -->
                             <div class="position-relative my-4 text-center">
                                 <hr class="text-secondary opacity-25">

@@ -106,7 +106,7 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
             statement.setString(2, user.getFullName());
             statement.setString(3, user.getEmail());
             statement.setString(4, user.getPassword());
-            statement.setString(5, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+            statement.setString(5, user.getStatus() != null ? user.getStatus() : "INACTIVE");
             return statement.executeUpdate() == 1;
         }
     }

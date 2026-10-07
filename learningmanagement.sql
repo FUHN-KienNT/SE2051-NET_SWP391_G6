@@ -76,6 +76,21 @@ CREATE TABLE "user"
         CHECK (status IN ('ACTIVE', 'INACTIVE', 'LOCKED'))
 );
 
+--------------------------------------------------------------------------------
+-- 2.1. EMAIL VERIFICATION TOKEN (Token kích hoạt email, chỉ lưu SHA-256 hash)
+--------------------------------------------------------------------------------
+CREATE TABLE email_verification_token
+(
+    token_hash CHAR(64) PRIMARY KEY,
+    user_id    INT         NOT NULL REFERENCES "user" (user_id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    used_at    TIMESTAMPTZ
+);
+
+CREATE INDEX ix_email_verification_token_user_created
+    ON email_verification_token (user_id, created_at DESC);
+
 -- View hỗ trợ truy vấn không phân biệt hoa thường hoặc tương thích ngược
 CREATE OR REPLACE VIEW users AS 
 SELECT user_id, role_id, full_name, email, password, status 
