@@ -122,9 +122,9 @@ public final class MockCourseData {
                 publishedCourse(1L, 1L, "Lập trình Java Web",
                         "Lập trình Web toàn diện với Java Servlet, JSP & MVC",
                         "assets/images/courses/java-web.jpg",
-                        "ThS. Nguyễn Văn Expert (Senior Java Lead)",
-                        28, 45, 92,
-                        "Nắm vững kiến trúc MVC, xử lý chuyên sâu Request/Response, Session, Cookie, Filter..."),
+                        "ThS. Nguyễn Văn Expert",
+                        12, 45, 350,
+                        "Nắm vững kiến trúc MVC, làm chủ Servlet Lifecycle, xử lý Request/Response, Session, Cookie, Filter, JSTL và tích hợp cơ sở dữ liệu PostgreSQL vào dự án thực chiến chuẩn doanh nghiệp."),
                 publishedCourse(2L, 2L, "Cơ sở dữ liệu",
                         "Thiết kế cơ sở dữ liệu quan hệ với PostgreSQL",
                         "assets/images/courses/postgresql.jpg",
@@ -161,12 +161,14 @@ public final class MockCourseData {
         for (int i = 0; i < 24; i++) {
             Course template = templates[i % templates.length];
             if (i < templates.length) {
+                applyPublicDetails(template);
                 published.add(template);
                 continue;
             }
             Course extra = copyCourse(template);
             extra.setCourseId(100L + i);
             extra.setTitle(template.getTitle() + " - Phần " + ((i / templates.length) + 1));
+            applyPublicDetails(extra);
             published.add(extra);
         }
         return published;
@@ -196,8 +198,64 @@ public final class MockCourseData {
         course.setThumbnail(thumbnail);
         course.setInstructorName(instructor);
         course.setDescription(description);
+        course.setDeliveryMode("Trực tuyến");
         course.setCreatedBy(3L);
         return course;
+    }
+
+    private static void applyPublicDetails(Course course) {
+        Long id = course.getCourseId();
+        long baseId = (id != null && id >= 100) ? templatesBaseId(course) : (id == null ? 0 : id);
+
+        if (baseId == 1L) {
+            course.setFullDescription("Khóa học Lập trình Web toàn diện với Java Servlet, JSP & MVC được thiết kế bám sát chuẩn kiến trúc phần mềm doanh nghiệp, dẫn dắt học viên từ nền tảng giao thức mạng HTTP, cách thức web server Tomcat tiếp nhận và phân phối request, đến việc xây dựng toàn bộ mô hình MVC hoàn chỉnh bằng công nghệ lõi Java Servlet & JSP.");
+            course.setLearningObjectives(List.of(
+                    "Hiểu sâu cơ chế hoạt động của Web Container Tomcat và giao thức HTTP/HTTPS.",
+                    "Làm chủ vòng đời Servlet (Lifecycle), xử lý HttpServletRequest & HttpServletResponse.",
+                    "Thành thạo JSP, Expression Language (EL) và thư viện thẻ chuẩn JSTL.",
+                    "Xây dựng mô hình MVC (Model View Controller) chuẩn mực, tách bạch rõ ràng các lớp logic.",
+                    "Quản trị Session, Cookie, tạo bộ lọc Filter xác thực phân quyền và bảo mật ứng dụng.",
+                    "Tích hợp CSDL PostgreSQL chuyên nghiệp với BaseDAO, PreparedStatement và JDBC Pool."
+            ));
+            course.setTargetAudience(List.of(
+                    "Sinh viên chuyên ngành CNTT / Phần mềm: Cần nắm vững kiến thức lập trình Web nền tảng với Java cho các môn học chuyên ngành và đồ án tốt nghiệp.",
+                    "Lập trình viên mới bắt đầu với Java Backend: Đã có kiến thức Java Core và muốn chuyển hướng phát triển các ứng dụng Web doanh nghiệp thực tế.",
+                    "Người chuẩn bị học Spring Framework / Spring Boot: Muốn thấu hiểu bản chất hoạt động cốt lõi của Web Container và MVC, chuẩn trước khi tiếp cận các framework tự động hóa cao cấp."
+            ));
+            return;
+        }
+
+        course.setFullDescription(course.getDescription());
+        course.setLearningObjectives(List.of(
+                "Nắm vững kiến thức nền tảng và thuật ngữ chuyên môn của khóa học.",
+                "Áp dụng được các kỹ năng đã học vào bài tập và mini-project thực tế.",
+                "Tự tin triển khai, kiểm thử và trình bày sản phẩm cuối khóa."
+        ));
+        course.setTargetAudience(List.of(
+                "Sinh viên CNTT muốn bổ sung kỹ năng chuyên sâu theo đúng lộ trình đào tạo.",
+                "Người đi làm cần cập nhật công nghệ và thực hành theo chuẩn doanh nghiệp.",
+                "Học viên đã có kiến thức nền và muốn hệ thống hóa lại trước khi học nâng cao."
+        ));
+    }
+
+    private static long templatesBaseId(Course course) {
+        String title = course.getTitle() == null ? "" : course.getTitle();
+        if (title.contains("Servlet")) {
+            return 1L;
+        }
+        if (title.contains("PostgreSQL")) {
+            return 2L;
+        }
+        if (title.contains("Spring Boot")) {
+            return 6L;
+        }
+        if (title.contains("CI/CD")) {
+            return 4L;
+        }
+        if (title.contains("Thuật toán")) {
+            return 5L;
+        }
+        return 7L;
     }
 
     private static Course copyCourse(Course source) {
@@ -213,6 +271,10 @@ public final class MockCourseData {
         course.setThumbnail(source.getThumbnail());
         course.setInstructorName(source.getInstructorName());
         course.setDescription(source.getDescription());
+        course.setFullDescription(source.getFullDescription());
+        course.setDeliveryMode(source.getDeliveryMode());
+        course.setLearningObjectives(new ArrayList<>(source.getLearningObjectives()));
+        course.setTargetAudience(new ArrayList<>(source.getTargetAudience()));
         course.setCreatedBy(source.getCreatedBy());
         return course;
     }

@@ -1,5 +1,8 @@
 package com.lms.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Course {
     private Long courseId;
     private Long categoryId;
@@ -24,6 +27,10 @@ public class Course {
     private int reviewCount;
     private String description;
     private int durationHours;
+    private String fullDescription;
+    private String deliveryMode;
+    private List<String> learningObjectives = new ArrayList<>();
+    private List<String> targetAudience = new ArrayList<>();
 
     public Course() {
     }
@@ -192,6 +199,38 @@ public class Course {
 
     public void setDurationHours(int durationHours) {
         this.durationHours = durationHours;
+    }
+
+    public String getFullDescription() {
+        return fullDescription;
+    }
+
+    public void setFullDescription(String fullDescription) {
+        this.fullDescription = fullDescription;
+    }
+
+    public String getDeliveryMode() {
+        return deliveryMode;
+    }
+
+    public void setDeliveryMode(String deliveryMode) {
+        this.deliveryMode = deliveryMode;
+    }
+
+    public List<String> getLearningObjectives() {
+        return learningObjectives;
+    }
+
+    public void setLearningObjectives(List<String> learningObjectives) {
+        this.learningObjectives = learningObjectives == null ? new ArrayList<>() : learningObjectives;
+    }
+
+    public List<String> getTargetAudience() {
+        return targetAudience;
+    }
+
+    public void setTargetAudience(List<String> targetAudience) {
+        this.targetAudience = targetAudience == null ? new ArrayList<>() : targetAudience;
     }
 }
 
