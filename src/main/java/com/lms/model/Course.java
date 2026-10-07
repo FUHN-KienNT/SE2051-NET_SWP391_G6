@@ -23,6 +23,7 @@ public class Course {
     private double rating;
     private int reviewCount;
     private String description;
+    private int durationHours;
 
     public Course() {
     }
@@ -183,6 +184,14 @@ public class Course {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public int getDurationHours() {
+        return durationHours;
+    }
+
+    public void setDurationHours(int durationHours) {
+        this.durationHours = durationHours;
     }
 }
 

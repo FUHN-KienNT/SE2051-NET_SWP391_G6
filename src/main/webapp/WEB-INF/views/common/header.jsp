@@ -66,26 +66,27 @@
 
                         <!-- Nav Links & Actions -->
                         <div class="collapse navbar-collapse" id="navbarMain">
+                            <c:set var="isCoursesNav" value="${param.activeNav == 'courses'}" />
                             <!-- Main Nav Links -->
                             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                                 <li class="nav-item">
                                     <c:choose>
                                         <c:when
                                             test="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}">
-                                            <a class="nav-link px-3 active fw-semibold text-primary"
+                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
                                                 href="${pageContext.request.contextPath}/expert/dashboard">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:when>
                                         <c:when
                                             test="${sessionScope.user.role == 'STUDENT' or sessionScope.user.roleId == 4 or sessionScope.account.role == 'Student' or sessionScope.account.role == 'STUDENT' or param.activeNav == 'home'}">
-                                            <a class="nav-link px-3 active fw-semibold text-primary"
+                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
                                                 href="${pageContext.request.contextPath}/student/home">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:when>
                                         <c:otherwise>
-                                            <a class="nav-link px-3 active fw-semibold text-primary"
+                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
                                                 href="${pageContext.request.contextPath}/home">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
@@ -93,7 +94,7 @@
                                     </c:choose>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link px-3 fw-medium text-secondary"
+                                    <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                         href="${pageContext.request.contextPath}/courses">
                                         <i class="bi bi-journal-bookmark me-1"></i>Khóa học
                                     </a>

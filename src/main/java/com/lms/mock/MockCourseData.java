@@ -115,46 +115,106 @@ public final class MockCourseData {
     }
 
     /**
-     * Khóa học công khai cho guest: chỉ status PUBLISHED.
-     * Tái sử dụng course PUBLISHED của Expert và bổ sung vài khóa đã có trên Student Home.
+     * Khóa học công khai cho guest: catalog 24 khóa (6 khóa mẫu lặp để phân trang).
      */
     public static List<Course> getPublishedCourses() {
+        Course[] templates = {
+                publishedCourse(1L, 1L, "Lập trình Java Web",
+                        "Lập trình Web toàn diện với Java Servlet, JSP & MVC",
+                        "assets/images/courses/java-web.jpg",
+                        "ThS. Nguyễn Văn Expert (Senior Java Lead)",
+                        28, 45, 92,
+                        "Nắm vững kiến trúc MVC, xử lý chuyên sâu Request/Response, Session, Cookie, Filter..."),
+                publishedCourse(2L, 2L, "Cơ sở dữ liệu",
+                        "Thiết kế cơ sở dữ liệu quan hệ với PostgreSQL",
+                        "assets/images/courses/postgresql.jpg",
+                        "Data Specialist",
+                        18, 0, 76,
+                        "Thiết kế lược đồ quan hệ chuẩn hóa 3NF, truy vấn SQL tối ưu, Indexing và quản lý transaction trong..."),
+                publishedCourse(6L, 6L, "Java Frameworks",
+                        "Lập trình RESTful API với Spring Boot & Hibernate",
+                        "assets/images/courses/spring-boot.jpg",
+                        "Senior Architect",
+                        32, 0, 110,
+                        "Xây dựng Backend chuẩn RESTful API, bảo mật Spring Security, JWT, tích hợp Microservices và..."),
+                publishedCourse(4L, 4L, "DevOps & Testing",
+                        "Kiểm thử tự động & Tích hợp liên tục CI/CD cho Java",
+                        "assets/images/courses/java-cicd.jpg",
+                        "DevOps Engineer",
+                        16, 0, 64,
+                        "Làm chủ quy trình CI/CD với Jenkins, JUnit 5, Mockito và đóng gói Docker container trên khai t..."),
+                publishedCourse(5L, 5L, "Khoa học máy tính",
+                        "Thuật toán và Cấu trúc dữ liệu nâng cao",
+                        "assets/images/courses/algorithms.jpg",
+                        "CS Professor",
+                        20, 0, 85,
+                        "Luyện tư duy phân tích độ phức tạp thuật toán (Olog n), cây nhị phân cân bằng AVL, đồ thị Dijkstra và..."),
+                publishedCourse(7L, 3L, "Lập trình cơ bản",
+                        "Lập trình Java cơ bản cho người mới bắt đầu",
+                        "assets/images/courses/java-basic.jpg",
+                        "Senior Mentor",
+                        12, 0, 150,
+                        "Nền tảng cú pháp Java vững chắc, 4 tính chất OOP cốt lõi, xử lý ngoại lệ và lập trình hướng đối tượng...")
+        };
+
         List<Course> published = new ArrayList<>();
-        for (Course course : getCourses()) {
-            if ("PUBLISHED".equalsIgnoreCase(course.getStatus())) {
-                published.add(course);
+        for (int i = 0; i < 24; i++) {
+            Course template = templates[i % templates.length];
+            if (i < templates.length) {
+                published.add(template);
+                continue;
+            }
+            Course extra = copyCourse(template);
+            extra.setCourseId(100L + i);
+            extra.setTitle(template.getTitle() + " - Phần " + ((i / templates.length) + 1));
+            published.add(extra);
+        }
+        return published;
+    }
+
+    public static List<String> getPublishedInstructors() {
+        Set<String> unique = new LinkedHashSet<>();
+        for (Course course : getPublishedCourses()) {
+            if (course.getInstructorName() != null && !course.getInstructorName().isBlank()) {
+                unique.add(course.getInstructorName());
             }
         }
+        return new ArrayList<>(unique);
+    }
 
-        Course springBoot = new Course();
-        springBoot.setCourseId(6L);
-        springBoot.setCategoryId(6L);
-        springBoot.setCategoryName("Java Frameworks");
-        springBoot.setTitle("Lập trình RESTful API với Spring Boot & Microservices");
-        springBoot.setStatus("PUBLISHED");
-        springBoot.setLessonCount(20);
-        springBoot.setStudentCount(110);
-        springBoot.setCreatedDate("20/09/2026");
-        springBoot.setThumbnail("assets/images/courses/course_spring_boot.jpg");
-        springBoot.setDescription("Xây dựng REST API, validation và kết nối CSDL với Spring Boot.");
-        springBoot.setCreatedBy(3L);
-        published.add(springBoot);
+    private static Course publishedCourse(long id, long categoryId, String category, String title,
+            String thumbnail, String instructor, int lessons, int hours, int students, String description) {
+        Course course = new Course();
+        course.setCourseId(id);
+        course.setCategoryId(categoryId);
+        course.setCategoryName(category);
+        course.setTitle(title);
+        course.setStatus("PUBLISHED");
+        course.setLessonCount(lessons);
+        course.setDurationHours(hours);
+        course.setStudentCount(students);
+        course.setThumbnail(thumbnail);
+        course.setInstructorName(instructor);
+        course.setDescription(description);
+        course.setCreatedBy(3L);
+        return course;
+    }
 
-        Course javaBasic = new Course();
-        javaBasic.setCourseId(7L);
-        javaBasic.setCategoryId(3L);
-        javaBasic.setCategoryName("Lập trình cơ bản");
-        javaBasic.setTitle("Lập trình Java cơ bản cho người mới bắt đầu");
-        javaBasic.setStatus("PUBLISHED");
-        javaBasic.setLessonCount(12);
-        javaBasic.setStudentCount(150);
-        javaBasic.setCreatedDate("10/09/2026");
-        javaBasic.setThumbnail("assets/images/courses/course_java_basic.jpg");
-        javaBasic.setDescription("Nền tảng cú pháp Java vững chắc, 4 tính chất OOP cốt lõi và xử lý ngoại lệ.");
-        javaBasic.setCreatedBy(3L);
-        published.add(javaBasic);
-
-        return published;
+    private static Course copyCourse(Course source) {
+        Course course = new Course();
+        course.setCourseId(source.getCourseId());
+        course.setCategoryId(source.getCategoryId());
+        course.setCategoryName(source.getCategoryName());
+        course.setTitle(source.getTitle());
+        course.setStatus(source.getStatus());
+        course.setLessonCount(source.getLessonCount());
+        course.setDurationHours(source.getDurationHours());
+        course.setStudentCount(source.getStudentCount());
+        course.setThumbnail(source.getThumbnail());
+        course.setInstructorName(source.getInstructorName());
+        course.setDescription(source.getDescription());
+        course.setCreatedBy(source.getCreatedBy());
+        return course;
     }
 
     /**
