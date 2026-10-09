@@ -67,26 +67,28 @@
                         <!-- Nav Links & Actions -->
                         <div class="collapse navbar-collapse" id="navbarMain">
                             <c:set var="isCoursesNav" value="${param.activeNav == 'courses'}" />
+                            <c:set var="isMyCoursesNav" value="${param.activeNav == 'my-courses'}" />
+                            <c:set var="isHomeActive" value="${not isCoursesNav and not isMyCoursesNav and (param.activeNav == 'home' or empty param.activeNav)}" />
                             <!-- Main Nav Links -->
                             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                                 <li class="nav-item">
                                     <c:choose>
                                         <c:when
                                             test="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}">
-                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
+                                            <a class="nav-link px-3 ${isHomeActive ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                                 href="${pageContext.request.contextPath}/expert/dashboard">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:when>
                                         <c:when
                                             test="${sessionScope.user.role == 'STUDENT' or sessionScope.user.roleId == 4 or sessionScope.account.role == 'Student' or sessionScope.account.role == 'STUDENT' or param.activeNav == 'home'}">
-                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
+                                            <a class="nav-link px-3 ${isHomeActive ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                                 href="${pageContext.request.contextPath}/student/home">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
                                         </c:when>
                                         <c:otherwise>
-                                            <a class="nav-link px-3 ${isCoursesNav ? 'fw-medium text-secondary' : 'active fw-semibold text-primary'}"
+                                            <a class="nav-link px-3 ${isHomeActive ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                                 href="${pageContext.request.contextPath}/home">
                                                 <i class="bi bi-house-door-fill me-1"></i>Trang chủ
                                             </a>
@@ -96,12 +98,13 @@
                                 <li class="nav-item">
                                     <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                         href="${pageContext.request.contextPath}/courses">
-                                        <i class="bi bi-journal-bookmark me-1"></i>Khóa học
+                                        <i class="bi bi-compass me-1"></i>Khám phá khóa học
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link px-3 fw-medium text-secondary" href="${pageContext.request.contextPath}/about">
-                                        <i class="bi bi-info-circle me-1"></i>Giới thiệu
+                                    <a class="nav-link px-3 ${isMyCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
+                                        href="${pageContext.request.contextPath}/student/my-courses">
+                                        <i class="bi bi-journal-bookmark me-1"></i>Khóa học của tôi
                                     </a>
                                 </li>
                             </ul>
@@ -111,12 +114,24 @@
                                 action="${pageContext.request.contextPath}/courses" method="get">
                                 <div class="input-group">
                                     <input class="form-control form-control-sm bg-light border-end-0 rounded-start-pill ps-3" type="search"
-                                        name="keyword" placeholder="Tìm khóa học..." aria-label="Search" style="font-size: 0.85rem; width: 180px;">
+                                        name="keyword" placeholder="Tìm kiếm khóa học của bạn..." aria-label="Search" style="font-size: 0.85rem; width: 210px;">
                                     <button class="btn btn-sm btn-light border border-start-0 text-muted rounded-end-pill pe-3" type="submit">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
                             </form>
+
+                            <!-- Notification Bell -->
+                            <div class="position-relative me-lg-2 mb-2 mb-lg-0">
+                                <a href="#" class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center"
+                                   style="width: 36px; height: 36px;" title="Thông báo">
+                                    <i class="bi bi-bell fs-6 text-secondary"></i>
+                                </a>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                      style="font-size: 0.6rem; padding: 3px 5px;">
+                                    3
+                                </span>
+                            </div>
 
                             <!-- Auth / User Profile Actions -->
                             <div class="d-flex align-items-center gap-2">
