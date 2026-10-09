@@ -2,70 +2,123 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <jsp:include page="/WEB-INF/views/common/header.jsp">
     <jsp:param name="title" value="Xác minh Email - LMS" />
+    <jsp:param name="customCss" value="assets/css/email-verification.css" />
 </jsp:include>
 
-<main class="flex-grow-1 d-flex align-items-center justify-content-center py-5 bg-light">
+<main id="emailVerificationPage" class="flex-grow-1 d-flex align-items-center py-4 py-lg-5 verification-page">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-sm-10 col-md-8 col-lg-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-white">
-                    <div class="text-center mb-4">
-                        <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle mb-3"
-                             style="width: 60px; height: 60px;">
-                            <i class="bi bi-envelope-check fs-2"></i>
+                <section class="verification-card bg-white p-4 p-sm-5" aria-labelledby="verificationTitle">
+                    <header class="text-center mb-4">
+                        <div class="verification-icon mx-auto mb-3" aria-hidden="true">
+                            <i class="bi bi-envelope-check"></i>
                         </div>
-                        <h3 class="fw-bold mb-1">Xác minh email</h3>
-                        <p class="text-secondary small">Kích hoạt tài khoản LMS của bạn</p>
-                    </div>
+                        <h1 id="verificationTitle" class="verification-title mb-1">Xác minh email</h1>
+                        <p class="verification-subtitle mb-0">Kích hoạt tài khoản LMS của bạn</p>
+                    </header>
 
                     <c:if test="${not empty error}">
-                        <div class="alert alert-danger" role="alert"><c:out value="${error}" /></div>
+                        <div class="alert alert-danger verification-alert" role="alert">
+                            <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+                            <c:out value="${error}" />
+                        </div>
                     </c:if>
                     <c:if test="${not empty message}">
-                        <div class="alert alert-success" role="alert"><c:out value="${message}" /></div>
+                        <div class="alert alert-success verification-alert" role="status">
+                            <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                            <c:out value="${message}" />
+                        </div>
                     </c:if>
 
                     <c:if test="${verificationPending}">
                         <c:choose>
+                            <c:when test="${verificationRequired}">
+                                <p class="verification-notice mb-4" role="status">
+                                    Tài khoản này chưa được kích hoạt nên chưa thể đăng nhập. Nhập mã đã gửi tới
+                                    <strong><c:out value="${verificationEmail}" /></strong> để xác minh.
+                                    Nếu chưa nhận được mã hoặc mã đã hết hạn, bạn có thể gửi lại bên dưới.
+                                </p>
+                            </c:when>
                             <c:when test="${emailSent}">
-                                <p class="text-secondary">Tài khoản đã được tạo nhưng chưa thể đăng nhập. Hãy mở email xác minh được gửi tới
-                                    <strong><c:out value="${verificationEmail}" /></strong> rồi bấm nút xác nhận trong trang tiếp theo.</p>
+                                <p class="verification-notice mb-4">
+                                    Tài khoản đã được tạo nhưng chưa thể đăng nhập. Mã 6 chữ số đã gửi tới
+                                    <strong><c:out value="${verificationEmail}" /></strong> và có hiệu lực trong 10 phút.
+                                    Nếu địa chỉ chưa đúng, sửa ở ô bên dưới rồi gửi lại mã.
+                                </p>
                             </c:when>
                             <c:otherwise>
-                                <p class="text-secondary">Tài khoản đã được tạo nhưng hiện chưa gửi được email. Kiểm tra cấu hình SMTP hoặc thử gửi lại bên dưới.</p>
+                                <p class="verification-notice verification-notice-warning mb-4">
+                                    Tài khoản đã được tạo nhưng chưa gửi được mã. Kiểm tra cấu hình SMTP, sửa địa chỉ nếu cần rồi gửi lại mã.
+                                </p>
                             </c:otherwise>
                         </c:choose>
                     </c:if>
 
-                    <c:if test="${not empty verificationToken}">
-                        <p class="text-secondary">Bấm xác nhận để kích hoạt tài khoản. Link chỉ dùng được một lần và hết hạn sau 24 giờ.</p>
-                        <form method="post" action="${pageContext.request.contextPath}/auth/verify-email" class="mb-4">
-                            <input type="hidden" name="token" value="<c:out value='${verificationToken}' />">
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
-                                Xác nhận email
+                    <c:if test="${verificationSuccess}">
+                        <a class="btn verification-primary-btn w-100" href="${pageContext.request.contextPath}/login">
+                            <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Đăng nhập
+                        </a>
+                    </c:if>
+
+                    <c:if test="${not verificationSuccess}">
+                        <form id="emailVerificationForm" method="post"
+                              action="${pageContext.request.contextPath}/auth/verify-email">
+                            <label for="verificationEmail" class="form-label verification-label">Địa chỉ email</label>
+                            <div class="input-group verification-email-group">
+                                <span class="input-group-text verification-email-icon" aria-hidden="true">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input id="verificationEmail" type="email" name="email"
+                                       class="form-control verification-email-input"
+                                       value="<c:out value='${verificationEmail}' />"
+                                       placeholder="name@example.com" autocomplete="email" required>
+                            </div>
+                            <c:if test="${not empty verificationOriginalEmail}">
+                                <input type="hidden" name="originalEmail"
+                                       value="<c:out value='${verificationOriginalEmail}' />">
+                            </c:if>
+
+                            <p class="verification-help mt-2 mb-3">
+                                Sửa địa chỉ tại đây nếu cần. Gửi mã mới sẽ vô hiệu hóa mã cũ.
+                            </p>
+
+                            <button type="submit" class="btn verification-resend-btn w-100 mb-4"
+                                    formaction="${pageContext.request.contextPath}/auth/resend-verification"
+                                    formnovalidate>
+                                <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>
+                                <c:choose>
+                                    <c:when test="${not empty verificationEmail}">Gửi lại mã</c:when>
+                                    <c:otherwise>Gửi mã xác minh</c:otherwise>
+                                </c:choose>
                             </button>
+
+                            <p class="verification-cooldown mb-4">
+                                Mã có hiệu lực 10 phút. Mỗi lần gửi cách nhau ít nhất 60 giây.
+                            </p>
+
+                            <c:if test="${not empty verificationEmail}">
+                                <div class="verification-code-block">
+                                    <label for="verificationCode" class="form-label verification-label">Mã xác minh</label>
+                                    <input id="verificationCode" type="text" name="code"
+                                           class="form-control verification-code-input"
+                                           inputmode="numeric" autocomplete="one-time-code"
+                                           pattern="[0-9]{6}" minlength="6" maxlength="6"
+                                           placeholder="Nhập mã 6 chữ số" required>
+                                    <button type="submit" class="btn verification-primary-btn w-100 mt-3">
+                                        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Xác minh email
+                                    </button>
+                                </div>
+                            </c:if>
                         </form>
                     </c:if>
 
-                    <c:if test="${verificationSuccess}">
-                        <a class="btn btn-primary w-100 py-2 fw-semibold rounded-3 mb-4"
-                           href="${pageContext.request.contextPath}/login">Đăng nhập</a>
-                    </c:if>
-
-                    <hr class="text-secondary opacity-25">
-                    <h6 class="fw-semibold">Gửi lại link xác minh</h6>
-                    <p class="text-secondary small">Nếu chưa nhận được email, nhập địa chỉ đăng ký. Link cũ sẽ bị vô hiệu hóa khi link mới được tạo.</p>
-                    <form method="post" action="${pageContext.request.contextPath}/auth/resend-verification">
-                        <label for="verificationEmail" class="form-label small fw-semibold">Địa chỉ email</label>
-                        <input id="verificationEmail" type="email" name="email" class="form-control mb-3"
-                               value="<c:out value='${verificationEmail}' />" required>
-                        <button type="submit" class="btn btn-outline-primary w-100">Gửi lại email</button>
-                    </form>
-
-                    <div class="text-center mt-4 small">
-                        <a href="${pageContext.request.contextPath}/login" class="text-decoration-none">Quay lại đăng nhập</a>
+                    <div class="verification-footer text-center mt-4">
+                        <a href="${pageContext.request.contextPath}/login">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại đăng nhập
+                        </a>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     </div>

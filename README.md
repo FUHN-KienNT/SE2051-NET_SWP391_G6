@@ -7,6 +7,7 @@ JSP, Servlet, JDBC và PostgreSQL
 2. Maven
 3. IDE IntelJJ , Netbean
 4. Config Database in DbConfig.java
+5. Config DB_PASSWORD and DB_USERNAME in DBConfig.java to connect Database
 
 ## Package
 

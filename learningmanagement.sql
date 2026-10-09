@@ -77,7 +77,7 @@ CREATE TABLE "user"
 );
 
 --------------------------------------------------------------------------------
--- 2.1. EMAIL VERIFICATION TOKEN (Token kích hoạt email, chỉ lưu SHA-256 hash)
+-- 2.1. EMAIL VERIFICATION TOKEN (Mã kích hoạt email, chỉ lưu SHA-256 hash)
 --------------------------------------------------------------------------------
 CREATE TABLE email_verification_token
 (
@@ -85,7 +85,9 @@ CREATE TABLE email_verification_token
     user_id    INT         NOT NULL REFERENCES "user" (user_id) ON DELETE CASCADE,
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    used_at    TIMESTAMPTZ
+    used_at    TIMESTAMPTZ,
+    failed_attempts SMALLINT NOT NULL DEFAULT 0,
+    CONSTRAINT ck_email_verification_attempts CHECK (failed_attempts BETWEEN 0 AND 5)
 );
 
 CREATE INDEX ix_email_verification_token_user_created

@@ -44,6 +44,15 @@ public class AuthService {
                 userDTO.getEmail(), userDTO.getPassword());
     }
 
+    public Optional<User> findPendingEmailVerificationAccount(UserDTO userDTO) throws SQLException {
+        if (userDTO == null) {
+            return Optional.empty();
+        }
+
+        return userDAO.findInactiveByEmailAndPassword(
+                userDTO.getEmail(), userDTO.getPassword());
+    }
+
     public RegisterResult register(UserDTO userDTO) throws SQLException {
         if (userDTO == null) {
             return new RegisterResult(false, false,

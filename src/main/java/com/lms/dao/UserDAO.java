@@ -42,6 +42,31 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
         }
     }
 
+    /** Returns a matching account only when it is waiting for email verification. */
+    public Optional<User> findInactiveByEmailAndPassword(String email, String password)
+            throws SQLException {
+        if (email == null || password == null) {
+            return Optional.empty();
+        }
+
+        String sql = "SELECT " + USER_COLUMNS
+                + " FROM \"user\""
+                + " WHERE LOWER(email) = LOWER(?)"
+                + " AND password = ?"
+                + " AND status = 'INACTIVE'";
+
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
+            statement.setString(2, password);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next()
+                        ? Optional.of(mapUser(resultSet))
+                        : Optional.empty();
+            }
+        }
+    }
+
     @Override
     public Optional<User> findById(Long id) throws SQLException {
         if (id == null) {

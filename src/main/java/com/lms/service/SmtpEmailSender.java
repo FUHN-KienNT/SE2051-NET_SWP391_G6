@@ -15,7 +15,7 @@ import java.util.Properties;
 /** Sends verification messages using SMTP settings supplied outside the repository. */
 public class SmtpEmailSender {
 
-    public void sendVerificationEmail(String recipient, String verificationUrl)
+    public void sendVerificationCode(String recipient, String verificationCode)
             throws MessagingException {
         String host = setting("SMTP_HOST", null);
         String from = setting("MAIL_FROM", null);
@@ -54,11 +54,11 @@ public class SmtpEmailSender {
         MimeMessage message = new MimeMessage(session);
         message.setFrom(new InternetAddress(from));
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipient, false));
-        message.setSubject("Verify your LMS account", StandardCharsets.UTF_8.name());
+        message.setSubject("Your LMS verification code", StandardCharsets.UTF_8.name());
         message.setText("Hello,\n\n"
-                + "Please confirm your email address to activate your LMS account.\n"
-                + "This link expires in 24 hours and can only be used once:\n\n"
-                + verificationUrl + "\n\n"
+                + "Enter this code on the LMS verification page to activate your account:\n\n"
+                + verificationCode + "\n\n"
+                + "This code expires in 10 minutes and can only be used once.\n\n"
                 + "If you did not create this account, you can ignore this email.",
                 StandardCharsets.UTF_8.name());
         Transport.send(message);

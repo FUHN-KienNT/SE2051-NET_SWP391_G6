@@ -3,24 +3,23 @@ package com.lms.service;
 import com.lms.dao.EmailVerificationDAO;
 import com.lms.model.User;
 
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Coordinates pending registrations, token confirmation and verification-email retries. */
+/** Coordinates pending registrations, email-code confirmation and code retries. */
 public class EmailVerificationService {
 
     private static final Logger LOGGER = Logger.getLogger(EmailVerificationService.class.getName());
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-    private static final long TOKEN_EXPIRY_HOURS = 24;
+    private static final long CODE_EXPIRY_MINUTES = 10;
 
     private final EmailVerificationDAO verificationDAO;
     private final SmtpEmailSender emailSender;
@@ -35,76 +34,61 @@ public class EmailVerificationService {
     }
 
     public RegistrationOutcome registerPendingUser(User user) throws java.sql.SQLException {
-        String token = generateToken();
-        verificationDAO.createPendingUser(user, hashToken(token),
-                Instant.now().plus(TOKEN_EXPIRY_HOURS, ChronoUnit.HOURS));
-        boolean emailSent = sendVerificationEmail(user.getEmail(), token);
+        String code = generateCode();
+        verificationDAO.createPendingUser(user, hashVerificationCode(code),
+                Instant.now().plus(CODE_EXPIRY_MINUTES, ChronoUnit.MINUTES));
+        boolean emailSent = sendVerificationEmail(user.getEmail(), code);
         return new RegistrationOutcome(true, emailSent);
     }
 
-    public boolean verify(String rawToken) throws java.sql.SQLException {
-        if (rawToken == null || rawToken.isBlank()) {
+    public boolean verify(String email, String code) throws java.sql.SQLException {
+        if (email == null || email.isBlank() || code == null || !code.matches("\\d{6}")) {
             return false;
         }
-        return verificationDAO.activateUserForToken(hashToken(rawToken));
+        return verificationDAO.activateUserForCode(email.trim(), hashVerificationCode(code));
     }
 
     /** Always safe to call from a public endpoint; the caller should return a generic message. */
-    public void resend(String email) throws java.sql.SQLException {
-        if (email == null || email.isBlank()) {
-            return;
+    public boolean resend(String currentEmail, String newEmail) throws java.sql.SQLException {
+        if (newEmail == null || newEmail.isBlank()) {
+            return false;
         }
 
-        String token = generateToken();
-        boolean issued = verificationDAO.issueTokenForPendingEmail(
-                email, hashToken(token), Instant.now().plus(TOKEN_EXPIRY_HOURS, ChronoUnit.HOURS));
+        String accountEmail = currentEmail == null || currentEmail.isBlank()
+                ? newEmail.trim() : currentEmail.trim();
+        String code = generateCode();
+        boolean issued = verificationDAO.updatePendingEmailAndIssueCode(
+                accountEmail, newEmail.trim(), hashVerificationCode(code),
+                Instant.now().plus(CODE_EXPIRY_MINUTES, ChronoUnit.MINUTES));
         if (issued) {
-            sendVerificationEmail(email.trim(), token);
+            sendVerificationEmail(newEmail.trim(), code);
         }
+        return issued;
     }
 
-    private boolean sendVerificationEmail(String email, String token) {
+    private boolean sendVerificationEmail(String email, String code) {
         try {
-            emailSender.sendVerificationEmail(email, buildVerificationUrl(token));
+            emailSender.sendVerificationCode(email, code);
             return true;
         } catch (Exception exception) {
-            // Never put the raw token or SMTP credentials in application logs.
+            // Never put the verification code or SMTP credentials in application logs.
             LOGGER.log(Level.WARNING, "Could not deliver an LMS verification email.", exception);
             return false;
         }
     }
 
-    private String buildVerificationUrl(String token) {
-        String baseUrl = setting("APP_BASE_URL", "http://localhost:8081/lms");
-        while (baseUrl.endsWith("/")) {
-            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
-        }
-        return baseUrl + "/auth/verify-email?token="
-                + URLEncoder.encode(token, StandardCharsets.UTF_8);
+    private static String generateCode() {
+        return String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000));
     }
 
-    private static String generateToken() {
-        byte[] bytes = new byte[32];
-        SECURE_RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String hashToken(String token) {
+    private static String hashVerificationCode(String code) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(token.getBytes(StandardCharsets.UTF_8));
+                    .digest(code.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available.", exception);
         }
-    }
-
-    private static String setting(String key, String defaultValue) {
-        String value = System.getenv(key);
-        if (value == null || value.isBlank()) {
-            value = System.getProperty(key);
-        }
-        return value == null || value.isBlank() ? defaultValue : value;
     }
 
     public record RegistrationOutcome(boolean accountCreated, boolean emailSent) {

@@ -1,0 +1,237 @@
+#emailVerificationPage {
+    --verification-blue: #0d6efd;
+    --verification-blue-deep: #0b55c4;
+    --verification-blue-soft: #eaf2ff;
+    --verification-ink: #183153;
+    --verification-muted: #5c6f87;
+    background: #f3f7fc;
+}
+
+#emailVerificationPage .verification-card {
+    border: 1px solid #e0e9f5;
+    border-radius: 1.25rem;
+    box-shadow: 0 18px 48px rgba(35, 76, 132, 0.11);
+}
+
+#emailVerificationPage .verification-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border: 1px solid #d6e6ff;
+    border-radius: 1.1rem;
+    background: var(--verification-blue-soft);
+    color: var(--verification-blue);
+    font-size: 1.8rem;
+}
+
+#emailVerificationPage .verification-title {
+    color: #172b46;
+    font-size: clamp(1.55rem, 3vw, 1.85rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+#emailVerificationPage .verification-subtitle,
+#emailVerificationPage .verification-help,
+#emailVerificationPage .verification-cooldown {
+    color: var(--verification-muted);
+}
+
+#emailVerificationPage .verification-subtitle {
+    font-size: 0.94rem;
+}
+
+#emailVerificationPage .verification-alert {
+    display: flex;
+    align-items: flex-start;
+    border: 0;
+    border-radius: 0.8rem;
+    line-height: 1.5;
+}
+
+#emailVerificationPage .verification-notice {
+    padding: 0.95rem 1rem;
+    border: 1px solid #d8e7fb;
+    border-left: 4px solid var(--verification-blue);
+    border-radius: 0.65rem;
+    background: #f2f7ff;
+    color: #334e70;
+    line-height: 1.65;
+}
+
+#emailVerificationPage .verification-notice strong {
+    color: var(--verification-ink);
+    overflow-wrap: anywhere;
+}
+
+#emailVerificationPage .verification-notice-warning {
+    border-color: #f2dfb2;
+    border-left-color: #d9971a;
+    background: #fff9e9;
+    color: #654b1c;
+}
+
+#emailVerificationPage .verification-label {
+    margin-bottom: 0.5rem;
+    color: #263d5b;
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+#emailVerificationPage .verification-email-group {
+    overflow: hidden;
+    border: 1px solid #cbd9eb;
+    border-radius: 0.75rem;
+    background: #fbfdff;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+#emailVerificationPage .verification-email-group:focus-within {
+    border-color: var(--verification-blue);
+    box-shadow: 0 0 0 0.22rem rgba(13, 110, 253, 0.16);
+}
+
+#emailVerificationPage .verification-email-icon {
+    min-width: 48px;
+    justify-content: center;
+    border: 0;
+    border-right: 1px solid #dbe7f6;
+    background: #edf4ff;
+    color: var(--verification-blue);
+}
+
+#emailVerificationPage .verification-email-input {
+    min-height: 50px;
+    border: 0;
+    background: transparent;
+    color: #243b59;
+    box-shadow: none;
+}
+
+#emailVerificationPage .verification-email-input:focus {
+    background: transparent;
+    box-shadow: none;
+}
+
+#emailVerificationPage .verification-email-input::placeholder,
+#emailVerificationPage .verification-code-input::placeholder {
+    color: #70839b;
+    opacity: 1;
+}
+
+#emailVerificationPage .verification-help {
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+#emailVerificationPage .verification-resend-btn,
+#emailVerificationPage .verification-primary-btn {
+    min-height: 48px;
+    border-radius: 0.75rem;
+    font-weight: 650;
+    transition: color 160ms ease, background-color 160ms ease,
+        border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+#emailVerificationPage .verification-resend-btn {
+    border: 1px solid #b8d1f8;
+    background: #eaf2ff;
+    color: #084db3;
+}
+
+#emailVerificationPage .verification-resend-btn:hover {
+    border-color: var(--verification-blue);
+    background: #dceaff;
+    color: #073f91;
+}
+
+#emailVerificationPage .verification-primary-btn {
+    border: 1px solid var(--verification-blue);
+    background: var(--verification-blue);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(13, 110, 253, 0.2);
+}
+
+#emailVerificationPage .verification-primary-btn:hover {
+    border-color: var(--verification-blue-deep);
+    background: var(--verification-blue-deep);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(13, 85, 196, 0.23);
+    transform: translateY(-1px);
+}
+
+#emailVerificationPage .verification-resend-btn:active,
+#emailVerificationPage .verification-primary-btn:active {
+    transform: scale(0.99);
+}
+
+#emailVerificationPage .verification-resend-btn:focus-visible,
+#emailVerificationPage .verification-primary-btn:focus-visible,
+#emailVerificationPage .verification-footer a:focus-visible {
+    outline: 3px solid rgba(13, 110, 253, 0.35);
+    outline-offset: 3px;
+}
+
+#emailVerificationPage .verification-cooldown {
+    margin-top: -0.75rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+#emailVerificationPage .verification-code-input {
+    min-height: 56px;
+    border: 1px solid #b9d1f3;
+    border-radius: 0.75rem;
+    background: #f7faff;
+    color: var(--verification-ink);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.42em;
+    text-align: center;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+#emailVerificationPage .verification-code-input:focus {
+    border-color: var(--verification-blue);
+    background: #fff;
+    box-shadow: 0 0 0 0.22rem rgba(13, 110, 253, 0.16);
+}
+
+#emailVerificationPage .verification-code-input::placeholder {
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+#emailVerificationPage .verification-footer a {
+    color: #1557aa;
+    font-size: 0.9rem;
+    font-weight: 550;
+    text-decoration: none;
+}
+
+#emailVerificationPage .verification-footer a:hover {
+    color: #083f88;
+    text-decoration: underline;
+}
+
+@media (max-width: 575.98px) {
+    #emailVerificationPage {
+        padding-top: 1.25rem !important;
+        padding-bottom: 1.25rem !important;
+    }
+
+    #emailVerificationPage .verification-card {
+        border-radius: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #emailVerificationPage *,
+    #emailVerificationPage *::before,
+    #emailVerificationPage *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

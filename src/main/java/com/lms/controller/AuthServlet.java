@@ -118,6 +118,25 @@ public class AuthServlet extends BaseServlet {
             session.setAttribute("user", user);
             redirectByRole(request, response, user);
         } else {
+            try {
+                Optional<User> pendingUser = authService.findPendingEmailVerificationAccount(userDTO);
+                if (pendingUser.isPresent()) {
+                    String email = pendingUser.get().getEmail();
+                    request.setAttribute("verificationPending", true);
+                    request.setAttribute("verificationRequired", true);
+                    request.setAttribute("verificationEmail", email);
+                    request.setAttribute("verificationOriginalEmail", email);
+                    render(request, response, "auth/verify-email");
+                    return;
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau!");
+                request.setAttribute("userDTO", userDTO);
+                render(request, response, "auth/login");
+                return;
+            }
+
             request.setAttribute("error", "Email hoặc mật khẩu không chính xác!");
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/login");
@@ -176,6 +195,7 @@ public class AuthServlet extends BaseServlet {
         if (registerResult.created()) {
             request.setAttribute("verificationPending", true);
             request.setAttribute("verificationEmail", userDTO.getEmail());
+            request.setAttribute("verificationOriginalEmail", userDTO.getEmail());
             request.setAttribute("emailSent", registerResult.emailSent());
             render(request, response, "auth/verify-email");
             return;
