@@ -181,45 +181,15 @@
                 <!-- ══════════════════════════════════════════
                      3. VIDEO PLAYER
                      ══════════════════════════════════════════ -->
-                <div class="lv-video-wrapper">
-                    <!-- Top Overlay Bar -->
-                    <div class="lv-video-topbar">
-                        <div class="lv-video-title">
-                            <i class="bi bi-play-btn-fill text-primary"></i>
-                            <span><c:out value="${not empty currentLesson.videoTitle ? currentLesson.videoTitle : 'Video hướng dẫn chi tiết (LMS Player)'}" /></span>
-                        </div>
-                        <div class="lv-video-badges">
-                            <span class="lv-badge-hd">1080p Full HD</span>
-                            <span class="lv-badge-speed">Tốc độ 1.0x</span>
-                        </div>
+                <c:if test="${not empty currentLesson.videoUrl}">
+                    <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden shadow-sm">
+                        <iframe src="${currentLesson.videoUrl}" 
+                                title="YouTube video player" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                        </iframe>
                     </div>
-
-                    <!-- Center Stage -->
-                    <div class="lv-video-stage" id="lvVideoStage" data-video-url="${currentLesson.videoUrl}">
-                        <div class="lv-video-play-btn">
-                            <i class="bi bi-play-fill"></i>
-                        </div>
-                        <div class="lv-video-center-title">
-                            Demo phân tích sơ đồ luồng WEB-INF và Deployment Descriptor web.xml
-                        </div>
-                        <div class="lv-video-center-author">
-                            Giảng viên: <c:out value="${currentLesson.expertName}" />
-                        </div>
-                    </div>
-
-                    <!-- Bottom Controls Bar -->
-                    <div class="lv-video-controls">
-                        <button class="lv-ctrl-btn" type="button" title="Phát"><i class="bi bi-play-fill"></i></button>
-                        <button class="lv-ctrl-btn" type="button" title="Âm thanh"><i class="bi bi-volume-up-fill"></i></button>
-                        <span class="lv-video-time">04:15 / <c:out value="${not empty currentLesson.duration ? currentLesson.duration : '18:45'}" /></span>
-                        <div class="lv-video-progress">
-                            <div class="lv-video-progress-fill"></div>
-                            <div class="lv-video-progress-handle"></div>
-                        </div>
-                        <button class="lv-ctrl-btn" type="button" title="Cài đặt"><i class="bi bi-gear-fill"></i></button>
-                        <button class="lv-ctrl-btn" type="button" title="Toàn màn hình"><i class="bi bi-fullscreen"></i></button>
-                    </div>
-                </div>
+                </c:if>
 
                 <!-- ══════════════════════════════════════════
                      4. LESSON RICH CONTENT
