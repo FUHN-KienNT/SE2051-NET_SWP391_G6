@@ -79,7 +79,7 @@
         <section class="mc-toolbar mb-4">
             <div class="row g-2 align-items-center">
                 <!-- Tìm kiếm -->
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-6">
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control" id="mcSearchInput"
@@ -87,7 +87,7 @@
                     </div>
                 </div>
                 <!-- Lọc trạng thái -->
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-md-3">
                     <select class="form-select" id="mcStatusFilter">
                         <option value="">Tất cả trạng thái</option>
                         <option value="Đang học">Đang học</option>
@@ -96,34 +96,13 @@
                     </select>
                 </div>
                 <!-- Lọc danh mục -->
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-md-3">
                     <select class="form-select" id="mcCategoryFilter">
                         <option value="">Tất cả danh mục</option>
                         <option value="Phát triển Web">Phát triển Web</option>
                         <option value="Lập trình">Lập trình</option>
                         <option value="Cơ sở dữ liệu">Cơ sở dữ liệu</option>
                     </select>
-                </div>
-                <!-- Sắp xếp -->
-                <div class="col-8 col-md-3">
-                    <select class="form-select" id="mcSortSelect">
-                        <option value="">Sắp xếp mặc định</option>
-                        <option value="name-asc">Tên A → Z</option>
-                        <option value="name-desc">Tên Z → A</option>
-                        <option value="progress-asc">Tiến độ tăng dần</option>
-                        <option value="progress-desc">Tiến độ giảm dần</option>
-                    </select>
-                </div>
-                <!-- View toggle -->
-                <div class="col-4 col-md-2 text-end">
-                    <div class="btn-group mc-view-toggle" role="group">
-                        <button type="button" class="btn active" id="mcViewGrid" title="Dạng lưới">
-                            <i class="bi bi-grid-3x3-gap-fill"></i>
-                        </button>
-                        <button type="button" class="btn" id="mcViewList" title="Dạng danh sách">
-                            <i class="bi bi-list-ul"></i>
-                        </button>
-                    </div>
                 </div>
             </div>
         </section>

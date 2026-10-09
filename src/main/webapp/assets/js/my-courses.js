@@ -9,11 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchInput   = document.getElementById('mcSearchInput');
     const statusFilter  = document.getElementById('mcStatusFilter');
     const categoryFilter = document.getElementById('mcCategoryFilter');
-    const sortSelect    = document.getElementById('mcSortSelect');
     const courseGrid     = document.getElementById('mcCourseGrid');
     const paginationInfo = document.getElementById('mcPaginationInfo');
-    const viewGridBtn   = document.getElementById('mcViewGrid');
-    const viewListBtn   = document.getElementById('mcViewList');
 
     if (!courseGrid) return;
 
@@ -36,17 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return true;
         });
 
-        /* Sắp xếp */
-        const sortVal = sortSelect ? sortSelect.value : '';
-        if (sortVal === 'name-asc') {
-            visibleCards.sort(function (a, b) { return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'vi'); });
-        } else if (sortVal === 'name-desc') {
-            visibleCards.sort(function (a, b) { return (b.dataset.title || '').localeCompare(a.dataset.title || '', 'vi'); });
-        } else if (sortVal === 'progress-asc') {
-            visibleCards.sort(function (a, b) { return parseInt(a.dataset.progress || 0) - parseInt(b.dataset.progress || 0); });
-        } else if (sortVal === 'progress-desc') {
-            visibleCards.sort(function (a, b) { return parseInt(b.dataset.progress || 0) - parseInt(a.dataset.progress || 0); });
-        }
+        /* Sắp xếp đã bị loại bỏ theo yêu cầu */
 
         /* Show / Hide */
         allCards.forEach(function (col) { col.style.display = 'none'; col.classList.remove('order-0'); });
@@ -70,25 +57,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (searchInput)    searchInput.addEventListener('input', applyFilters);
     if (statusFilter)   statusFilter.addEventListener('change', applyFilters);
     if (categoryFilter) categoryFilter.addEventListener('change', applyFilters);
-    if (sortSelect)     sortSelect.addEventListener('change', applyFilters);
 
-    /* ── View toggle (grid ↔ list – toggle CSS only) ── */
-    if (viewGridBtn && viewListBtn) {
-        viewGridBtn.addEventListener('click', function () {
-            viewGridBtn.classList.add('active');
-            viewListBtn.classList.remove('active');
-            allCards.forEach(function (col) {
-                col.classList.remove('col-12');
-                col.classList.add('col-md-6', 'col-lg-4');
-            });
-        });
-        viewListBtn.addEventListener('click', function () {
-            viewListBtn.classList.add('active');
-            viewGridBtn.classList.remove('active');
-            allCards.forEach(function (col) {
-                col.classList.remove('col-md-6', 'col-lg-4');
-                col.classList.add('col-12');
-            });
-        });
-    }
+    /* View toggle đã bị loại bỏ theo yêu cầu */
 });
