@@ -16,6 +16,7 @@
 
     <%-- Quay lại list --%>
     <div class="mb-3">
+        
         <a href="${pageContext.request.contextPath}/courses"
            class="text-decoration-none small text-muted">
             <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách khóa học

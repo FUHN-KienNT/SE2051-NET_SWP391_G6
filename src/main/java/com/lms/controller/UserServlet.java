@@ -88,15 +88,18 @@ public class UserServlet extends HttpServlet {
 
         int page = 1;
         int limit = 10;
-        
+
         String pageParam = request.getParameter("page");
         if (pageParam != null && !pageParam.isBlank()) {
             try {
                 page = Integer.parseInt(pageParam);
-                if (page < 1) page = 1;
-            } catch (NumberFormatException ignored) {}
+                if (page < 1) {
+                    page = 1;
+                }
+            } catch (NumberFormatException ignored) {
+            }
         }
-        
+
         int offset = (page - 1) * limit;
 
         List<User> users = userDAO.searchUsers(
@@ -165,9 +168,7 @@ public class UserServlet extends HttpServlet {
             return;
         }
 
-        showUserList(
-                request, response, search, roleId, status
-        );
+        showUserList(request, response, search, roleId, status);
     }
 
     // =========================
@@ -426,8 +427,8 @@ public class UserServlet extends HttpServlet {
 
         if (userDAO.updateUser(user)) {
             request.setAttribute(
-                "successMessage",
-                "User updated successfully."
+                    "successMessage",
+                    "User updated successfully."
             );
 
             showUserList(request, response, "", null, "");
