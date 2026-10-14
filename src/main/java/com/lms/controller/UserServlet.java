@@ -1,10 +1,9 @@
 package com.lms.controller;
 
-import com.lms.dao.UserDAO;
 import com.lms.dto.UserDetailDTO;
-import com.lms.model.Role;
 import com.lms.model.User;
-import com.lms.service.SmtpEmailSender;
+import com.lms.service.UserService;
+import com.lms.service.UserServiceException;
 import com.lms.util.AppConstants;
 
 import jakarta.servlet.ServletException;
@@ -19,40 +18,37 @@ import jakarta.servlet.http.Part;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
+/**
+ * Controller quản lý user (System Admin).
+ * Chỉ đọc request, gọi UserService và forward tới JSP; không chứa nghiệp vụ.
+ */
 @WebServlet("/admin/users")
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
-        maxFileSize = UserServlet.MAX_AVATAR_BYTES,
-        maxRequestSize = UserServlet.MAX_AVATAR_BYTES + 1024 * 1024
+        maxFileSize = UserService.MAX_AVATAR_BYTES,
+        maxRequestSize = UserService.MAX_AVATAR_BYTES + 1024 * 1024
 )
 public class UserServlet extends HttpServlet {
 
-    static final long MAX_AVATAR_BYTES = 2L * 1024 * 1024; // 2MB
-    private static final Set<String> AVATAR_TYPES = Set.of(
-            "image/jpeg", "image/png", "image/gif", "image/webp");
+    private static final String VIEW_LIST = "/WEB-INF/views/admin/user_list.jsp";
+    private static final String VIEW_DETAIL = "/WEB-INF/views/admin/user_detail.jsp";
+    private static final String VIEW_UPDATE = "/WEB-INF/views/admin/user_update.jsp";
+    private static final String VIEW_CREATE = "/WEB-INF/views/admin/user_create.jsp";
 
-    /** Trạng thái "deactive": không cho đăng nhập (login chỉ chấp nhận ACTIVE). */
-    private static final String DEACTIVATED_STATUS = "LOCKED";
-
-    private UserDAO userDAO;
-    private SmtpEmailSender emailSender;
+    private UserService userService;
 
     @Override
     public void init() {
-        userDAO = new UserDAO();
-        emailSender = new SmtpEmailSender();
+        userService = new UserService();
     }
 
     // =========================
-    // GET: chỉ dùng để trả ảnh đại diện từ DB
+    // GET: chỉ dùng để trả ảnh đại diện
     // =========================
     @Override
-    protected void doGet(HttpServletRequest request,
-            HttpServletResponse response)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         if (!"avatar".equals(request.getParameter("action"))) {
@@ -61,8 +57,7 @@ public class UserServlet extends HttpServlet {
         }
 
         try {
-            long id = Long.parseLong(request.getParameter("id"));
-            Optional<UserDAO.Avatar> avatar = userDAO.findAvatar(id);
+            Optional<UserService.AvatarFile> avatar = userService.getAvatar(request.getParameter("id"));
             if (avatar.isEmpty()) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
@@ -71,16 +66,13 @@ public class UserServlet extends HttpServlet {
             response.setHeader("Cache-Control", "private, max-age=60");
             response.setContentLength(avatar.get().data().length);
             response.getOutputStream().write(avatar.get().data());
-        } catch (NumberFormatException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid user ID");
         } catch (SQLException e) {
             throw new ServletException("Database error", e);
         }
     }
 
     @Override
-    protected void doPost(HttpServletRequest request,
-            HttpServletResponse response)
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
@@ -93,54 +85,22 @@ public class UserServlet extends HttpServlet {
                     "Avatar must be at most 2MB.");
             return;
         }
-
         if (action == null || action.isBlank()) {
             action = "list";
         }
 
         try {
             switch (action) {
-                case "list":
-                    showUserList(request, response, "", null, "");
-                    break;
-
-                case "search":
-                    searchUsers(request, response);
-                    break;
-
-                case "detail":
-                    showUserPage(request, response, "/WEB-INF/views/admin/user_detail.jsp");
-                    break;
-
-                case "updateForm":
-                    showUserPage(request, response, "/WEB-INF/views/admin/user_update.jsp");
-                    break;
-
-                case "createForm":
-                    showCreateForm(request, response);
-                    break;
-
-                case "create":
-                    createUser(request, response);
-                    break;
-
-                case "update":
-                    updateUser(request, response);
-                    break;
-
-                case "activate":
-                    changeStatus(request, response, "ACTIVE");
-                    break;
-
-                case "deactivate":
-                    changeStatus(request, response, DEACTIVATED_STATUS);
-                    break;
-
-                default:
-                    response.sendError(
-                            HttpServletResponse.SC_BAD_REQUEST,
-                            "Unsupported action"
-                    );
+                case "list" -> showList(request, response, false);
+                case "search" -> showList(request, response, true);
+                case "detail" -> showUser(request, response, VIEW_DETAIL);
+                case "updateForm" -> showUser(request, response, VIEW_UPDATE);
+                case "createForm" -> showCreateForm(request, response);
+                case "create" -> createUser(request, response);
+                case "update" -> updateUser(request, response);
+                case "activate" -> changeStatus(request, response, true);
+                case "deactivate" -> changeStatus(request, response, false);
+                default -> response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unsupported action");
             }
         } catch (SQLException e) {
             throw new ServletException("Database error", e);
@@ -148,431 +108,172 @@ public class UserServlet extends HttpServlet {
     }
 
     // =========================
-    // USER LIST
+    // LIST / SEARCH
     // =========================
-    private void showUserList(HttpServletRequest request,
-            HttpServletResponse response,
-            String search,
-            Long roleId,
-            String status)
-            throws ServletException, IOException {
+    private void showList(HttpServletRequest request, HttpServletResponse response,
+            boolean useFilters) throws ServletException, IOException {
 
-        int page = 1;
-        int limit = 10;
+        String search = useFilters ? request.getParameter("search") : "";
+        String roleId = useFilters ? request.getParameter("roleId") : "";
+        String status = useFilters ? request.getParameter("status") : "";
 
-        String pageParam = request.getParameter("page");
-        if (pageParam != null && !pageParam.isBlank()) {
-            try {
-                page = Integer.parseInt(pageParam);
-                if (page < 1) {
-                    page = 1;
-                }
-            } catch (NumberFormatException ignored) {
-            }
+        UserService.UserPage page;
+        try {
+            page = userService.searchUsers(search, roleId, status, request.getParameter("page"));
+        } catch (UserServiceException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            return;
         }
 
-        int offset = (page - 1) * limit;
-
-        List<User> users = userDAO.searchUsers(
-                search, roleId, status, offset, limit
-        );
-
-        int totalUsers = userDAO.countSearchUsers(search, roleId, status);
-        int totalPages = (int) Math.ceil((double) totalUsers / limit);
-
-        List<Role> roles = userDAO.findAllRoles();
-
-        request.setAttribute("users", users);
-        request.setAttribute("roles", roles);
-        request.setAttribute("search", search);
-        request.setAttribute("roleId", roleId);
-        request.setAttribute("status", status);
-        request.setAttribute("currentPage", page);
-        request.setAttribute("totalPages", totalPages);
+        request.setAttribute("users", page.users());
+        request.setAttribute("currentPage", page.currentPage());
+        request.setAttribute("totalPages", page.totalPages());
+        request.setAttribute("roles", userService.getRoles());
+        request.setAttribute("search", search == null ? "" : search.trim());
+        request.setAttribute("roleId", roleId == null || roleId.isBlank() ? null : Long.valueOf(roleId.trim()));
+        request.setAttribute("status", status == null ? "" : status.trim());
         request.setAttribute("currentUserId", currentUserId(request));
 
-        request.getRequestDispatcher(
-                "/WEB-INF/views/admin/user_list.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher(VIEW_LIST).forward(request, response);
     }
 
     // =========================
-    // SEARCH AND FILTER
+    // DETAIL / UPDATE FORM
     // =========================
-    private void searchUsers(HttpServletRequest request,
-            HttpServletResponse response)
+    private void showUser(HttpServletRequest request, HttpServletResponse response, String view)
+            throws ServletException, IOException, SQLException {
+        try {
+            forwardUser(request, response, userService.getUser(request.getParameter("id")), view);
+        } catch (UserServiceException e) {
+            sendError(response, e);
+        }
+    }
+
+    private void showCreateForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setAttribute("roles", userService.getRoles());
+        request.getRequestDispatcher(VIEW_CREATE).forward(request, response);
+    }
 
-        String search = request.getParameter("search");
-        String roleParam = request.getParameter("roleId");
-        String status = request.getParameter("status");
+    // =========================
+    // CREATE
+    // =========================
+    private void createUser(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException, SQLException {
 
-        search = search == null ? "" : search.trim();
-        roleParam = roleParam == null ? "" : roleParam.trim();
-        status = status == null ? "" : status.trim();
+        UserService.CreateUserForm form = new UserService.CreateUserForm(
+                request.getParameter("fullName"),
+                request.getParameter("email"),
+                request.getParameter("password"),
+                request.getParameter("roleId"),
+                request.getParameter("status"),
+                request.getParameter("phone"),
+                request.getParameter("address"),
+                request.getParameter("note"));
 
-        Long roleId = null;
+        try {
+            UserService.Result result = userService.createUser(form, readAvatar(request));
+            setResult(request, result);
+            showList(request, response, false);
+        } catch (UserServiceException e) {
+            request.setAttribute("error", e.getMessage());
+            showCreateForm(request, response);
+        }
+    }
 
-        if (!roleParam.isEmpty()) {
-            try {
-                roleId = Long.parseLong(roleParam);
-                if (roleId <= 0) {
-                    throw new NumberFormatException();
-                }
-            } catch (NumberFormatException e) {
-                response.sendError(
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "Invalid role ID"
-                );
+    // =========================
+    // UPDATE
+    // =========================
+    private void updateUser(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException, SQLException {
+
+        String userId = request.getParameter("userId");
+        UserService.UpdateUserForm form = new UserService.UpdateUserForm(
+                userId,
+                request.getParameter("roleId"),
+                request.getParameter("address"),
+                request.getParameter("note"));
+
+        try {
+            UserService.Result result = userService.updateUser(form, readAvatar(request));
+            setResult(request, result);
+            showList(request, response, false);
+        } catch (UserServiceException e) {
+            if (e.isNotFound() || "Invalid user ID".equals(e.getMessage())) {
+                sendError(response, e);
                 return;
             }
+            request.setAttribute("error", e.getMessage());
+            try {
+                forwardUser(request, response, userService.getUser(userId), VIEW_UPDATE);
+            } catch (UserServiceException notFound) {
+                sendError(response, notFound);
+            }
         }
-
-        if (!status.isEmpty() && !isValidStatus(status)) {
-            response.sendError(
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Invalid status"
-            );
-            return;
-        }
-
-        showUserList(request, response, search, roleId, status);
-    }
-
-    // =========================
-    // USER DETAIL / UPDATE FORM
-    // =========================
-    private void showUserPage(HttpServletRequest request,
-            HttpServletResponse response,
-            String view)
-            throws ServletException, IOException, SQLException {
-
-        Long id = parseId(request.getParameter("id"));
-        if (id == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid user ID");
-            return;
-        }
-
-        Optional<User> optionalUser = userDAO.findById(id);
-
-        if (optionalUser.isEmpty()) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "User not found");
-            return;
-        }
-
-        User user = optionalUser.get();
-
-        request.setAttribute("user", user);
-        request.setAttribute("userDetail", new UserDetailDTO(user));
-        request.setAttribute("roles", userDAO.findAllRoles());
-
-        request.getRequestDispatcher(view).forward(request, response);
-    }
-
-    // =========================
-    // CREATE FORM
-    // =========================
-    private void showCreateForm(HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException {
-
-        request.setAttribute("roles", userDAO.findAllRoles());
-
-        request.getRequestDispatcher(
-                "/WEB-INF/views/admin/user_create.jsp"
-        ).forward(request, response);
-    }
-
-    // =========================
-    // CREATE USER
-    // =========================
-    private void createUser(HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
-
-        String fullName = trim(request.getParameter("fullName"));
-        String email = trim(request.getParameter("email"));
-        String password = request.getParameter("password");
-        String roleParam = request.getParameter("roleId");
-        String status = trim(request.getParameter("status"));
-        String phone = trim(request.getParameter("phone"));
-        String address = trim(request.getParameter("address"));
-        String note = trim(request.getParameter("note"));
-
-        // Validate required fields
-        if (fullName.isBlank()
-                || email.isBlank()
-                || password == null
-                || password.isBlank()
-                || roleParam == null
-                || roleParam.isBlank()) {
-
-            forwardCreateError(request, response, "Please fill in all required fields.");
-            return;
-        }
-
-        if (!isValidEmail(email)) {
-            forwardCreateError(request, response, "Invalid email address.");
-            return;
-        }
-
-        if (!phone.isEmpty() && !isValidPhone(phone)) {
-            forwardCreateError(request, response,
-                    "Invalid phone number (10-11 digits, starting with 0).");
-            return;
-        }
-
-        Long roleId = parseId(roleParam);
-        if (roleId == null || !isValidRole(roleId)) {
-            forwardCreateError(request, response, "Please select a valid role.");
-            return;
-        }
-
-        if (userDAO.existsByEmail(email)) {
-            forwardCreateError(request, response, "Email already exists.");
-            return;
-        }
-
-        if (status.isBlank()) {
-            status = "ACTIVE";
-        }
-
-        if (!isValidStatus(status)) {
-            forwardCreateError(request, response, "Invalid account status.");
-            return;
-        }
-
-        AvatarUpload avatar;
-        try {
-            avatar = readAvatar(request);
-        } catch (IllegalArgumentException e) {
-            forwardCreateError(request, response, e.getMessage());
-            return;
-        }
-
-        User user = new User();
-        user.setFullName(fullName);
-        user.setEmail(email);
-        user.setPassword(password);
-        user.setRoleId(roleId);
-        user.setStatus(status);
-        user.setPhone(emptyToNull(phone));
-        user.setAddress(emptyToNull(address));
-        user.setNote(emptyToNull(note));
-
-        boolean created = avatar != null
-                ? userDAO.insert(user, avatar.data(), avatar.contentType())
-                : userDAO.insert(user);
-
-        if (!created) {
-            forwardCreateError(request, response, "Could not create user. Please try again.");
-            return;
-        }
-
-        // Gửi thông tin tài khoản về email người dùng
-        try {
-            emailSender.sendAccountCreated(email, fullName, email, password, roleName(roleId));
-            request.setAttribute("successMessage",
-                    "User created successfully. Account information has been sent to " + email + ".");
-        } catch (Exception e) {
-            log("Could not send account email to " + email, e);
-            request.setAttribute("successMessage", "User created successfully.");
-            request.setAttribute("warningMessage",
-                    "Could not send account email: " + e.getMessage());
-        }
-
-        showUserList(request, response, "", null, "");
-    }
-
-    // =========================
-    // UPDATE USER
-    // Không cho sửa: id, full name, email, phone.
-    // Cho sửa: role (radio), address, note, avatar.
-    // =========================
-    private void updateUser(HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException, SQLException {
-
-        Long userId = parseId(request.getParameter("userId"));
-        Long roleId = parseId(request.getParameter("roleId"));
-        String address = trim(request.getParameter("address"));
-        String note = trim(request.getParameter("note"));
-
-        if (userId == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid user ID");
-            return;
-        }
-
-        Optional<User> existingUser = userDAO.findById(userId);
-
-        if (existingUser.isEmpty()) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "User not found");
-            return;
-        }
-
-        if (roleId == null || !isValidRole(roleId)) {
-            forwardUpdateError(request, response, userId, "Please select a valid role.");
-            return;
-        }
-
-        if (address.length() > 255) {
-            forwardUpdateError(request, response, userId, "Address must be at most 255 characters.");
-            return;
-        }
-
-        AvatarUpload avatar;
-        try {
-            avatar = readAvatar(request);
-        } catch (IllegalArgumentException e) {
-            forwardUpdateError(request, response, userId, e.getMessage());
-            return;
-        }
-
-        User user = existingUser.get();
-        user.setRoleId(roleId);
-        user.setAddress(emptyToNull(address));
-        user.setNote(emptyToNull(note));
-
-        if (!userDAO.updateUser(user)) {
-            forwardUpdateError(request, response, userId, "Could not update user.");
-            return;
-        }
-
-        if (avatar != null) {
-            userDAO.updateAvatar(userId, avatar.data(), avatar.contentType());
-        }
-
-        // Gửi thông báo cập nhật về email người dùng
-        String details = "Full name: " + user.getFullName() + "\n"
-                + "Email: " + user.getEmail() + "\n"
-                + "Phone: " + nullToDash(user.getPhone()) + "\n"
-                + "Role: " + roleName(roleId) + "\n"
-                + "Address: " + nullToDash(user.getAddress()) + "\n"
-                + "Note: " + nullToDash(user.getNote())
-                + (avatar != null ? "\nYour avatar has been changed." : "");
-        try {
-            emailSender.sendAccountUpdated(user.getEmail(), user.getFullName(), details);
-            request.setAttribute("successMessage",
-                    "User updated successfully. A notification has been sent to " + user.getEmail() + ".");
-        } catch (Exception e) {
-            log("Could not send update email to " + user.getEmail(), e);
-            request.setAttribute("successMessage", "User updated successfully.");
-            request.setAttribute("warningMessage",
-                    "Could not send notification email: " + e.getMessage());
-        }
-
-        showUserList(request, response, "", null, "");
     }
 
     // =========================
     // ACTIVE / DEACTIVE
     // =========================
-    private void changeStatus(HttpServletRequest request,
-            HttpServletResponse response,
-            String newStatus)
-            throws ServletException, IOException, SQLException {
-
-        Long userId = parseId(request.getParameter("id"));
-        if (userId == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid user ID");
-            return;
+    private void changeStatus(HttpServletRequest request, HttpServletResponse response,
+            boolean activate) throws ServletException, IOException, SQLException {
+        try {
+            setResult(request, userService.changeStatus(
+                    request.getParameter("id"), activate, currentUserId(request)));
+        } catch (UserServiceException e) {
+            if (e.isNotFound()) {
+                sendError(response, e);
+                return;
+            }
+            request.setAttribute("errorMessage", e.getMessage());
         }
-
-        Optional<User> user = userDAO.findById(userId);
-        if (user.isEmpty()) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "User not found");
-            return;
-        }
-
-        if (userId.equals(currentUserId(request)) && !"ACTIVE".equals(newStatus)) {
-            request.setAttribute("errorMessage", "You cannot deactivate your own account.");
-        } else if (userDAO.updateStatus(userId, newStatus)) {
-            request.setAttribute("successMessage",
-                    ("ACTIVE".equals(newStatus) ? "Activated" : "Deactivated")
-                    + " account " + user.get().getEmail() + ".");
-        } else {
-            request.setAttribute("errorMessage", "Could not change account status.");
-        }
-
         // Giữ nguyên bộ lọc + trang hiện tại
-        searchUsers(request, response);
+        showList(request, response, true);
     }
 
     // =========================
-    // AVATAR UPLOAD
+    // HTTP HELPERS
     // =========================
-    private record AvatarUpload(byte[] data, String contentType) {
-    }
 
-    private AvatarUpload readAvatar(HttpServletRequest request)
-            throws IOException, ServletException {
+    /** Đọc file avatar từ multipart request (validate nằm ở service). */
+    private UserService.AvatarFile readAvatar(HttpServletRequest request)
+            throws IOException, UserServiceException {
         Part part;
         try {
             part = request.getPart("avatar");
         } catch (IllegalStateException e) {
-            throw new IllegalArgumentException("Avatar must be at most 2MB.");
+            throw new UserServiceException("Avatar must be at most 2MB.");
         } catch (ServletException e) {
-            // Request không phải multipart -> không có ảnh
-            return null;
+            return null; // không phải multipart -> không có ảnh
         }
-
         if (part == null || part.getSize() == 0) {
             return null;
         }
-        if (part.getSize() > MAX_AVATAR_BYTES) {
-            throw new IllegalArgumentException("Avatar must be at most 2MB.");
-        }
-        String contentType = part.getContentType();
-        if (contentType == null || !AVATAR_TYPES.contains(contentType.toLowerCase())) {
-            throw new IllegalArgumentException("Avatar must be a JPG, PNG, GIF or WEBP image.");
-        }
+        String contentType = part.getContentType() == null ? null : part.getContentType().toLowerCase();
         try (InputStream in = part.getInputStream()) {
-            return new AvatarUpload(in.readAllBytes(), contentType.toLowerCase());
+            return new UserService.AvatarFile(in.readAllBytes(), contentType);
         }
     }
 
-    // =========================
-    // VALIDATION / HELPERS
-    // =========================
-    private boolean isValidEmail(String email) {
-        return email != null
-                && email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$");
+    private void forwardUser(HttpServletRequest request, HttpServletResponse response,
+            User user, String view) throws ServletException, IOException {
+        request.setAttribute("user", user);
+        request.setAttribute("userDetail", new UserDetailDTO(user));
+        request.setAttribute("roles", userService.getRoles());
+        request.getRequestDispatcher(view).forward(request, response);
     }
 
-    private boolean isValidPhone(String phone) {
-        return phone.matches("^0\\d{9,10}$");
-    }
-
-    private boolean isValidStatus(String status) {
-        return "ACTIVE".equals(status)
-                || "INACTIVE".equals(status)
-                || "LOCKED".equals(status);
-    }
-
-    private boolean isValidRole(Long roleId) {
-        if (roleId == null) {
-            return false;
+    private void setResult(HttpServletRequest request, UserService.Result result) {
+        request.setAttribute("successMessage", result.message());
+        if (result.warning() != null) {
+            request.setAttribute("warningMessage", result.warning());
         }
-
-        return userDAO.findAllRoles().stream()
-                .anyMatch(role -> roleId.equals(role.getRoleId()));
     }
 
-    private String roleName(Long roleId) {
-        return userDAO.findAllRoles().stream()
-                .filter(role -> roleId.equals(role.getRoleId()))
-                .map(Role::getRoleName)
-                .findFirst()
-                .orElse("");
-    }
-
-    private Long parseId(String value) {
-        try {
-            long id = Long.parseLong(value.trim());
-            return id > 0 ? id : null;
-        } catch (NumberFormatException | NullPointerException e) {
-            return null;
-        }
+    private void sendError(HttpServletResponse response, UserServiceException e) throws IOException {
+        response.sendError(e.isNotFound()
+                ? HttpServletResponse.SC_NOT_FOUND
+                : HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
     }
 
     private Long currentUserId(HttpServletRequest request) {
@@ -582,59 +283,5 @@ public class UserServlet extends HttpServlet {
         }
         Object authUser = session.getAttribute(AppConstants.AUTH_USER);
         return authUser instanceof User u ? u.getUserId() : null;
-    }
-
-    private String trim(String value) {
-        return value == null ? "" : value.trim();
-    }
-
-    private String emptyToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
-    }
-
-    private String nullToDash(String value) {
-        return value == null || value.isBlank() ? "-" : value;
-    }
-
-    // =========================
-    // ERROR FORMS
-    // =========================
-    private void forwardCreateError(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            String message)
-            throws ServletException, IOException {
-
-        request.setAttribute("error", message);
-        request.setAttribute("roles", userDAO.findAllRoles());
-
-        request.getRequestDispatcher(
-                "/WEB-INF/views/admin/user_create.jsp"
-        ).forward(request, response);
-    }
-
-    private void forwardUpdateError(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            long userId,
-            String message)
-            throws ServletException, IOException, SQLException {
-
-        request.setAttribute("error", message);
-        Optional<User> optionalUser = userDAO.findById(userId);
-
-        if (optionalUser.isEmpty()) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "User not found");
-            return;
-        }
-
-        User user = optionalUser.get();
-        request.setAttribute("user", user);
-        request.setAttribute("userDetail", new UserDetailDTO(user));
-        request.setAttribute("roles", userDAO.findAllRoles());
-
-        request.getRequestDispatcher(
-                "/WEB-INF/views/admin/user_update.jsp"
-        ).forward(request, response);
     }
 }
