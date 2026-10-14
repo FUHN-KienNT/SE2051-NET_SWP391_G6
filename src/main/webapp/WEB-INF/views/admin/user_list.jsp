@@ -81,6 +81,22 @@
                 </div>
             </c:if>
 
+            <c:if test="${not empty warningMessage}">
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    <c:out value="${warningMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
+            <c:if test="${not empty errorMessage}">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    <c:out value="${errorMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
             <%-- User list card --%>
             <div class="admin-card">
 
@@ -238,9 +254,18 @@
 
                                             <div class="d-flex align-items-center gap-2">
 
-                                                <div class="admin-avatar">
-                                                    <i class="fa-solid fa-user"></i>
-                                                </div>
+                                                <c:choose>
+                                                    <c:when test="${u.hasAvatar}">
+                                                        <img src="${pageContext.request.contextPath}/admin/users?action=avatar&id=${u.userId}"
+                                                             alt="avatar" class="rounded-circle"
+                                                             style="width:36px;height:36px;object-fit:cover;">
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <div class="admin-avatar">
+                                                            <i class="fa-solid fa-user"></i>
+                                                        </div>
+                                                    </c:otherwise>
+                                                </c:choose>
 
                                                 <span class="fw-semibold">
                                                     <c:out value="${u.fullName}"/>
@@ -291,29 +316,65 @@
 
                                         </td>
 
-                                        <%-- View detail --%>
+                                        <%-- Actions: Details | Update | Active/Deactive --%>
                                         <td class="text-center">
 
-                                            <form action="${pageContext.request.contextPath}/admin/users"
-                                                  method="post">
+                                            <div class="d-inline-flex gap-1 flex-nowrap">
 
-                                                <input type="hidden"
-                                                       name="action"
-                                                       value="detail">
+                                                <form action="${pageContext.request.contextPath}/admin/users"
+                                                      method="post" class="m-0">
+                                                    <input type="hidden" name="action" value="detail">
+                                                    <input type="hidden" name="id" value="${u.userId}">
+                                                    <button type="submit" id="btnDetail${u.userId}"
+                                                            class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa-solid fa-eye me-1"></i>
+                                                        Details
+                                                    </button>
+                                                </form>
 
-                                                <input type="hidden"
-                                                       name="id"
-                                                       value="${u.userId}">
+                                                <form action="${pageContext.request.contextPath}/admin/users"
+                                                      method="post" class="m-0">
+                                                    <input type="hidden" name="action" value="updateForm">
+                                                    <input type="hidden" name="id" value="${u.userId}">
+                                                    <button type="submit" id="btnUpdate${u.userId}"
+                                                            class="btn btn-sm btn-outline-warning">
+                                                        <i class="fa-solid fa-pen me-1"></i>
+                                                        Update
+                                                    </button>
+                                                </form>
 
-                                                <button type="submit"
-                                                        class="btn btn-sm btn-outline-primary">
+                                                <form action="${pageContext.request.contextPath}/admin/users"
+                                                      method="post" class="m-0"
+                                                      onsubmit="return confirm('${u.status == 'ACTIVE' ? 'Deactivate' : 'Activate'} this account?');">
+                                                    <input type="hidden" name="action"
+                                                           value="${u.status == 'ACTIVE' ? 'deactivate' : 'activate'}">
+                                                    <input type="hidden" name="id" value="${u.userId}">
+                                                    <%-- giữ bộ lọc và trang hiện tại --%>
+                                                    <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                    <input type="hidden" name="roleId" value="${roleId}">
+                                                    <input type="hidden" name="status" value="${status}">
+                                                    <input type="hidden" name="page" value="${currentPage}">
 
-                                                    <i class="fa-solid fa-eye me-1"></i>
-                                                    Details
+                                                    <c:choose>
+                                                        <c:when test="${u.status == 'ACTIVE'}">
+                                                            <button type="submit" id="btnDeactivate${u.userId}"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    ${u.userId == currentUserId ? 'disabled title="You cannot deactivate yourself"' : ''}>
+                                                                <i class="fa-solid fa-user-slash me-1"></i>
+                                                                Deactive
+                                                            </button>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <button type="submit" id="btnActivate${u.userId}"
+                                                                    class="btn btn-sm btn-outline-success">
+                                                                <i class="fa-solid fa-user-check me-1"></i>
+                                                                Active
+                                                            </button>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </form>
 
-                                                </button>
-
-                                            </form>
+                                            </div>
 
                                         </td>
 

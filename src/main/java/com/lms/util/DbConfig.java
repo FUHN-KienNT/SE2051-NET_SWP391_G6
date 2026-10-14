@@ -5,7 +5,7 @@ public record DbConfig(String url, String username, String password) {
         return new DbConfig(
                 envOrProperty("DB_URL", "jdbc:postgresql://localhost:5432/lms"),
                 envOrProperty("DB_USERNAME", "postgres"),
-                envOrProperty("DB_PASSWORD", "123456"));
+                envOrProperty("DB_PASSWORD", "123"));
     }
 
     private static String envOrProperty(String key, String defaultValue) {

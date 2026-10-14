@@ -20,12 +20,12 @@ public class CourseDAO extends DBContext {
                    c.title,
                    c.status,
                    c.created_by,
-                   category.name AS category_name,
+                   category.setting_name AS category_name,
                    creator.full_name AS instructor_name,
                    COALESCE(registration_summary.registration_count, 0)::INTEGER AS student_count,
                    COALESCE(lesson_summary.lesson_count, 0)::INTEGER AS lesson_count
             FROM course c
-            JOIN category ON category.category_id = c.category_id
+            JOIN setting category ON category.setting_id = c.category_id AND category.setting_type = 'CATEGORY'
             JOIN "user" creator ON creator.user_id = c.created_by
             LEFT JOIN (
                 SELECT course_id, COUNT(*) AS registration_count

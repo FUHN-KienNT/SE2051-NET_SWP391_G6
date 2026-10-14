@@ -18,7 +18,7 @@ public class StudentDashboardDAO extends DBContext {
                    c.title,
                    c.status,
                    c.created_by,
-                   category.name AS category_name,
+                   category.setting_name AS category_name,
                    instructor.full_name AS instructor_name,
                    COALESCE(course_progress.total_lessons, 0)::INTEGER AS total_lessons,
                    COALESCE(course_progress.completed_lessons, 0)::INTEGER AS completed_lessons,
@@ -29,7 +29,7 @@ public class StudentDashboardDAO extends DBContext {
                    END AS progress
             FROM registration
             JOIN course c ON c.course_id = registration.course_id
-            JOIN category ON category.category_id = c.category_id
+            JOIN setting category ON category.setting_id = c.category_id AND category.setting_type = 'CATEGORY'
             JOIN "user" instructor ON instructor.user_id = c.created_by
             LEFT JOIN (
                 SELECT lesson.course_id,
@@ -53,12 +53,12 @@ public class StudentDashboardDAO extends DBContext {
                    c.title,
                    c.status,
                    c.created_by,
-                   category.name AS category_name,
+                   category.setting_name AS category_name,
                    instructor.full_name AS instructor_name,
                    COALESCE(registration_summary.student_count, 0)::INTEGER AS student_count,
                    COALESCE(lesson_summary.lesson_count, 0)::INTEGER AS lesson_count
             FROM course c
-            JOIN category ON category.category_id = c.category_id
+            JOIN setting category ON category.setting_id = c.category_id AND category.setting_type = 'CATEGORY'
             JOIN "user" instructor ON instructor.user_id = c.created_by
             LEFT JOIN (
                 SELECT course_id, COUNT(*) AS student_count

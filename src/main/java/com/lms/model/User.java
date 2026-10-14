@@ -8,6 +8,12 @@ public class User {
     private String email;
     private String status;
     private String password;
+    private String phone;
+    private String address;
+    private String note;
+    private boolean hasAvatar;
+    /** Tên role lấy từ bảng setting (nếu có JOIN). */
+    private String settingRoleName;
 
     public User() {
     }
@@ -83,6 +89,42 @@ public class User {
     }
 
     public String getRoleName() {
-        return getRole();
+        return settingRoleName != null ? settingRoleName : getRole();
+    }
+
+    public void setRoleName(String roleName) {
+        this.settingRoleName = roleName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public boolean isHasAvatar() {
+        return hasAvatar;
+    }
+
+    public void setHasAvatar(boolean hasAvatar) {
+        this.hasAvatar = hasAvatar;
     }
 }

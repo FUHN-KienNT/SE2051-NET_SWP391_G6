@@ -17,6 +17,10 @@ public class UserDetailDTO {
     private Long roleId;
     private String roleName;
     private String status;
+    private String phone;
+    private String address;
+    private String note;
+    private boolean hasAvatar;
 
     public UserDetailDTO() {
     }
@@ -28,6 +32,42 @@ public class UserDetailDTO {
         this.roleId = user.getRoleId();
         this.roleName = user.getRoleName();
         this.status = user.getStatus();
+        this.phone = user.getPhone();
+        this.address = user.getAddress();
+        this.note = user.getNote();
+        this.hasAvatar = user.isHasAvatar();
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public boolean isHasAvatar() {
+        return hasAvatar;
+    }
+
+    public void setHasAvatar(boolean hasAvatar) {
+        this.hasAvatar = hasAvatar;
     }
 
     public Long getUserId() {

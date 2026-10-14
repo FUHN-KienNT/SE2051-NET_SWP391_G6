@@ -80,6 +80,7 @@
 
                     <form method="post"
                           action="${pageContext.request.contextPath}/admin/users"
+                          enctype="multipart/form-data"
                           id="createUserForm">
 
                         <input type="hidden"
@@ -141,7 +142,39 @@
 
                                 <div class="form-text">
                                     Enter the initial password for this account.
+                                    Login information will be emailed to the user.
                                 </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       value="<c:out value='${param.phone}'/>"
+                                       placeholder="0xxxxxxxxx" pattern="0[0-9]{9,10}" maxlength="11">
+                            </div>
+
+                            <!-- Address -->
+                            <div class="col-md-6">
+                                <label for="address" class="form-label fw-semibold">Address</label>
+                                <input type="text" class="form-control" id="address" name="address"
+                                       value="<c:out value='${param.address}'/>"
+                                       placeholder="Enter address" maxlength="255">
+                            </div>
+
+                            <!-- Avatar -->
+                            <div class="col-md-6">
+                                <label for="avatar" class="form-label fw-semibold">Avatar</label>
+                                <input type="file" class="form-control" id="avatar" name="avatar"
+                                       accept="image/png,image/jpeg,image/gif,image/webp">
+                                <div class="form-text">JPG, PNG, GIF, WEBP - max 2MB</div>
+                            </div>
+
+                            <!-- Note -->
+                            <div class="col-12">
+                                <label for="note" class="form-label fw-semibold">Note for User</label>
+                                <textarea class="form-control" id="note" name="note" rows="3"
+                                          placeholder="Optional note"><c:out value="${param.note}"/></textarea>
                             </div>
 
                             <!-- Role -->

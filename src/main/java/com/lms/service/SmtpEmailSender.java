@@ -17,6 +17,34 @@ public class SmtpEmailSender {
 
     public void sendVerificationCode(String recipient, String verificationCode)
             throws MessagingException {
+        send(recipient, "Your LMS verification code", "Hello,\n\n"
+                + "Enter this code on the LMS verification page to activate your account:\n\n"
+                + verificationCode + "\n\n"
+                + "This code expires in 10 minutes and can only be used once.\n\n"
+                + "If you did not create this account, you can ignore this email.");
+    }
+
+    /** Gửi thông tin tài khoản vừa được admin tạo cho người dùng. */
+    public void sendAccountCreated(String recipient, String fullName, String email,
+            String password, String roleName) throws MessagingException {
+        send(recipient, "Your LMS account has been created", "Hello " + fullName + ",\n\n"
+                + "An administrator has created an LMS account for you.\n\n"
+                + "Email (login): " + email + "\n"
+                + "Password: " + password + "\n"
+                + "Role: " + roleName + "\n\n"
+                + "Please sign in and change your password as soon as possible.");
+    }
+
+    /** Thông báo cho người dùng khi admin cập nhật tài khoản. */
+    public void sendAccountUpdated(String recipient, String fullName, String details)
+            throws MessagingException {
+        send(recipient, "Your LMS account has been updated", "Hello " + fullName + ",\n\n"
+                + "An administrator has updated your LMS account. Current information:\n\n"
+                + details + "\n\n"
+                + "If you have any questions, please contact the administrator.");
+    }
+
+    private void send(String recipient, String subject, String body) throws MessagingException {
         String host = setting("SMTP_HOST", null);
         String from = setting("MAIL_FROM", null);
         String username = setting("SMTP_USERNAME", "");
@@ -54,13 +82,8 @@ public class SmtpEmailSender {
         MimeMessage message = new MimeMessage(session);
         message.setFrom(new InternetAddress(from));
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipient, false));
-        message.setSubject("Your LMS verification code", StandardCharsets.UTF_8.name());
-        message.setText("Hello,\n\n"
-                + "Enter this code on the LMS verification page to activate your account:\n\n"
-                + verificationCode + "\n\n"
-                + "This code expires in 10 minutes and can only be used once.\n\n"
-                + "If you did not create this account, you can ignore this email.",
-                StandardCharsets.UTF_8.name());
+        message.setSubject(subject, StandardCharsets.UTF_8.name());
+        message.setText(body, StandardCharsets.UTF_8.name());
         Transport.send(message);
     }
 

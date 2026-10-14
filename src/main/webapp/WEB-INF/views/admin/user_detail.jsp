@@ -31,162 +31,109 @@
                         align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h4>User Detail</h4>
-                    <p>Edit user account information.</p>
+                    <p>View user account information.</p>
                 </div>
 
-                <form method="post"
-                      action="${pageContext.request.contextPath}/admin/users">
-                    <input type="hidden" name="action" value="list">
-                    <button type="submit"
-                            class="btn btn-outline-secondary">
-                        <i class="fa-solid fa-arrow-left me-1"></i>
-                        Back to User List
-                    </button>
-                </form>
+                <div class="d-flex gap-2">
+                    <form method="post"
+                          action="${pageContext.request.contextPath}/admin/users">
+                        <input type="hidden" name="action" value="updateForm">
+                        <input type="hidden" name="id" value="${user.userId}">
+                        <button type="submit" id="btnGoUpdate" class="btn btn-warning">
+                            <i class="fa-solid fa-pen me-1"></i>
+                            Update
+                        </button>
+                    </form>
+
+                    <form method="post"
+                          action="${pageContext.request.contextPath}/admin/users">
+                        <input type="hidden" name="action" value="list">
+                        <button type="submit" class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left me-1"></i>
+                            Back to User List
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            <!-- Error message -->
-            <c:if test="${not empty error}">
-                <div class="alert alert-danger">
-                    <c:out value="${error}"/>
-                </div>
-            </c:if>
-
-            <c:if test="${not empty success}">
-                <div class="alert alert-success">
-                    <c:out value="${success}"/>
-                </div>
-            </c:if>
-
-            <!-- User detail form -->
             <div class="admin-card">
                 <div class="admin-card-header">
                     <h6 class="fw-bold mb-0">
-                        <i class="fa-solid fa-user-pen me-2"></i>
+                        <i class="fa-solid fa-id-card me-2"></i>
                         Account Information
                     </h6>
                 </div>
 
                 <div class="admin-card-body">
-                    <form method="post"
-                          action="${pageContext.request.contextPath}/admin/users">
+                    <div class="row g-4 align-items-start">
 
-                        <input type="hidden" name="action" value="update">
-                        <input type="hidden" name="userId"
-                               value="${user.userId}">
-
-                        <div class="row g-4">
-
-                            <!-- User ID -->
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">
-                                    User ID
-                                </label>
-                                <input type="text"
-                                       class="form-control"
-                                       value="#${user.userId}"
-                                       readonly>
-                            </div>
-
-                            <!-- Full Name -->
-                            <div class="col-md-6">
-                                <label for="fullName"
-                                       class="form-label fw-semibold">
-                                    Full Name
-                                </label>
-                                <input type="text"
-                                       class="form-control"
-                                       id="fullName"
-                                       name="fullName"
-                                       value="<c:out value='${user.fullName}'/>"
-                                       required>
-                            </div>
-
-                            <!-- Email -->
-                            <div class="col-md-6">
-                                <label for="email"
-                                       class="form-label fw-semibold">
-                                    Email
-                                </label>
-                                <input type="email"
-                                       class="form-control"
-                                       id="email"
-                                       name="email"
-                                       value="<c:out value='${user.email}'/>"
-                                       required>
-                            </div>
-
-                            <!-- Role -->
-                            <div class="col-md-6">
-                                <label for="roleId"
-                                       class="form-label fw-semibold">
-                                    Role
-                                </label>
-
-                                <select class="form-select"
-                                        id="roleId"
-                                        name="roleId"
-                                        required>
-                                    <option value="">Select Role</option>
-
-                                    <c:forEach items="${roles}" var="role">
-                                        <option value="${role.roleId}"
-                                            ${user.roleId == role.roleId
-                                                ? 'selected="selected"' : ''}>
-                                            <c:out value="${role.roleName}"/>
-                                        </option>
-                                    </c:forEach>
-                                </select>
-                            </div>
-
-                            <!-- Status -->
-                            <div class="col-md-6">
-                                <label for="status"
-                                       class="form-label fw-semibold">
-                                    Account Status
-                                </label>
-
-                                <select class="form-select"
-                                        id="status"
-                                        name="status"
-                                        required>
-                                    <option value="ACTIVE"
-                                        ${user.status == 'ACTIVE'
-                                            ? 'selected="selected"' : ''}>
-                                        Active
-                                    </option>
-
-                                    <option value="INACTIVE"
-                                        ${user.status == 'INACTIVE'
-                                            ? 'selected="selected"' : ''}>
-                                        Inactive
-                                    </option>
-
-                                    <option value="LOCKED"
-                                        ${user.status == 'LOCKED'
-                                            ? 'selected="selected"' : ''}>
-                                        Locked
-                                    </option>
-                                </select>
+                        <!-- Avatar -->
+                        <div class="col-md-3 text-center">
+                            <c:choose>
+                                <c:when test="${userDetail.hasAvatar}">
+                                    <img src="${pageContext.request.contextPath}/admin/users?action=avatar&id=${user.userId}"
+                                         alt="Avatar" class="rounded-circle border shadow-sm"
+                                         style="width:160px;height:160px;object-fit:cover;">
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="rounded-circle border bg-light d-inline-flex
+                                                align-items-center justify-content-center"
+                                         style="width:160px;height:160px;">
+                                        <i class="fa-solid fa-user fa-4x text-secondary"></i>
+                                    </div>
+                                </c:otherwise>
+                            </c:choose>
+                            <div class="mt-3">
+                                <c:choose>
+                                    <c:when test="${userDetail.status == 'ACTIVE'}">
+                                        <span class="badge text-bg-success">Active</span>
+                                    </c:when>
+                                    <c:when test="${userDetail.status == 'LOCKED'}">
+                                        <span class="badge text-bg-danger">Deactivated</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </div>
 
-                        <hr class="my-4">
-
-                        <div class="d-flex justify-content-end gap-2">
-                            <button type="reset"
-                                    class="btn btn-outline-secondary">
-                                <i class="fa-solid fa-rotate-left me-1"></i>
-                                Reset
-                            </button>
-
-                            <button type="submit"
-                                    class="btn btn-primary">
-                                <i class="fa-solid fa-floppy-disk me-1"></i>
-                                Save Changes
-                            </button>
+                        <!-- Info -->
+                        <div class="col-md-9">
+                            <table class="table table-borderless mb-0">
+                                <tbody>
+                                <tr>
+                                    <th class="text-muted" style="width:180px;">Full Name</th>
+                                    <td class="fw-semibold"><c:out value="${userDetail.fullName}"/></td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Email</th>
+                                    <td><c:out value="${userDetail.email}"/></td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Phone Number</th>
+                                    <td><c:out value="${empty userDetail.phone ? '-' : userDetail.phone}"/></td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Address</th>
+                                    <td><c:out value="${empty userDetail.address ? '-' : userDetail.address}"/></td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Role</th>
+                                    <td>
+                                        <span class="badge text-bg-light border">
+                                            <c:out value="${userDetail.roleName}"/>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Note for User</th>
+                                    <td style="white-space:pre-line;"><c:out value="${empty userDetail.note ? '-' : userDetail.note}"/></td>
+                                </tr>
+                                </tbody>
+                            </table>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
 
