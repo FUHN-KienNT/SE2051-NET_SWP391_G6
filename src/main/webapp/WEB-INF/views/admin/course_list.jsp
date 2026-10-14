@@ -1,104 +1,385 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<jsp:include page="/WEB-INF/views/common/header.jsp">
-    <jsp:param name="title" value="Public Course List - LMS" />
-    <jsp:param name="customCss" value="assets/css/student-home.css" />
-</jsp:include>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Management - LMS</title>
 
-<main class="container my-4 my-md-5 flex-grow-1">
-    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
-        <div>
-            <h2 class="h4 fw-bold mb-1">Public Course List</h2>
-            <p class="text-muted small mb-0">Danh sách khóa học công khai dành cho khách</p>
-        </div>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/admin.css">
+</head>
+
+<body>
+
+<div class="admin-wrapper d-flex">
+
+    <%-- Sidebar --%>
+    <jsp:include page="/WEB-INF/views/admin/common/admin_sidebar.jsp"/>
+
+    <div class="admin-main">
+
+        <%-- Topbar --%>
+        <jsp:include page="/WEB-INF/views/admin/common/admin_topbar.jsp"/>
+
+        <main class="admin-content">
+
+            <%-- Page heading --%>
+            <div class="page-heading d-flex flex-wrap
+                        justify-content-between align-items-center gap-3">
+                <div>
+                    <h4>Course Management</h4>
+                    <p>Manage system courses, categories, instructors, curriculum, and publication status.</p>
+                </div>
+            </div>
+
+            <%-- Alert messages --%>
+            <c:if test="${not empty successMessage}">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i>
+                    <c:out value="${successMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
+            <c:if test="${not empty warningMessage}">
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    <c:out value="${warningMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
+            <c:if test="${not empty errorMessage}">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    <c:out value="${errorMessage}"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </c:if>
+
+            <%-- Course list card --%>
+            <div class="admin-card">
+
+                <div class="admin-card-header d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fa-solid fa-book-open me-2 text-primary"></i>Course List
+                    </h6>
+                    <c:if test="${not empty totalCourses}">
+                        <span class="badge bg-primary-subtle text-primary border">
+                            Total: ${totalCourses} courses
+                        </span>
+                    </c:if>
+                </div>
+
+                <div class="admin-card-body">
+
+                    <%-- Search and filter --%>
+                    <form id="searchForm" action="${pageContext.request.contextPath}/admin/courses"
+                          method="post"
+                          class="row g-2 mb-4">
+
+                        <input type="hidden"
+                               name="action"
+                               value="search">
+
+                        <input type="hidden"
+                               name="page"
+                               id="pageInput"
+                               value="${currentPage != null ? currentPage : 1}">
+
+                        <%-- Search by title --%>
+                        <div class="col-lg-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">
+                                    <i class="fa-solid fa-search text-muted"></i>
+                                </span>
+                                <input type="text"
+                                       class="form-control"
+                                       name="search"
+                                       placeholder="Search by course title"
+                                       value="<c:out value='${search}'/>">
+                            </div>
+                        </div>
+
+                        <%-- Category filter --%>
+                        <div class="col-lg-3">
+                            <select class="form-select" name="categoryId">
+                                <option value="">All Categories</option>
+                                <c:forEach items="${categories}" var="cat">
+                                    <option value="${cat.settingId}"
+                                        ${categoryId != null && categoryId == cat.settingId ? 'selected' : ''}>
+                                        <c:out value="${cat.settingName}"/>
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        </div>
+
+                        <%-- Status filter --%>
+                        <div class="col-lg-2">
+                            <select class="form-select" name="status">
+                                <option value="">All Status</option>
+                                <option value="PUBLISHED" ${status == 'PUBLISHED' ? 'selected' : ''}>Published</option>
+                                <option value="DRAFT" ${status == 'DRAFT' ? 'selected' : ''}>Draft</option>
+                                <option value="ARCHIVED" ${status == 'ARCHIVED' ? 'selected' : ''}>Archived</option>
+                                <option value="INACTIVE" ${status == 'INACTIVE' ? 'selected' : ''}>Inactive</option>
+                            </select>
+                        </div>
+
+                        <%-- Filter and reset buttons --%>
+                        <div class="col-lg-2 d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1"
+                                    onclick="document.getElementById('pageInput').value = 1;">
+                                Filter
+                            </button>
+
+                            <button type="submit"
+                                    form="resetFilterForm"
+                                    class="btn btn-outline-secondary"
+                                    title="Reset filters">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <%-- Reset form --%>
+                    <form id="resetFilterForm"
+                          action="${pageContext.request.contextPath}/admin/courses"
+                          method="post">
+                        <input type="hidden"
+                               name="action"
+                               value="list">
+                    </form>
+
+                    <%-- Course table --%>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Course Title</th>
+                                    <th>Category</th>
+                                    <th>Instructor</th>
+                                    <th class="text-center">Curriculum</th>
+                                    <th class="text-center">Students</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:forEach items="${courses}" var="c">
+                                    <tr>
+                                        <%-- Course ID --%>
+                                        <td>
+                                            #<c:out value="${c.course.courseId}"/>
+                                        </td>
+
+                                        <%-- Course Title --%>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="admin-avatar" style="width:36px; height:36px; flex-shrink:0;">
+                                                    <i class="fa-solid fa-book text-primary"></i>
+                                                </div>
+                                                <div>
+                                                    <form action="${pageContext.request.contextPath}/admin/courses" method="post" class="m-0">
+                                                        <input type="hidden" name="action" value="detail">
+                                                        <input type="hidden" name="id" value="${c.course.courseId}">
+                                                        <button type="submit" class="btn btn-link p-0 text-start text-dark fw-semibold text-decoration-none">
+                                                            <c:out value="${c.course.title}"/>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <%-- Category --%>
+                                        <td>
+                                            <span class="badge text-bg-light border">
+                                                <c:out value="${empty c.course.categoryName ? 'Uncategorized' : c.course.categoryName}"/>
+                                            </span>
+                                        </td>
+
+                                        <%-- Instructor --%>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                <c:out value="${empty c.course.instructorName ? '-' : c.course.instructorName}"/>
+                                            </div>
+                                            <c:if test="${not empty c.instructorEmail}">
+                                                <small class="text-muted"><c:out value="${c.instructorEmail}"/></small>
+                                            </c:if>
+                                        </td>
+
+                                        <%-- Modules & Lessons & Quizzes --%>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                                <span class="badge bg-secondary-subtle text-secondary" title="Modules">
+                                                    <i class="fa-solid fa-layer-group me-1"></i>${c.moduleCount} m
+                                                </span>
+                                                <span class="badge bg-info-subtle text-info" title="Lessons">
+                                                    <i class="fa-solid fa-file-lines me-1"></i>${c.course.lessonCount} l
+                                                </span>
+                                                <span class="badge bg-warning-subtle text-warning-emphasis" title="Quizzes">
+                                                    <i class="fa-solid fa-circle-question me-1"></i>${c.quizCount} q
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <%-- Students --%>
+                                        <td class="text-center">
+                                            <span class="fw-semibold">
+                                                <i class="fa-solid fa-users me-1 text-muted"></i>${c.course.studentCount}
+                                            </span>
+                                        </td>
+
+                                        <%-- Status --%>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${c.course.status == 'PUBLISHED'}">
+                                                    <span class="badge text-bg-success">
+                                                        <i class="fa-solid fa-circle-check me-1"></i>Published
+                                                    </span>
+                                                </c:when>
+                                                <c:when test="${c.course.status == 'DRAFT'}">
+                                                    <span class="badge text-bg-warning">
+                                                        <i class="fa-solid fa-file-pen me-1"></i>Draft
+                                                    </span>
+                                                </c:when>
+                                                <c:when test="${c.course.status == 'ARCHIVED'}">
+                                                    <span class="badge text-bg-secondary">
+                                                        <i class="fa-solid fa-box-archive me-1"></i>Archived
+                                                    </span>
+                                                </c:when>
+                                                <c:when test="${c.course.status == 'INACTIVE'}">
+                                                    <span class="badge text-bg-danger">
+                                                        <i class="fa-solid fa-circle-xmark me-1"></i>Inactive
+                                                    </span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge text-bg-light border">
+                                                        <c:out value="${c.course.status}"/>
+                                                    </span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+
+                                        <%-- Actions: Details | Active/Deactive --%>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex gap-1 flex-nowrap">
+
+                                                <form action="${pageContext.request.contextPath}/admin/courses"
+                                                      method="post" class="m-0">
+                                                    <input type="hidden" name="action" value="detail">
+                                                    <input type="hidden" name="id" value="${c.course.courseId}">
+                                                    <button type="submit" id="btnDetail${c.course.courseId}"
+                                                            class="btn btn-sm btn-outline-primary"
+                                                            title="View Details">
+                                                        <i class="fa-solid fa-eye me-1"></i>
+                                                        Details
+                                                    </button>
+                                                </form>
+
+                                                <form action="${pageContext.request.contextPath}/admin/courses"
+                                                      method="post" class="m-0"
+                                                      onsubmit="return confirm('${c.course.status == 'PUBLISHED' ? 'Deactivate' : 'Publish'} this course?');">
+                                                    <input type="hidden" name="action"
+                                                           value="${c.course.status == 'PUBLISHED' ? 'deactivate' : 'activate'}">
+                                                    <input type="hidden" name="id" value="${c.course.courseId}">
+                                                    <%-- Giữ bộ lọc và trang hiện tại --%>
+                                                    <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                    <input type="hidden" name="categoryId" value="${categoryId}">
+                                                    <input type="hidden" name="status" value="${status}">
+                                                    <input type="hidden" name="page" value="${currentPage}">
+
+                                                    <c:choose>
+                                                        <c:when test="${c.course.status == 'PUBLISHED'}">
+                                                            <button type="submit" id="btnDeactivate${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    title="Deactivate this course">
+                                                                <i class="fa-solid fa-ban me-1"></i>
+                                                                Deactive
+                                                            </button>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <button type="submit" id="btnActivate${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-success"
+                                                                    title="Publish this course">
+                                                                <i class="fa-solid fa-check me-1"></i>
+                                                                Active
+                                                            </button>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </form>
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+
+                                <%-- Empty result --%>
+                                <c:if test="${empty courses}">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="fa-solid fa-folder-open me-2"></i>
+                                            No courses found.
+                                        </td>
+                                    </tr>
+                                </c:if>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <%-- Pagination --%>
+                    <c:if test="${totalPages > 1}">
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}); return false;">Prev</a>
+                                </li>
+                                
+                                <c:forEach begin="1" end="${totalPages}" var="i">
+                                    <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                        <a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>
+                                    </li>
+                                </c:forEach>
+
+                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}); return false;">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </c:if>
+
+                </div>
+            </div>
+
+        </main>
     </div>
+</div>
 
-    <form class="row g-2 align-items-end mb-4" method="get"
-        action="${pageContext.request.contextPath}/courses">
-        <div class="col-12 col-md-6 col-lg-5">
-            <label for="keyword" class="form-label small mb-1">Từ khóa</label>
-            <input id="keyword" class="form-control" type="text" name="keyword"
-                placeholder="Tìm theo tên hoặc danh mục..."
-                value="<c:out value='${keyword}'/>">
-        </div>
-        <div class="col-12 col-md-4 col-lg-3">
-            <label for="category" class="form-label small mb-1">Danh mục</label>
-            <select id="category" class="form-select" name="category">
-                <option value="all" ${empty category or category == 'all' ? 'selected' : ''}>All</option>
-                <c:forEach var="cat" items="${categories}">
-                    <option value="${cat}" ${category == cat ? 'selected' : ''}>
-                        <c:out value="${cat}" />
-                    </option>
-                </c:forEach>
-            </select>
-        </div>
-        <div class="col-12 col-md-2 col-lg-2">
-            <button type="submit" class="btn btn-primary w-100">
-                <i class="bi bi-search me-1"></i>Tìm kiếm
-            </button>
-        </div>
-    </form>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
 
-    <div class="table-responsive bg-white border rounded shadow-sm">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Thumbnail</th>
-                    <th scope="col">Title</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Lessons</th>
-                    <th scope="col">Students</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <c:choose>
-                    <c:when test="${empty courses}">
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                Không tìm thấy khóa học nào.
-                            </td>
-                        </tr>
-                    </c:when>
-                    <c:otherwise>
-<c:forEach var="course" items="${courses}" varStatus="st">
-                            <tr>
-                                <td>${st.count}</td>
-                                <td>
-                                    <img src="${pageContext.request.contextPath}/${course.thumbnail}"
-                                        alt="<c:out value='${course.title}'/>"
-                                        class="rounded"
-                                        style="width: 72px; height: 48px; object-fit: cover;"
-                                        onerror="this.onerror=null; this.src='https://placehold.co/144x96/1e293b/64748b?text=LMS';">
-                                </td>
-                                <td class="fw-semibold">
-                                    <c:out value="${course.title}" />
-                                </td>
-                                <td>
-                                    <c:out value="${course.categoryName}" />
-                                </td>
-                                <td>${course.lessonCount}</td>
-                                <td>${course.studentCount}</td>
-                                <td>
-                                    <span class="badge text-bg-success">
-                                        <c:out value="${course.status}" />
-                                    </span>
-                                </td>
-                                <td>
-                                    <%-- Hưng: link Public Course Detail --%>
-                                    <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
-                                       class="btn btn-sm btn-outline-primary">Chi tiết</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
-                    </c:otherwise>
-                </c:choose>
-            </tbody>
-        </table>
-    </div>
-</main>
+<script>
+    const toggle = document.getElementById("sidebarToggle");
+    const sidebar = document.querySelector(".admin-sidebar");
 
-<jsp:include page="/WEB-INF/views/common/footer.jsp" />
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", () => {
+            sidebar.classList.toggle("show");
+        });
+    }
+    
+    function goToPage(page) {
+        document.getElementById('pageInput').value = page;
+        document.getElementById('searchForm').submit();
+    }
+</script>
+
+</body>
+</html>
