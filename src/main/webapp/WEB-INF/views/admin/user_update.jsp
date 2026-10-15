@@ -31,7 +31,7 @@
                         align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h4>Update User</h4>
-                    <p>ID, full name, email and phone number cannot be changed.</p>
+                    <p>ID, full name, email, phone number and address cannot be changed.</p>
                 </div>
 
                 <form method="post"
@@ -117,12 +117,11 @@
                                                value="<c:out value='${user.phone}'/>" readonly disabled>
                                     </div>
 
-                                    <!-- Editable: Address -->
+                                    <!-- Read-only field: Address -->
                                     <div class="col-12">
-                                        <label for="address" class="form-label fw-semibold">Address</label>
-                                        <input type="text" class="form-control" id="address" name="address"
-                                               maxlength="255"
-                                               value="<c:out value='${user.address}'/>">
+                                        <label class="form-label fw-semibold">Address</label>
+                                        <input type="text" class="form-control bg-light"
+                                               value="<c:out value='${user.address}'/>" readonly disabled>
                                     </div>
 
                                     <!-- Editable: Role (radio) -->

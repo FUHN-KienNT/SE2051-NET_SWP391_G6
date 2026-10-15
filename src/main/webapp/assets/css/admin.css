@@ -197,6 +197,18 @@ body {
     margin: 0;
 }
 
+/* Table Action Buttons: Đồng đều kích thước, căn giữa nội dung */
+.btn-action-table {
+    width: 94px;
+    min-width: 94px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
 
 
 @media (max-width: 991px) {

@@ -191,12 +191,24 @@ public class UserServlet extends HttpServlet {
         UserService.UpdateUserForm form = new UserService.UpdateUserForm(
                 userId,
                 request.getParameter("roleId"),
-                request.getParameter("address"),
                 request.getParameter("note"));
 
         try {
             UserService.Result result = userService.updateUser(form, readAvatar(request));
             setResult(request, result);
+
+            // Ghi nhật ký hệ thống
+            HttpSession session = request.getSession(false);
+            String adminName = "Administrator";
+            if (session != null && session.getAttribute(AppConstants.AUTH_USER) instanceof User u && u.getFullName() != null) {
+                adminName = u.getFullName();
+            }
+            new com.lms.dao.AdminDashboardDAO().insertSystemLog(
+                    adminName,
+                    "UPDATE_USER",
+                    "Admin " + adminName + " đã cập nhật thông tin User ID #" + userId
+            );
+
             showList(request, response, false);
         } catch (UserServiceException e) {
             if (e.isNotFound() || "Invalid user ID".equals(e.getMessage())) {

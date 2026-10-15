@@ -225,7 +225,7 @@
 
                 <div class="admin-card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover table-custom align-middle mb-0">
+                        <table class="table table-hover table-custom align-middle mb-0" id="tableMostEnrolled">
                             <thead>
                                 <tr>
                                     <th style="width: 60px;">ID</th>
@@ -302,6 +302,9 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <%-- Pagination container for Table 1 (5 rows/page) --%>
+                    <div id="paginationMostEnrolled"></div>
                 </div>
             </div>
 
@@ -322,7 +325,7 @@
 
                 <div class="admin-card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover table-custom align-middle mb-0">
+                        <table class="table table-hover table-custom align-middle mb-0" id="tableRevenue">
                             <thead>
                                 <tr>
                                     <th style="width: 60px;">ID</th>
@@ -365,10 +368,10 @@
                                                 <td>
                                                     <div class="d-flex align-items-center gap-2">
                                                         <div class="progress flex-grow-1" style="height: 6px;">
-                                                            <div class="progress-bar bg-success" role="progressbar"
-                                                                 style="width: ${r.revenueSharePercent}%;"
-                                                                 aria-valuenow="${r.revenueSharePercent}" aria-valuemin="0" aria-valuemax="100">
-                                                            </div>
+                                                             <div class="progress-bar bg-success" role="progressbar"
+                                                                  style="width: ${r.revenueSharePercent}%;"
+                                                                  aria-valuenow="${r.revenueSharePercent}" aria-valuemin="0" aria-valuemax="100">
+                                                             </div>
                                                         </div>
                                                         <span class="small text-muted" style="min-width: 40px;">${r.revenueSharePercent}%</span>
                                                     </div>
@@ -388,6 +391,9 @@
                             </tfoot>
                         </table>
                     </div>
+
+                    <%-- Pagination container for Table 2 (5 rows/page) --%>
+                    <div id="paginationRevenue"></div>
                 </div>
             </div>
 
@@ -399,12 +405,12 @@
                     <h6 class="fw-bold mb-0">
                         <i class="fa-solid fa-clock-rotate-left text-info me-2"></i>System Activity Logs (Nhật ký hoạt động quản trị)
                     </h6>
-                    <span class="badge bg-secondary-subtle text-secondary border">10 hoạt động gần nhất</span>
+                    <span class="badge bg-secondary-subtle text-secondary border">Nhật ký hoạt động gần nhất</span>
                 </div>
 
                 <div class="admin-card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover table-custom align-middle mb-0">
+                        <table class="table table-hover table-custom align-middle mb-0" id="tableActivityLogs">
                             <thead>
                                 <tr>
                                     <th style="width: 170px;">Thời gian</th>
@@ -471,6 +477,9 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <%-- Pagination container for Table 3 (5 rows/page) --%>
+                    <div id="paginationActivityLogs"></div>
                 </div>
             </div>
 
@@ -557,6 +566,95 @@
             sidebar.classList.toggle("show");
         });
     }
+
+    /**
+     * Khởi tạo phân trang 5 dòng/trang cho bảng dữ liệu trên Admin Dashboard.
+     * Căn giữa bằng Bootstrap Pagination (.justify-content-center).
+     */
+    function initDashboardPagination(tableId, paginationId, rowsPerPage) {
+        const table = document.getElementById(tableId);
+        const paginationContainer = document.getElementById(paginationId);
+        if (!table || !paginationContainer) return;
+
+        const tbody = table.querySelector("tbody");
+        if (!tbody) return;
+
+        // Lấy tất cả các dòng dữ liệu hợp lệ (bỏ qua dòng thông báo trống colspan)
+        const rows = Array.from(tbody.querySelectorAll("tr")).filter(row => !row.querySelector("td[colspan]"));
+        const totalRows = rows.length;
+        const totalPages = Math.ceil(totalRows / rowsPerPage);
+
+        // Nếu <= 1 trang thì không cần hiện phân trang
+        if (totalPages <= 1) {
+            paginationContainer.innerHTML = "";
+            rows.forEach(r => r.style.display = "");
+            return;
+        }
+
+        let currentPage = 1;
+
+        function renderPage(page) {
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            currentPage = page;
+
+            const startIndex = (page - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+
+            rows.forEach((row, index) => {
+                if (index >= startIndex && index < endIndex) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            // Tạo HTML điều hướng phân trang căn giữa
+            let html = '<nav aria-label="Page navigation" class="mt-3">';
+            html += '<ul class="pagination justify-content-center mb-0">';
+
+            // Nút Prev
+            html += '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">';
+            html += '<a class="page-link" href="#" data-page="' + (currentPage - 1) + '">Prev</a>';
+            html += '</li>';
+
+            // Các nút số trang 1, 2, ...
+            for (let i = 1; i <= totalPages; i++) {
+                html += '<li class="page-item ' + (currentPage === i ? 'active' : '') + '">';
+                html += '<a class="page-link" href="#" data-page="' + i + '">' + i + '</a>';
+                html += '</li>';
+            }
+
+            // Nút Next
+            html += '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">';
+            html += '<a class="page-link" href="#" data-page="' + (currentPage + 1) + '">Next</a>';
+            html += '</li>';
+
+            html += '</ul></nav>';
+            paginationContainer.innerHTML = html;
+
+            // Gán sự kiện click cho các nút
+            const links = paginationContainer.querySelectorAll("a.page-link");
+            links.forEach(link => {
+                link.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    const targetPage = parseInt(this.getAttribute("data-page"));
+                    if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                        renderPage(targetPage);
+                    }
+                });
+            });
+        }
+
+        renderPage(1);
+    }
+
+    // Tự động phân trang 5 dòng/trang cho cả 3 bảng khi tải trang
+    document.addEventListener("DOMContentLoaded", function() {
+        initDashboardPagination("tableMostEnrolled", "paginationMostEnrolled", 5);
+        initDashboardPagination("tableRevenue", "paginationRevenue", 5);
+        initDashboardPagination("tableActivityLogs", "paginationActivityLogs", 5);
+    });
 </script>
 </body>
 </html>

@@ -58,7 +58,7 @@ public class AdminDashboardService {
         AdminDashboardDAO.CourseMetrics courseMetrics = dashboardDAO.getCourseMetrics();
         List<AdminDashboardDAO.EnrolledCourse> enrolledCourses = dashboardDAO.getMostEnrolledCourses(ascending);
         List<AdminDashboardDAO.CourseRevenue> revenueList = dashboardDAO.getCourseRevenueList();
-        List<AdminDashboardDAO.ActivityLog> activityLogs = dashboardDAO.getRecentActivityLogs(10);
+        List<AdminDashboardDAO.ActivityLog> activityLogs = dashboardDAO.getRecentActivityLogs(30);
         List<User> lockedUsers = userMetrics.lockedUsers();
 
         double totalRevenue = 0;

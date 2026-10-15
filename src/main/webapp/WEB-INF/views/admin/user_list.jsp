@@ -16,6 +16,19 @@
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/admin.css">
+
+    <style>
+        .btn-action-table {
+            width: 94px;
+            min-width: 94px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+    </style>
 </head>
 
 <body>
@@ -233,7 +246,7 @@
                                     <th>Email</th>
                                     <th>Role</th>
                                     <th>Status</th>
-                                    <th class="text-center">Action</th>
+                                    <th class="text-center" style="width: 310px; min-width: 310px;">Action</th>
                                 </tr>
 
                             </thead>
@@ -317,34 +330,32 @@
                                         </td>
 
                                         <%-- Actions: Details | Update | Active/Deactive --%>
-                                        <td class="text-center">
+                                        <td class="text-center" style="width: 310px; min-width: 310px;">
 
-                                            <div class="d-inline-flex gap-1 flex-nowrap">
+                                            <div class="d-inline-flex gap-1 flex-nowrap align-items-center justify-content-center">
 
                                                 <form action="${pageContext.request.contextPath}/admin/users"
-                                                      method="post" class="m-0">
+                                                      method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action" value="detail">
                                                     <input type="hidden" name="id" value="${u.userId}">
                                                     <button type="submit" id="btnDetail${u.userId}"
-                                                            class="btn btn-sm btn-outline-primary">
-                                                        <i class="fa-solid fa-eye me-1"></i>
-                                                        Details
+                                                            class="btn btn-sm btn-outline-primary btn-action-table">
+                                                        <i class="fa-solid fa-eye me-1"></i>Details
                                                     </button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/users"
-                                                      method="post" class="m-0">
+                                                      method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action" value="updateForm">
                                                     <input type="hidden" name="id" value="${u.userId}">
                                                     <button type="submit" id="btnUpdate${u.userId}"
-                                                            class="btn btn-sm btn-outline-warning">
-                                                        <i class="fa-solid fa-pen me-1"></i>
-                                                        Update
+                                                            class="btn btn-sm btn-outline-warning btn-action-table">
+                                                        <i class="fa-solid fa-pen me-1"></i>Update
                                                     </button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/users"
-                                                      method="post" class="m-0"
+                                                      method="post" class="m-0 d-inline-block"
                                                       onsubmit="return confirm('${u.status == 'ACTIVE' ? 'Deactivate' : 'Activate'} this account?');">
                                                     <input type="hidden" name="action"
                                                            value="${u.status == 'ACTIVE' ? 'deactivate' : 'activate'}">
@@ -358,17 +369,15 @@
                                                     <c:choose>
                                                         <c:when test="${u.status == 'ACTIVE'}">
                                                             <button type="submit" id="btnDeactivate${u.userId}"
-                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    class="btn btn-sm btn-outline-danger btn-action-table"
                                                                     ${u.userId == currentUserId ? 'disabled title="You cannot deactivate yourself"' : ''}>
-                                                                <i class="fa-solid fa-user-slash me-1"></i>
-                                                                Deactive
+                                                                <i class="fa-solid fa-user-slash me-1"></i>Deactive
                                                             </button>
                                                         </c:when>
                                                         <c:otherwise>
                                                             <button type="submit" id="btnActivate${u.userId}"
-                                                                    class="btn btn-sm btn-outline-success">
-                                                                <i class="fa-solid fa-user-check me-1"></i>
-                                                                Active
+                                                                    class="btn btn-sm btn-outline-success btn-action-table">
+                                                                <i class="fa-solid fa-user-check me-1"></i>Active
                                                             </button>
                                                         </c:otherwise>
                                                     </c:choose>

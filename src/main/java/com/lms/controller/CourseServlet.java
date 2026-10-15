@@ -88,6 +88,7 @@ public class CourseServlet extends HttpServlet {
         request.setAttribute("currentPage", page.currentPage());
         request.setAttribute("totalPages", page.totalPages());
         request.setAttribute("totalCourses", page.totalCourses());
+        request.setAttribute("pageSize", AdminCourseService.PAGE_SIZE);
         request.setAttribute("categories", categories);
         request.setAttribute("search", search == null ? "" : search.trim());
         request.setAttribute("categoryId", parseLongOrNull(categoryId));

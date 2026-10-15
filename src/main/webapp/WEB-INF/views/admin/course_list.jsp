@@ -13,6 +13,19 @@
           rel="stylesheet">
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/admin.css">
+
+    <style>
+        .btn-action-table {
+            width: 94px;
+            min-width: 94px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+    </style>
 </head>
 
 <body>
@@ -170,7 +183,7 @@
                                     <th class="text-center">Curriculum</th>
                                     <th class="text-center">Students</th>
                                     <th>Status</th>
-                                    <th class="text-center">Action</th>
+                                    <th class="text-center" style="width: 220px; min-width: 210px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -270,23 +283,22 @@
                                         </td>
 
                                         <%-- Actions: Details | Active/Deactive --%>
-                                        <td class="text-center">
-                                            <div class="d-inline-flex gap-1 flex-nowrap">
+                                        <td class="text-center" style="width: 220px; min-width: 210px;">
+                                            <div class="d-inline-flex gap-1 flex-nowrap align-items-center justify-content-center">
 
                                                 <form action="${pageContext.request.contextPath}/admin/courses"
-                                                      method="post" class="m-0">
+                                                      method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action" value="detail">
                                                     <input type="hidden" name="id" value="${c.course.courseId}">
                                                     <button type="submit" id="btnDetail${c.course.courseId}"
-                                                            class="btn btn-sm btn-outline-primary"
+                                                            class="btn btn-sm btn-outline-primary btn-action-table"
                                                             title="View Details">
-                                                        <i class="fa-solid fa-eye me-1"></i>
-                                                        Details
+                                                        <i class="fa-solid fa-eye me-1"></i>Details
                                                     </button>
                                                 </form>
 
                                                 <form action="${pageContext.request.contextPath}/admin/courses"
-                                                      method="post" class="m-0"
+                                                      method="post" class="m-0 d-inline-block"
                                                       onsubmit="return confirm('${c.course.status == 'PUBLISHED' ? 'Deactivate' : 'Publish'} this course?');">
                                                     <input type="hidden" name="action"
                                                            value="${c.course.status == 'PUBLISHED' ? 'deactivate' : 'activate'}">
@@ -300,18 +312,16 @@
                                                     <c:choose>
                                                         <c:when test="${c.course.status == 'PUBLISHED'}">
                                                             <button type="submit" id="btnDeactivate${c.course.courseId}"
-                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    class="btn btn-sm btn-outline-danger btn-action-table"
                                                                     title="Deactivate this course">
-                                                                <i class="fa-solid fa-ban me-1"></i>
-                                                                Deactive
+                                                                <i class="fa-solid fa-ban me-1"></i>Deactive
                                                             </button>
                                                         </c:when>
                                                         <c:otherwise>
                                                             <button type="submit" id="btnActivate${c.course.courseId}"
-                                                                    class="btn btn-sm btn-outline-success"
+                                                                    class="btn btn-sm btn-outline-success btn-action-table"
                                                                     title="Publish this course">
-                                                                <i class="fa-solid fa-check me-1"></i>
-                                                                Active
+                                                                <i class="fa-solid fa-check me-1"></i>Active
                                                             </button>
                                                         </c:otherwise>
                                                     </c:choose>

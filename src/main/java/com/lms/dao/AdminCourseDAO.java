@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,98 @@ import java.util.Optional;
  * Category lấy từ bảng setting (setting_type = 'CATEGORY').
  */
 public class AdminCourseDAO extends DBContext {
+
+    public AdminCourseDAO() {
+        super();
+        ensureSampleCourses();
+    }
+
+    private void ensureSampleCourses() {
+        try (Connection conn = openConnection()) {
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM course")) {
+                if (rs.next() && rs.getInt(1) >= 8) {
+                    return; // Đã đủ dữ liệu để phân trang
+                }
+            }
+
+            // Lấy ID người tạo (ưu tiên user có role EXPERT, fallback 3 hoặc 1)
+            long creatorId = 3;
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT user_id FROM \"user\" WHERE role_id IN (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'EXPERT' OR UPPER(setting_name) = 'ADMIN') LIMIT 1")) {
+                if (rs.next()) {
+                    creatorId = rs.getLong(1);
+                }
+            }
+
+            // Danh sách các khóa học mẫu
+            Object[][] sampleCourses = {
+                {5L, "Lập trình Spring Boot & Microservices chuyên sâu", "PUBLISHED"},
+                {5L, "Lập trình React.js và Redux Toolkit từ cơ bản đến nâng cao", "PUBLISHED"},
+                {6L, "Tối ưu hóa truy vấn và Indexing trong PostgreSQL", "PUBLISHED"},
+                {5L, "Xây dựng RESTful API chuẩn Enterprise với Jakarta EE", "DRAFT"},
+                {7L, "Phát triển ứng dụng Mobile đa nền tảng với Flutter", "PUBLISHED"},
+                {5L, "DevOps thực chiến: Docker, CI/CD và Kubernetes", "PUBLISHED"},
+                {5L, "Nhập môn Trí tuệ nhân tạo (AI) và Machine Learning với Python", "PUBLISHED"},
+                {6L, "Cấu trúc dữ liệu & Giải thuật nâng cao trong Java", "ARCHIVED"},
+                {5L, "Kiến trúc hướng dịch vụ và Microservices Patterns", "PUBLISHED"},
+                {6L, "Quản trị và sao lưu phục hồi cơ sở dữ liệu doanh nghiệp", "INACTIVE"}
+            };
+
+            for (Object[] sc : sampleCourses) {
+                long catId = (Long) sc[0];
+                String title = (String) sc[1];
+                String status = (String) sc[2];
+
+                String insertCourse = "INSERT INTO course (category_id, title, status, created_by) VALUES (?, ?, ?, ?) RETURNING course_id";
+                long newCourseId;
+                try (PreparedStatement ps = conn.prepareStatement(insertCourse)) {
+                    ps.setLong(1, catId);
+                    ps.setString(2, title);
+                    ps.setString(3, status);
+                    ps.setLong(4, creatorId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            newCourseId = rs.getLong(1);
+                        } else {
+                            continue;
+                        }
+                    }
+                }
+
+                // Thêm 1 module và 2 lesson mẫu cho mỗi khóa học
+                String insertMod = "INSERT INTO module (course_id, title, order_index) VALUES (?, ?, 1) RETURNING module_id";
+                long newModId;
+                try (PreparedStatement ps = conn.prepareStatement(insertMod)) {
+                    ps.setLong(1, newCourseId);
+                    ps.setString(2, "Chương 1: Khởi động và thiết lập môi trường");
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            newModId = rs.getLong(1);
+                        } else {
+                            continue;
+                        }
+                    }
+                }
+
+                String insertLesson = "INSERT INTO lesson (course_id, module_id, title, order_index) VALUES (?, ?, ?, ?)";
+                try (PreparedStatement ps = conn.prepareStatement(insertLesson)) {
+                    ps.setLong(1, newCourseId);
+                    ps.setLong(2, newModId);
+                    ps.setString(3, "Bài 1: Giới thiệu tổng quan");
+                    ps.setInt(4, 1);
+                    ps.executeUpdate();
+
+                    ps.setLong(1, newCourseId);
+                    ps.setLong(2, newModId);
+                    ps.setString(3, "Bài 2: Hướng dẫn cài đặt và cấu hình dự án");
+                    ps.setInt(4, 2);
+                    ps.executeUpdate();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
 
     private static final String SELECT_COURSE = """
             SELECT c.course_id, c.category_id, c.title, c.status, c.created_by,

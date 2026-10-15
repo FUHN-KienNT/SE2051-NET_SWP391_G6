@@ -62,8 +62,11 @@ public class UserService {
             String roleId, String status, String phone, String address, String note) {
     }
 
-    /** Dữ liệu form cập nhật user (chỉ các trường được phép sửa). */
-    public record UpdateUserForm(String userId, String roleId, String address, String note) {
+    /** Dữ liệu form cập nhật user (chỉ các trường được phép sửa: role, note, avatar). */
+    public record UpdateUserForm(String userId, String roleId, String note) {
+        public UpdateUserForm(String userId, String roleId, String address, String note) {
+            this(userId, roleId, note);
+        }
     }
 
     // =========================
@@ -200,15 +203,11 @@ public class UserService {
         User user = getUser(form.userId());
         Long roleId = requireValidRole(form.roleId());
 
-        String address = trim(form.address());
-        if (address.length() > 255) {
-            throw new UserServiceException("Address must be at most 255 characters.");
-        }
         validateAvatar(avatar);
 
         user.setRoleId(roleId);
-        user.setAddress(emptyToNull(address));
         user.setNote(emptyToNull(trim(form.note())));
+        // Address không còn được chỉnh sửa, giữ nguyên giá trị hiện tại của user
 
         if (!userDAO.updateUser(user)) {
             throw new UserServiceException("Could not update user.");
