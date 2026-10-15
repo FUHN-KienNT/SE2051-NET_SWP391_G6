@@ -98,40 +98,86 @@
                             </div>
                         </div>
 
-                        <!-- Info -->
+                        <!-- Info: Chia thành các ô hiển thị thông tin với phông chữ to ngang user update -->
                         <div class="col-md-9">
-                            <table class="table table-borderless mb-0">
-                                <tbody>
-                                <tr>
-                                    <th class="text-muted" style="width:180px;">Full Name</th>
-                                    <td class="fw-semibold"><c:out value="${userDetail.fullName}"/></td>
-                                </tr>
-                                <tr>
-                                    <th class="text-muted">Email</th>
-                                    <td><c:out value="${userDetail.email}"/></td>
-                                </tr>
-                                <tr>
-                                    <th class="text-muted">Phone Number</th>
-                                    <td><c:out value="${empty userDetail.phone ? '-' : userDetail.phone}"/></td>
-                                </tr>
-                                <tr>
-                                    <th class="text-muted">Address</th>
-                                    <td><c:out value="${empty userDetail.address ? '-' : userDetail.address}"/></td>
-                                </tr>
-                                <tr>
-                                    <th class="text-muted">Role</th>
-                                    <td>
-                                        <span class="badge text-bg-light border">
-                                            <c:out value="${userDetail.roleName}"/>
+                            <div class="row g-3">
+
+                                <!-- User ID -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">User ID</label>
+                                    <input type="text" class="form-control bg-light fs-6"
+                                           value="#${userDetail.userId}" readonly disabled>
+                                </div>
+
+                                <!-- Full Name -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Full Name</label>
+                                    <input type="text" class="form-control bg-light fs-6 fw-semibold text-dark"
+                                           value="<c:out value="${userDetail.fullName}"/>" readonly disabled>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email</label>
+                                    <input type="email" class="form-control bg-light fs-6"
+                                           value="<c:out value="${userDetail.email}"/>" readonly disabled>
+                                </div>
+
+                                <!-- Phone Number -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Phone Number</label>
+                                    <input type="text" class="form-control bg-light fs-6"
+                                           value="<c:out value="${empty userDetail.phone ? '-' : userDetail.phone}"/>" readonly disabled>
+                                </div>
+
+                                <!-- Address -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Address</label>
+                                    <input type="text" class="form-control bg-light fs-6"
+                                           value="<c:out value="${empty userDetail.address ? '-' : userDetail.address}"/>" readonly disabled>
+                                </div>
+
+                                <!-- Role -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Role</label>
+                                    <div class="form-control bg-light fs-6 d-flex align-items-center">
+                                        <span class="badge text-bg-primary fs-6 px-3 py-1">
+                                            <i class="fa-solid fa-shield-halved me-1"></i><c:out value="${userDetail.roleName}"/>
                                         </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="text-muted">Note for User</th>
-                                    <td style="white-space:pre-line;"><c:out value="${empty userDetail.note ? '-' : userDetail.note}"/></td>
-                                </tr>
-                                </tbody>
-                            </table>
+                                    </div>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Status</label>
+                                    <div class="form-control bg-light fs-6 d-flex align-items-center">
+                                        <c:choose>
+                                            <c:when test="${userDetail.status == 'ACTIVE'}">
+                                                <span class="badge text-bg-success fs-6 px-3 py-1">
+                                                    <i class="fa-solid fa-circle-check me-1"></i>Active
+                                                </span>
+                                            </c:when>
+                                            <c:when test="${userDetail.status == 'LOCKED'}">
+                                                <span class="badge text-bg-danger fs-6 px-3 py-1">
+                                                    <i class="fa-solid fa-ban me-1"></i>Deactivated (Locked)
+                                                </span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="badge text-bg-secondary fs-6 px-3 py-1">
+                                                    <c:out value="${userDetail.status}"/>
+                                                </span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+
+                                <!-- Note for User -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Note for User</label>
+                                    <textarea class="form-control bg-light fs-6" rows="3" readonly disabled><c:out value="${empty userDetail.note ? '-' : userDetail.note}"/></textarea>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
                 </div>
