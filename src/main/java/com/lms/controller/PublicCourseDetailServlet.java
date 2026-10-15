@@ -6,7 +6,6 @@
 package com.lms.controller;
 
 import com.lms.dao.CourseDAO;
-import com.lms.mock.MockCourseData;
 import com.lms.model.Course;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -35,7 +34,7 @@ public class PublicCourseDetailServlet extends BaseServlet {
             return;
         }
 
-        Long courseId;
+        long courseId;
         try {
             courseId = Long.parseLong(idParam.trim());
         } catch (NumberFormatException e) {
@@ -43,57 +42,25 @@ public class PublicCourseDetailServlet extends BaseServlet {
             return;
         }
 
-        Course course;
+        Course course = null;
         try {
-            course = courseDAO.findPublishedCourseById(courseId)
-                    .orElseGet(() -> MockCourseData.getPublishedCourseById(courseId));
+            course = courseDAO.findPublishedCourseById(courseId).orElse(null);
         } catch (SQLException exception) {
             LOGGER.log(Level.WARNING, "Could not load the published course from the database.", exception);
-            course = MockCourseData.getPublishedCourseById(courseId);
+            request.setAttribute("error", "Không thể tải thông tin khóa học. Vui lòng thử lại sau.");
+            request.setAttribute("course", null);
+            render(request, response, "course/public_detail");
+            return;
         }
+
         if (course == null) {
             request.setAttribute("error", "Không tìm thấy khóa học.");
             request.setAttribute("course", null);
         } else {
-            enrichFromMockIfNeeded(course);
             request.setAttribute("course", course);
             request.setAttribute("error", null);
         }
 
         render(request, response, "course/public_detail");
-    }
-
-    private void enrichFromMockIfNeeded(Course course) {
-        Course mock = MockCourseData.getPublishedCourseById(course.getCourseId());
-        if (mock == null) {
-            return;
-        }
-        if (course.getDescription() == null || course.getDescription().isBlank()) {
-            course.setDescription(mock.getDescription());
-        }
-        if (course.getFullDescription() == null || course.getFullDescription().isBlank()) {
-            course.setFullDescription(mock.getFullDescription());
-        }
-        if (course.getInstructorName() == null || course.getInstructorName().isBlank()) {
-            course.setInstructorName(mock.getInstructorName());
-        }
-        if (course.getThumbnail() == null || course.getThumbnail().isBlank()) {
-            course.setThumbnail(mock.getThumbnail());
-        }
-        if (course.getDeliveryMode() == null || course.getDeliveryMode().isBlank()) {
-            course.setDeliveryMode(mock.getDeliveryMode());
-        }
-        if (course.getLearningObjectives() == null || course.getLearningObjectives().isEmpty()) {
-            course.setLearningObjectives(mock.getLearningObjectives());
-        }
-        if (course.getTargetAudience() == null || course.getTargetAudience().isEmpty()) {
-            course.setTargetAudience(mock.getTargetAudience());
-        }
-        if (course.getStudentCount() == 0) {
-            course.setStudentCount(mock.getStudentCount());
-        }
-        if (course.getLessonCount() == 0) {
-            course.setLessonCount(mock.getLessonCount());
-        }
     }
 }
