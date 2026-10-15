@@ -55,8 +55,11 @@ public class CourseServlet extends HttpServlet {
                 case "list" -> showList(request, response, false);
                 case "search" -> showList(request, response, true);
                 case "detail" -> showDetail(request, response);
-                case "activate" -> changeStatus(request, response, true);
-                case "deactivate" -> changeStatus(request, response, false);
+                case "publish" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
+                case "draft" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_DRAFT);
+                case "reject" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
+                case "activate" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
+                case "deactivate" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
                 default -> response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unsupported action");
             }
         } catch (SQLException e) {
@@ -115,21 +118,39 @@ public class CourseServlet extends HttpServlet {
     }
 
     // =========================
-    // ACTIVE / DEACTIVE
+    // STATUS ACTIONS (PUBLISH / DRAFT / REJECT)
     // =========================
-    private void changeStatus(HttpServletRequest request, HttpServletResponse response,
-            boolean activate) throws ServletException, IOException, SQLException {
+    private void handleStatusUpdate(HttpServletRequest request, HttpServletResponse response,
+            String targetStatus) throws ServletException, IOException, SQLException {
+        String courseIdParam = request.getParameter("id");
         try {
-            String msg = courseService.changeStatus(request.getParameter("id"), activate);
-            request.setAttribute("successMessage", msg);
+            AdminCourseService.StatusUpdateResult result = courseService.updateCourseStatus(courseIdParam, targetStatus);
+            request.setAttribute("successMessage", result.message());
 
             // Ghi nhật ký hệ thống
             String adminName = currentAdminName(request);
-            new com.lms.dao.AdminDashboardDAO().insertSystemLog(
-                    adminName,
-                    activate ? "PUBLISH_COURSE" : "DEACTIVATE_COURSE",
-                    "Admin " + adminName + " đã " + (activate ? "publish" : "deactivate") + " khóa học (ID #" + request.getParameter("id") + ")"
-            );
+            String actionType;
+            String desc;
+            switch (targetStatus) {
+                case AdminCourseService.STATUS_PUBLISHED -> {
+                    actionType = "PUBLISH_COURSE";
+                    desc = "Admin " + adminName + " đã xuất bản (publish) khóa học \"" + result.courseTitle() + "\" (ID #" + courseIdParam + ")";
+                }
+                case AdminCourseService.STATUS_DRAFT -> {
+                    actionType = "DRAFT_COURSE";
+                    desc = "Admin " + adminName + " đã chuyển khóa học \"" + result.courseTitle() + "\" (ID #" + courseIdParam + ") về trạng thái Draft";
+                }
+                case AdminCourseService.STATUS_INACTIVE -> {
+                    actionType = "REJECT_COURSE";
+                    desc = "Admin " + adminName + " đã từ chối (reject) khóa học \"" + result.courseTitle() + "\" (ID #" + courseIdParam + ")";
+                }
+                default -> {
+                    actionType = "UPDATE_COURSE_STATUS";
+                    desc = "Admin " + adminName + " đã cập nhật khóa học \"" + result.courseTitle() + "\" (ID #" + courseIdParam + ") sang " + targetStatus;
+                }
+            }
+            new com.lms.dao.AdminDashboardDAO().insertSystemLog(adminName, actionType, desc);
+
         } catch (UserServiceException e) {
             if (e.isNotFound()) {
                 sendError(response, e);

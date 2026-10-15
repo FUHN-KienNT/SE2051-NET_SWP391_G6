@@ -44,6 +44,11 @@
                 <i class="fa-solid fa-book-open"></i>
                 <span>Course Management</span>
             </a>
+
+            <a href="${pageContext.request.contextPath}/admin/profile" class="sidebar-link ${fn:contains(reqURI, 'profile') ? 'active' : ''}">
+                <i class="fa-solid fa-id-card"></i>
+                <span>Account Info</span>
+            </a>
         </div>
     </div>
 

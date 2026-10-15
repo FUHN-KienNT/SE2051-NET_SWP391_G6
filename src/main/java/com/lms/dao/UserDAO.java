@@ -187,6 +187,27 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
         }
     }
 
+    /**
+     * Cập nhật thông tin cá nhân của người dùng (Profile):
+     * full_name, phone, address.
+     */
+    public boolean updateProfile(long userId, String fullName, String phone, String address) throws SQLException {
+        String sql = """
+                UPDATE "user"
+                SET full_name = ?,
+                    phone = ?,
+                    address = ?
+                WHERE user_id = ?
+                """;
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fullName);
+            statement.setString(2, phone);
+            statement.setString(3, address);
+            statement.setLong(4, userId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     /** Cập nhật ảnh đại diện (lưu trực tiếp vào DB). */
     public boolean updateAvatar(long userId, byte[] avatar, String avatarType) throws SQLException {
         String sql = "UPDATE \"user\" SET avatar = ?, avatar_type = ? WHERE user_id = ?";

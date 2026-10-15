@@ -453,14 +453,23 @@
                                                         <c:when test="${log.actionType == 'PUBLISH_COURSE'}">
                                                             <span class="badge text-bg-success"><i class="fa-solid fa-book-bookmark me-1"></i>Publish Course</span>
                                                         </c:when>
+                                                        <c:when test="${log.actionType == 'DRAFT_COURSE'}">
+                                                            <span class="badge text-bg-warning text-dark"><i class="fa-solid fa-file-pen me-1"></i>Draft Course</span>
+                                                        </c:when>
+                                                        <c:when test="${log.actionType == 'REJECT_COURSE'}">
+                                                            <span class="badge text-bg-danger"><i class="fa-solid fa-ban me-1"></i>Reject Course</span>
+                                                        </c:when>
                                                         <c:when test="${log.actionType == 'DEACTIVATE_COURSE'}">
-                                                            <span class="badge text-bg-warning"><i class="fa-solid fa-ban me-1"></i>Deactivate Course</span>
+                                                            <span class="badge text-bg-secondary"><i class="fa-solid fa-ban me-1"></i>Deactivate Course</span>
                                                         </c:when>
                                                         <c:when test="${log.actionType == 'UPDATE_SETTING'}">
                                                             <span class="badge text-bg-info"><i class="fa-solid fa-gear me-1"></i>Update Setting</span>
                                                         </c:when>
                                                         <c:when test="${log.actionType == 'CREATE_USER'}">
                                                             <span class="badge text-bg-primary"><i class="fa-solid fa-user-plus me-1"></i>Create User</span>
+                                                        </c:when>
+                                                        <c:when test="${log.actionType == 'UPDATE_PROFILE'}">
+                                                            <span class="badge text-bg-primary"><i class="fa-solid fa-id-card me-1"></i>Update Profile</span>
                                                         </c:when>
                                                         <c:otherwise>
                                                             <span class="badge text-bg-secondary"><c:out value="${log.actionType}"/></span>

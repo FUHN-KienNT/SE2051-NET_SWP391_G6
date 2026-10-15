@@ -69,6 +69,10 @@ public class UserService {
         }
     }
 
+    /** Dữ liệu form cập nhật profile admin (ảnh, số điện thoại, địa chỉ, full name). */
+    public record AdminProfileForm(String fullName, String phone, String address) {
+    }
+
     // =========================
     // QUERY
     // =========================
@@ -233,6 +237,45 @@ public class UserService {
             return new Result("User updated successfully.",
                     "Could not send notification email: " + e.getMessage());
         }
+    }
+
+    // =========================
+    // ADMIN PROFILE UPDATE
+    // =========================
+    public User updateAdminProfile(long userId, AdminProfileForm form, AvatarFile avatar)
+            throws UserServiceException, SQLException {
+        if (form == null) {
+            throw new UserServiceException("Dữ liệu cập nhật không hợp lệ.");
+        }
+
+        String fullName = trim(form.fullName());
+        String phone = trim(form.phone());
+        String address = trim(form.address());
+
+        if (fullName.isBlank()) {
+            throw new UserServiceException("Họ và tên không được để trống.");
+        }
+        if (fullName.length() > 100) {
+            throw new UserServiceException("Họ và tên tối đa 100 ký tự.");
+        }
+        if (!phone.isBlank() && !phone.matches("^[0-9+() -]{7,20}$")) {
+            throw new UserServiceException("Số điện thoại không hợp lệ (từ 7 đến 20 số/ký tự).");
+        }
+        if (address.length() > 255) {
+            throw new UserServiceException("Địa chỉ tối đa 255 ký tự.");
+        }
+
+        validateAvatar(avatar);
+
+        if (!userDAO.updateProfile(userId, fullName, emptyToNull(phone), emptyToNull(address))) {
+            throw new UserServiceException("Không thể cập nhật thông tin tài khoản.");
+        }
+
+        if (avatar != null && avatar.data() != null && avatar.data().length > 0) {
+            userDAO.updateAvatar(userId, avatar.data(), avatar.contentType());
+        }
+
+        return userDAO.findById(userId).orElseThrow(UserServiceException::notFound);
     }
 
     // =========================

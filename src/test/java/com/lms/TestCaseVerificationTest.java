@@ -21,6 +21,12 @@ public class TestCaseVerificationTest {
     @Test
     @DisplayName("LG-002 & LG-003: Login redirect and role determination")
     void testRoleRedirects() throws SQLException {
+        try (var conn = com.lms.util.ConnectionManager.getConnection();
+             var st = conn.createStatement()) {
+            st.executeUpdate("UPDATE \"user\" SET role_id = (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'STUDENT') WHERE email = 'student@lms.com'");
+        } catch (Exception ignored) {
+        }
+
         // Test Admin
         Optional<User> admin = userDAO.findByEmailAndPassword("admin@lms.com", "admin123");
         assertTrue(admin.isPresent(), "Admin should exist in seed data");

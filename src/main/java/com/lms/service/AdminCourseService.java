@@ -15,7 +15,9 @@ public class AdminCourseService {
 
     public static final int PAGE_SIZE = 10;
     public static final String STATUS_PUBLISHED = "PUBLISHED";
+    public static final String STATUS_DRAFT = "DRAFT";
     public static final String STATUS_INACTIVE = "INACTIVE";
+    public static final String STATUS_ARCHIVED = "ARCHIVED";
     public static final Set<String> VALID_STATUSES = Set.of("DRAFT", "PUBLISHED", "ARCHIVED", "INACTIVE");
 
     private final AdminCourseDAO courseDAO;
@@ -56,6 +58,21 @@ public class AdminCourseService {
 
         public List<AdminCourseDAO.ModuleRow> getModules() {
             return modules;
+        }
+    }
+
+    /** Kết quả cập nhật trạng thái khóa học. */
+    public record StatusUpdateResult(String message, String courseTitle, String newStatus) {
+        public String getMessage() {
+            return message;
+        }
+
+        public String getCourseTitle() {
+            return courseTitle;
+        }
+
+        public String getNewStatus() {
+            return newStatus;
         }
     }
 
@@ -113,27 +130,47 @@ public class AdminCourseService {
     }
 
     // =========================
-    // ACTIVE / DEACTIVE
-    // Active  -> PUBLISHED (hiển thị cho học viên)
-    // Deactive -> INACTIVE (ẩn khỏi danh sách công khai)
+    // STATUS ACTIONS (PUBLISH / DRAFT / REJECT)
+    // Publish -> PUBLISHED (hiển thị cho học viên, yêu cầu có ít nhất 1 bài học)
+    // Draft   -> DRAFT (chuyển về bản nháp, Expert có thể chỉnh sửa và publish lại)
+    // Reject  -> INACTIVE (từ chối, Expert không thể tự publish nữa)
     // =========================
 
-    public String changeStatus(String idParam, boolean activate) throws UserServiceException, SQLException {
+    public StatusUpdateResult updateCourseStatus(String idParam, String targetStatus)
+            throws UserServiceException, SQLException {
         Long id = requireId(idParam);
+        if (targetStatus == null || !VALID_STATUSES.contains(targetStatus.trim().toUpperCase())) {
+            throw new UserServiceException("Invalid target status.");
+        }
+        String normalizedStatus = targetStatus.trim().toUpperCase();
+
         AdminCourseDAO.CourseRow row = courseDAO.findById(id)
                 .orElseThrow(() -> new UserServiceException("Course not found", true));
 
-        String newStatus = activate ? STATUS_PUBLISHED : STATUS_INACTIVE;
-        if (newStatus.equals(row.course().getStatus())) {
-            throw new UserServiceException("Course is already " + newStatus + ".");
+        if (normalizedStatus.equals(row.course().getStatus())) {
+            throw new UserServiceException("Course is already " + normalizedStatus + ".");
         }
-        if (activate && row.course().getLessonCount() == 0) {
+
+        if (STATUS_PUBLISHED.equals(normalizedStatus) && row.course().getLessonCount() == 0) {
             throw new UserServiceException("Cannot publish a course without any lesson.");
         }
-        if (!courseDAO.updateStatus(id, newStatus)) {
-            throw new UserServiceException("Could not change course status.");
+
+        if (!courseDAO.updateStatus(id, normalizedStatus)) {
+            throw new UserServiceException("Could not update course status.");
         }
-        return (activate ? "Published" : "Deactivated") + " course \"" + row.course().getTitle() + "\".";
+
+        String msg = switch (normalizedStatus) {
+            case STATUS_PUBLISHED -> "Published course \"" + row.course().getTitle() + "\".";
+            case STATUS_DRAFT -> "Reverted course \"" + row.course().getTitle() + "\" to Draft status.";
+            case STATUS_INACTIVE -> "Rejected course \"" + row.course().getTitle() + "\" (set to Inactive).";
+            default -> "Updated course \"" + row.course().getTitle() + "\" status to " + normalizedStatus + ".";
+        };
+
+        return new StatusUpdateResult(msg, row.course().getTitle(), normalizedStatus);
+    }
+
+    public String changeStatus(String idParam, boolean activate) throws UserServiceException, SQLException {
+        return updateCourseStatus(idParam, activate ? STATUS_PUBLISHED : STATUS_INACTIVE).message();
     }
 
     // =========================

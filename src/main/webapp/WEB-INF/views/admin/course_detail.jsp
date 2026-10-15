@@ -37,33 +37,54 @@
                     <p>View course overview, curriculum modules, lessons, and statistics.</p>
                 </div>
 
-                <div class="d-flex gap-2">
-                    <%-- Active / Deactive button --%>
-                    <form method="post"
-                          action="${pageContext.request.contextPath}/admin/courses"
-                          onsubmit="return confirm('${course.status == 'PUBLISHED' ? 'Deactivate' : 'Publish'} this course?');">
-                        <input type="hidden" name="action"
-                               value="${course.status == 'PUBLISHED' ? 'deactivate' : 'activate'}">
-                        <input type="hidden" name="id" value="${course.courseId}">
-                        <input type="hidden" name="from" value="detail">
+                <div class="d-flex gap-2 flex-wrap">
+                    <%-- Publish button (show if not published) --%>
+                    <c:if test="${course.status != 'PUBLISHED'}">
+                        <form method="post"
+                              action="${pageContext.request.contextPath}/admin/courses"
+                              onsubmit="return confirm('Xuất bản (Publish) khóa học này?');">
+                            <input type="hidden" name="action" value="publish">
+                            <input type="hidden" name="id" value="${course.courseId}">
+                            <input type="hidden" name="from" value="detail">
+                            <button type="submit" id="btnPublish${course.courseId}"
+                                    class="btn btn-outline-success">
+                                <i class="fa-solid fa-cloud-arrow-up me-1"></i>
+                                Publish Course
+                            </button>
+                        </form>
+                    </c:if>
 
-                        <c:choose>
-                            <c:when test="${course.status == 'PUBLISHED'}">
-                                <button type="submit" id="btnDeactivate${course.courseId}"
-                                        class="btn btn-outline-danger">
-                                    <i class="fa-solid fa-ban me-1"></i>
-                                    Deactivate Course
-                                </button>
-                            </c:when>
-                            <c:otherwise>
-                                <button type="submit" id="btnActivate${course.courseId}"
-                                        class="btn btn-outline-success">
-                                    <i class="fa-solid fa-check me-1"></i>
-                                    Publish Course
-                                </button>
-                            </c:otherwise>
-                        </c:choose>
-                    </form>
+                    <%-- Draft button (show if not draft) --%>
+                    <c:if test="${course.status != 'DRAFT'}">
+                        <form method="post"
+                              action="${pageContext.request.contextPath}/admin/courses"
+                              onsubmit="return confirm('Chuyển khóa học này về trạng thái Draft để Giảng viên có thể chỉnh sửa?');">
+                            <input type="hidden" name="action" value="draft">
+                            <input type="hidden" name="id" value="${course.courseId}">
+                            <input type="hidden" name="from" value="detail">
+                            <button type="submit" id="btnDraft${course.courseId}"
+                                    class="btn btn-outline-warning text-dark">
+                                <i class="fa-solid fa-file-pen me-1"></i>
+                                Revert to Draft
+                            </button>
+                        </form>
+                    </c:if>
+
+                    <%-- Reject button (show if not inactive) --%>
+                    <c:if test="${course.status != 'INACTIVE'}">
+                        <form method="post"
+                              action="${pageContext.request.contextPath}/admin/courses"
+                              onsubmit="return confirm('Từ chối (Reject) khóa học này và chuyển sang Inactive?');">
+                            <input type="hidden" name="action" value="reject">
+                            <input type="hidden" name="id" value="${course.courseId}">
+                            <input type="hidden" name="from" value="detail">
+                            <button type="submit" id="btnReject${course.courseId}"
+                                    class="btn btn-outline-danger">
+                                <i class="fa-solid fa-ban me-1"></i>
+                                Reject Course
+                            </button>
+                        </form>
+                    </c:if>
 
                     <%-- Back to Course List --%>
                     <form method="post"

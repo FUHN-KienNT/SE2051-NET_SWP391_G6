@@ -183,7 +183,7 @@
                                     <th class="text-center">Curriculum</th>
                                     <th class="text-center">Students</th>
                                     <th>Status</th>
-                                    <th class="text-center" style="width: 220px; min-width: 210px;">Action</th>
+                                    <th class="text-center" style="width: 310px; min-width: 310px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -282,10 +282,11 @@
                                             </c:choose>
                                         </td>
 
-                                        <%-- Actions: Details | Active/Deactive --%>
-                                        <td class="text-center" style="width: 220px; min-width: 210px;">
+                                        <%-- Actions: Details | Publish / Draft / Reject --%>
+                                        <td class="text-center" style="width: 310px; min-width: 310px;">
                                             <div class="d-inline-flex gap-1 flex-nowrap align-items-center justify-content-center">
 
+                                                <%-- Details button --%>
                                                 <form action="${pageContext.request.contextPath}/admin/courses"
                                                       method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action" value="detail">
@@ -297,35 +298,147 @@
                                                     </button>
                                                 </form>
 
-                                                <form action="${pageContext.request.contextPath}/admin/courses"
-                                                      method="post" class="m-0 d-inline-block"
-                                                      onsubmit="return confirm('${c.course.status == 'PUBLISHED' ? 'Deactivate' : 'Publish'} this course?');">
-                                                    <input type="hidden" name="action"
-                                                           value="${c.course.status == 'PUBLISHED' ? 'deactivate' : 'activate'}">
-                                                    <input type="hidden" name="id" value="${c.course.courseId}">
-                                                    <%-- Giữ bộ lọc và trang hiện tại --%>
-                                                    <input type="hidden" name="search" value="<c:out value='${search}'/>">
-                                                    <input type="hidden" name="categoryId" value="${categoryId}">
-                                                    <input type="hidden" name="status" value="${status}">
-                                                    <input type="hidden" name="page" value="${currentPage}">
+                                                <c:choose>
+                                                    <%-- Case 1: PUBLISHED -> Show Draft & Reject --%>
+                                                    <c:when test="${c.course.status == 'PUBLISHED'}">
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Chuyển khóa học này về trạng thái Draft để Giảng viên có thể chỉnh sửa?');">
+                                                            <input type="hidden" name="action" value="draft">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnDraft${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-warning btn-action-table text-dark"
+                                                                    title="Revert to Draft (Expert can edit and publish again)">
+                                                                <i class="fa-solid fa-file-pen me-1"></i>Draft
+                                                            </button>
+                                                        </form>
 
-                                                    <c:choose>
-                                                        <c:when test="${c.course.status == 'PUBLISHED'}">
-                                                            <button type="submit" id="btnDeactivate${c.course.courseId}"
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Từ chối (Reject) khóa học này và chuyển sang Inactive?');">
+                                                            <input type="hidden" name="action" value="reject">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnReject${c.course.courseId}"
                                                                     class="btn btn-sm btn-outline-danger btn-action-table"
-                                                                    title="Deactivate this course">
-                                                                <i class="fa-solid fa-ban me-1"></i>Deactive
+                                                                    title="Reject course (Expert cannot publish)">
+                                                                <i class="fa-solid fa-ban me-1"></i>Reject
                                                             </button>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <button type="submit" id="btnActivate${c.course.courseId}"
+                                                        </form>
+                                                    </c:when>
+
+                                                    <%-- Case 2: DRAFT -> Show Publish & Reject --%>
+                                                    <c:when test="${c.course.status == 'DRAFT'}">
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Xuất bản (Publish) khóa học này?');">
+                                                            <input type="hidden" name="action" value="publish">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnPublish${c.course.courseId}"
                                                                     class="btn btn-sm btn-outline-success btn-action-table"
-                                                                    title="Publish this course">
-                                                                <i class="fa-solid fa-check me-1"></i>Active
+                                                                    title="Publish course">
+                                                                <i class="fa-solid fa-cloud-arrow-up me-1"></i>Publish
                                                             </button>
-                                                        </c:otherwise>
-                                                    </c:choose>
-                                                </form>
+                                                        </form>
+
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Từ chối (Reject) khóa học này và chuyển sang Inactive?');">
+                                                            <input type="hidden" name="action" value="reject">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnReject${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-danger btn-action-table"
+                                                                    title="Reject course (Expert cannot publish)">
+                                                                <i class="fa-solid fa-ban me-1"></i>Reject
+                                                            </button>
+                                                        </form>
+                                                    </c:when>
+
+                                                    <%-- Case 3: INACTIVE -> Show Publish & Draft --%>
+                                                    <c:when test="${c.course.status == 'INACTIVE'}">
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Xuất bản (Publish) khóa học này?');">
+                                                            <input type="hidden" name="action" value="publish">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnPublish${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-success btn-action-table"
+                                                                    title="Publish course">
+                                                                <i class="fa-solid fa-cloud-arrow-up me-1"></i>Publish
+                                                            </button>
+                                                        </form>
+
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Chuyển khóa học này về trạng thái Draft để Giảng viên có thể chỉnh sửa lại?');">
+                                                            <input type="hidden" name="action" value="draft">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnDraft${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-warning btn-action-table text-dark"
+                                                                    title="Revert to Draft (Expert can edit and publish again)">
+                                                                <i class="fa-solid fa-file-pen me-1"></i>Draft
+                                                            </button>
+                                                        </form>
+                                                    </c:when>
+
+                                                    <%-- Fallback (e.g. ARCHIVED): Show Draft & Reject --%>
+                                                    <c:otherwise>
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Chuyển khóa học này về trạng thái Draft?');">
+                                                            <input type="hidden" name="action" value="draft">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnDraft${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-warning btn-action-table text-dark"
+                                                                    title="Revert to Draft">
+                                                                <i class="fa-solid fa-file-pen me-1"></i>Draft
+                                                            </button>
+                                                        </form>
+
+                                                        <form action="${pageContext.request.contextPath}/admin/courses"
+                                                              method="post" class="m-0 d-inline-block"
+                                                              onsubmit="return confirm('Từ chối (Reject) khóa học này?');">
+                                                            <input type="hidden" name="action" value="reject">
+                                                            <input type="hidden" name="id" value="${c.course.courseId}">
+                                                            <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                            <input type="hidden" name="categoryId" value="${categoryId}">
+                                                            <input type="hidden" name="status" value="${status}">
+                                                            <input type="hidden" name="page" value="${currentPage}">
+                                                            <button type="submit" id="btnReject${c.course.courseId}"
+                                                                    class="btn btn-sm btn-outline-danger btn-action-table"
+                                                                    title="Reject course">
+                                                                <i class="fa-solid fa-ban me-1"></i>Reject
+                                                            </button>
+                                                        </form>
+                                                    </c:otherwise>
+                                                </c:choose>
 
                                             </div>
                                         </td>

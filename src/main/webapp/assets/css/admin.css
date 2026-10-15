@@ -209,6 +209,107 @@ body {
     padding-right: 6px;
 }
 
+/* Topbar Search & Profile */
+.admin-topbar-search {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+}
+
+.admin-topbar-search .form-control {
+    border-radius: 20px;
+    padding-left: 36px;
+    padding-right: 60px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    transition: all 0.2s ease-in-out;
+}
+
+.admin-topbar-search .form-control:focus {
+    background-color: #ffffff !important;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+}
+
+.admin-topbar-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.admin-topbar-search .search-kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.feature-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1060;
+    display: none;
+}
+
+.feature-item-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    text-decoration: none;
+    color: #1e293b;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.feature-item-link:last-child {
+    border-bottom: none;
+}
+
+.feature-item-link:hover,
+.feature-item-link.selected {
+    background-color: #f1f5f9;
+    color: #0d6efd;
+}
+
+.feature-item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+.hover-profile {
+    transition: background-color 0.15s ease;
+    border-radius: 9999px;
+    padding: 3px 8px;
+}
+
+.hover-profile:hover {
+    background-color: #f1f5f9;
+}
+
 
 
 @media (max-width: 991px) {
