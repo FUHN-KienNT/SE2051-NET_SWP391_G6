@@ -1,6 +1,6 @@
 package com.lms.controller;
 
-import com.lms.mock.MockCourseData;
+import com.lms.dao.CourseDAO;
 import com.lms.model.Course;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -8,14 +8,20 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // Public Course List - Hưng (Course Registration)
 @WebServlet(urlPatterns = {"/courses"})
 public class PublicCourseListServlet extends BaseServlet {
 
+    private static final Logger LOGGER = Logger.getLogger(PublicCourseListServlet.class.getName());
     private static final int PAGE_SIZE = 6;
+
+    private final CourseDAO courseDAO = new CourseDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -36,46 +42,34 @@ public class PublicCourseListServlet extends BaseServlet {
 
         int page = parsePositiveInt(request.getParameter("page"), 1);
 
-        List<Course> all = MockCourseData.getPublishedCourses();
-        List<Course> filtered = new ArrayList<>();
+        List<Course> pageItems = Collections.emptyList();
+        List<String> categories = Collections.emptyList();
+        List<String> instructors = Collections.emptyList();
+        int totalItems = 0;
+        int totalPages = 1;
 
-        for (Course c : all) {
-            boolean matchKeyword = keyword.isBlank()
-                    || containsIgnoreCase(c.getTitle(), keyword)
-                    || containsIgnoreCase(c.getCategoryName(), keyword)
-                    || containsIgnoreCase(c.getDescription(), keyword);
-
-            boolean matchCategory = category.isBlank()
-                    || "all".equalsIgnoreCase(category)
-                    || (c.getCategoryName() != null && c.getCategoryName().equalsIgnoreCase(category));
-
-            boolean matchInstructor = instructor.isBlank()
-                    || "all".equalsIgnoreCase(instructor)
-                    || (c.getInstructorName() != null && c.getInstructorName().equalsIgnoreCase(instructor));
-
-            if (matchKeyword && matchCategory && matchInstructor) {
-                filtered.add(c);
+        try {
+            totalItems = courseDAO.countPublishedCourses(keyword, category, instructor);
+            totalPages = Math.max(1, (int) Math.ceil(totalItems / (double) PAGE_SIZE));
+            if (page > totalPages) {
+                page = totalPages;
             }
-        }
-
-        int totalItems = filtered.size();
-        int totalPages = Math.max(1, (int) Math.ceil(totalItems / (double) PAGE_SIZE));
-        if (page > totalPages) {
-            page = totalPages;
+            pageItems = courseDAO.findPublishedCourses(keyword, category, instructor, page, PAGE_SIZE);
+            categories = courseDAO.findPublishedCategories();
+            instructors = courseDAO.findPublishedInstructors();
+        } catch (SQLException e) {
+            LOGGER.log(Level.WARNING, "Could not load published courses from database.", e);
+            request.setAttribute("error", "Không thể tải danh sách khóa học. Vui lòng thử lại sau.");
         }
 
         int fromIndex = (page - 1) * PAGE_SIZE;
-        int toIndex = Math.min(fromIndex + PAGE_SIZE, totalItems);
-        List<Course> pageItems = fromIndex >= totalItems
-                ? List.of()
-                : filtered.subList(fromIndex, toIndex);
-
+        int toIndex = Math.min(fromIndex + pageItems.size(), totalItems);
         int fromDisplay = totalItems == 0 ? 0 : fromIndex + 1;
-        int toDisplay = toIndex;
+        int toDisplay = totalItems == 0 ? 0 : fromIndex + pageItems.size();
 
         request.setAttribute("courses", pageItems);
-        request.setAttribute("categories", MockCourseData.getCategories());
-        request.setAttribute("instructors", MockCourseData.getPublishedInstructors());
+        request.setAttribute("categories", categories);
+        request.setAttribute("instructors", instructors);
         request.setAttribute("keyword", keyword);
         request.setAttribute("category", category);
         request.setAttribute("instructor", instructor);
@@ -86,10 +80,6 @@ public class PublicCourseListServlet extends BaseServlet {
         request.setAttribute("toItem", toDisplay);
 
         render(request, response, "course/public_list");
-    }
-
-    private static boolean containsIgnoreCase(String source, String keyword) {
-        return source != null && source.toLowerCase().contains(keyword.toLowerCase());
     }
 
     private static int parsePositiveInt(String raw, int fallback) {

@@ -101,9 +101,6 @@
                             </h3>
                             <p class="about-text mb-0">
                                 <c:choose>
-                                    <c:when test="${not empty course.fullDescription}">
-                                        <c:out value="${course.fullDescription}" />
-                                    </c:when>
                                     <c:when test="${not empty course.description}">
                                         <c:out value="${course.description}" />
                                     </c:when>
@@ -182,9 +179,7 @@
                             </div>
                             <div class="info-row">
                                 <span><i class="bi bi-display"></i> Hình thức</span>
-                                <strong>
-                                    <c:out value="${not empty course.deliveryMode ? course.deliveryMode : 'Trực tuyến'}" />
-                                </strong>
+                                <strong>Trực tuyến</strong>
                             </div>
                         </div>
                     </div>
