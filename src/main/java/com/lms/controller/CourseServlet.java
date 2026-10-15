@@ -121,6 +121,14 @@ public class CourseServlet extends HttpServlet {
         try {
             String msg = courseService.changeStatus(request.getParameter("id"), activate);
             request.setAttribute("successMessage", msg);
+
+            // Ghi nhật ký hệ thống
+            String adminName = currentAdminName(request);
+            new com.lms.dao.AdminDashboardDAO().insertSystemLog(
+                    adminName,
+                    activate ? "PUBLISH_COURSE" : "DEACTIVATE_COURSE",
+                    "Admin " + adminName + " đã " + (activate ? "publish" : "deactivate") + " khóa học (ID #" + request.getParameter("id") + ")"
+            );
         } catch (UserServiceException e) {
             if (e.isNotFound()) {
                 sendError(response, e);
@@ -165,5 +173,20 @@ public class CourseServlet extends HttpServlet {
         response.sendError(e.isNotFound()
                 ? HttpServletResponse.SC_NOT_FOUND
                 : HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+    }
+
+    private String currentAdminName(HttpServletRequest request) {
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
+        if (session != null) {
+            Object authUser = session.getAttribute(com.lms.util.AppConstants.AUTH_USER);
+            if (authUser instanceof Course == false && authUser instanceof com.lms.model.User u && u.getFullName() != null && !u.getFullName().isBlank()) {
+                return u.getFullName();
+            }
+            Object userObj = session.getAttribute("user");
+            if (userObj instanceof com.lms.model.User u && u.getFullName() != null && !u.getFullName().isBlank()) {
+                return u.getFullName();
+            }
+        }
+        return "Administrator";
     }
 }
