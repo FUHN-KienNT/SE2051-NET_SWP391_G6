@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Course {
+
     private Long courseId;
     private Long categoryId;
     private String title;
@@ -42,7 +43,23 @@ public class Course {
         this.status = status;
         this.createdBy = createdBy;
     }
+// Thêm field + getter/setter (cùng nhóm field bổ sung)
+    private double price; // VND, 0 = free
 
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    /**
+     * true nếu học phí <= 0
+     */
+    public boolean isFree() {
+        return price <= 0;
+    }
     // ── Getters & Setters (các trường gốc) ──
 
     public Long getCourseId() {
@@ -86,7 +103,6 @@ public class Course {
     }
 
     // ── Getters & Setters (các trường bổ sung cho Dashboard) ──
-
     public String getCategoryName() {
         return categoryName;
     }
@@ -136,7 +152,6 @@ public class Course {
     }
 
     // ── Getters & Setters (các trường bổ sung cho Student) ──
-
     public String getInstructorName() {
         return instructorName;
     }
@@ -233,4 +248,3 @@ public class Course {
         this.targetAudience = targetAudience == null ? new ArrayList<>() : targetAudience;
     }
 }
-

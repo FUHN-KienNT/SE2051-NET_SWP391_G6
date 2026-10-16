@@ -26,6 +26,7 @@ public class CourseDAO extends DBContext {
                    c.duration_hours,
                    c.learning_objectives,
                    c.target_audience,
+                   c.price,
                    category.setting_name AS category_name,
                    creator.full_name AS instructor_name,
                    COALESCE(registration_summary.registration_count, 0)::INTEGER AS student_count,
@@ -203,22 +204,31 @@ public class CourseDAO extends DBContext {
         course.setStudentCount(resultSet.getInt("student_count"));
         course.setLessonCount(resultSet.getInt("lesson_count"));
 
-        // Cột mới (có thể null nếu chưa chạy migration)
         try {
             course.setDescription(resultSet.getString("description"));
-        } catch (SQLException ignored) { /* cột chưa tồn tại */ }
+        } catch (SQLException ignored) {
+        }
         try {
             course.setThumbnail(resultSet.getString("thumbnail"));
-        } catch (SQLException ignored) { }
+        } catch (SQLException ignored) {
+        }
         try {
             course.setDurationHours(resultSet.getInt("duration_hours"));
-        } catch (SQLException ignored) { }
+        } catch (SQLException ignored) {
+        }
         try {
             course.setLearningObjectives(parseMultiline(resultSet.getString("learning_objectives")));
-        } catch (SQLException ignored) { }
+        } catch (SQLException ignored) {
+        }
         try {
             course.setTargetAudience(parseMultiline(resultSet.getString("target_audience")));
-        } catch (SQLException ignored) { }
+        } catch (SQLException ignored) {
+        }
+        try {
+            course.setPrice(resultSet.getDouble("price"));
+        } catch (SQLException ignored) {
+            course.setPrice(0);
+        }
 
         return course;
     }
@@ -230,7 +240,6 @@ public class CourseDAO extends DBContext {
         }
         String trimmed = raw.trim();
         if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-            // JSON array đơn giản: ["a","b"]
             String inner = trimmed.substring(1, trimmed.length() - 1).trim();
             if (inner.isEmpty()) {
                 return new ArrayList<>();

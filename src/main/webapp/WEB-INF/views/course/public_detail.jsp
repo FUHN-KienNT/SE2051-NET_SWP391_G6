@@ -156,11 +156,28 @@
                                  alt="<c:out value='${course.title}'/>"
                                  onerror="this.onerror=null; this.src='https://placehold.co/640x360/1e293b/64748b?text=LMS';">
                         </div>
-                        <%-- TODO Course Checkout – Hưng --%>
-                        <a href="#" class="btn-enroll-course">
-                            <i class="bi bi-box-arrow-in-right"></i>
-                            Đăng ký khóa học
-                        </a>
+
+                        <%-- Đăng ký: có phí → Checkout; miễn phí → enroll-free --%>
+                        <c:choose>
+                            <c:when test="${course.price > 0}">
+                                <a href="${pageContext.request.contextPath}/courses/checkout?id=${course.courseId}"
+                                   class="btn-enroll-course">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    Đăng ký khóa học
+                                </a>
+                            </c:when>
+                            <c:otherwise>
+                                <form method="post"
+                                      action="${pageContext.request.contextPath}/courses/enroll-free"
+                                      class="m-0">
+                                    <input type="hidden" name="courseId" value="${course.courseId}" />
+                                    <button type="submit" class="btn-enroll-course w-100 border-0">
+                                        <i class="bi bi-box-arrow-in-right"></i>
+                                        Đăng ký miễn phí
+                                    </button>
+                                </form>
+                            </c:otherwise>
+                        </c:choose>
                         <div class="sidebar-info">
                             <h3>Thông tin khóa học:</h3>
                             <div class="info-row">

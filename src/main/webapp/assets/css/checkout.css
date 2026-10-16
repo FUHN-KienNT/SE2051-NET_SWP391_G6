@@ -1,0 +1,102 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : Oct 16, 2026, 12:22:18 PM
+    Author     : Hưng
+*/
+
+.checkout-page {
+    background: #f8fafc;
+}
+.checkout-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.checkout-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+}
+.checkout-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+.checkout-thumb {
+    width: 120px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #e2e8f0;
+}
+.checkout-course-title {
+    font-weight: 600;
+}
+.checkout-fee li {
+    padding: 0.35rem 0;
+}
+.checkout-total {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem !important;
+    font-size: 1.05rem;
+}
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.payment-option {
+    display: block;
+    cursor: pointer;
+    margin: 0;
+}
+
+/* Ẩn radio gốc, vẫn click được qua label */
+.payment-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.payment-option-box {
+    display: block;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+/* Khi chọn: style span kế input — không cần :has() */
+.payment-option input[type="radio"]:checked + .payment-option-box {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.payment-option:hover .payment-option-box {
+    border-color: #94a3b8;
+}
+.btn-checkout {
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+}
