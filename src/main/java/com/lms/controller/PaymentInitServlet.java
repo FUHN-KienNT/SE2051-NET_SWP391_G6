@@ -14,7 +14,10 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-/** Phase sau: tạo URL VNPay/SePay. Hiện chỉ xác nhận đã nhận CheckoutOrder. */
+/**
+ * Kết thúc flow Checkout (phase hiện tại).
+ * Phase sau: tạo URL VNPay/SePay từ CheckoutOrder rồi redirect cổng thanh toán.
+ */
 @WebServlet(urlPatterns = {"/payment/init"})
 public class PaymentInitServlet extends BaseServlet {
 
@@ -37,26 +40,6 @@ public class PaymentInitServlet extends BaseServlet {
         }
 
         request.setAttribute("order", order);
-        // Có thể tạo views/course/payment_init.jsp sau; tạm render message đơn giản:
-        response.setContentType("text/html; charset=UTF-8");
-        response.getWriter().write("""
-            <!DOCTYPE html><html><head><meta charset="UTF-8"><title>Thanh toán</title></head>
-            <body style="font-family:sans-serif;max-width:560px;margin:40px auto">
-              <h1>Chuyển tới cổng thanh toán</h1>
-              <p>Khóa: <b>%s</b></p>
-              <p>Phương thức: <b>%s</b></p>
-              <p>Tổng: <b>%,.0f VND</b></p>
-              <p>Registration ID: %d (PENDING_PAYMENT)</p>
-              <p><i>Online Payment / VNPay–SePay sẽ được nối ở phase tiếp theo.</i></p>
-              <p><a href="%s/courses/detail?id=%d">← Về chi tiết khóa học</a></p>
-            </body></html>
-            """.formatted(
-                order.getCourseTitle(),
-                order.getPaymentMethod(),
-                order.getTotalFee(),
-                order.getRegistrationId(),
-                request.getContextPath(),
-                order.getCourseId()
-            ));
+        render(request, response, "course/payment_init");
     }
 }

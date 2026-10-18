@@ -151,4 +151,27 @@ public class CourseService {
                 : null);
         return order;
     }
+        // =========================
+    // ENROLL FREE
+    // =========================
+
+    /**
+     * Đăng ký khóa miễn phí → status ACTIVE.
+     * @return true nếu tạo thành công; false nếu không đủ điều kiện (không free / đã đăng ký / không tồn tại)
+     */
+    public boolean enrollFree(long userId, long courseId) throws SQLException {
+        Optional<Course> opt = courseDAO.findPublishedCourseById(courseId);
+        if (opt.isEmpty()) {
+            return false;
+        }
+        Course course = opt.get();
+        if (!course.isFree()) {
+            return false;
+        }
+        if (registrationDAO.findActiveOrCompleted(userId, courseId).isPresent()) {
+            return false;
+        }
+        registrationDAO.insertActive(userId, courseId);
+        return true;
+    }
 }

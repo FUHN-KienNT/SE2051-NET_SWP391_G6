@@ -5,10 +5,9 @@
 
 package com.lms.controller;
 
-import com.lms.dao.CourseDAO;
-import com.lms.dao.RegistrationDAO;
 import com.lms.model.Course;
 import com.lms.model.User;
+import com.lms.service.CourseService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,13 +18,21 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** POST /courses/enroll-free – chỉ khóa price <= 0 → registration ACTIVE */
+/**
+ * POST /courses/enroll-free – chỉ khóa price &lt;= 0 → registration ACTIVE.
+ * Controller mỏng → CourseService.
+ */
 @WebServlet(urlPatterns = {"/courses/enroll-free"})
 public class EnrollFreeServlet extends BaseServlet {
 
     private static final Logger LOGGER = Logger.getLogger(EnrollFreeServlet.class.getName());
-    private final CourseDAO courseDAO = new CourseDAO();
-    private final RegistrationDAO registrationDAO = new RegistrationDAO();
+
+    private CourseService courseService;
+
+    @Override
+    public void init() {
+        courseService = new CourseService();
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -35,18 +42,15 @@ public class EnrollFreeServlet extends BaseServlet {
             return;
         }
 
-        String idParam = request.getParameter("courseId");
-        long courseId;
-        try {
-            courseId = Long.parseLong(idParam.trim());
-        } catch (Exception e) {
+        Long courseId = parseId(request.getParameter("courseId"));
+        if (courseId == null) {
             redirect(request, response, "/courses");
             return;
         }
 
         User user = getCurrentUser(request);
         try {
-            Course course = courseDAO.findPublishedCourseById(courseId).orElse(null);
+            Course course = courseService.findPublishedCourseById(courseId).orElse(null);
             if (course == null) {
                 redirect(request, response, "/courses");
                 return;
@@ -55,15 +59,32 @@ public class EnrollFreeServlet extends BaseServlet {
                 redirect(request, response, "/courses/checkout?id=" + courseId);
                 return;
             }
-            if (registrationDAO.findActiveOrCompleted(user.getUserId(), courseId).isPresent()) {
+            if (courseService.isAlreadyRegistered(user.getUserId(), courseId)) {
                 redirect(request, response, "/student/my-courses");
                 return;
             }
-            registrationDAO.insertActive(user.getUserId(), courseId);
-            redirect(request, response, "/student/my-courses");
+
+            boolean ok = courseService.enrollFree(user.getUserId(), courseId);
+            if (ok) {
+                redirect(request, response, "/student/my-courses");
+            } else {
+                redirect(request, response, "/courses/detail?id=" + courseId);
+            }
         } catch (SQLException e) {
             LOGGER.log(Level.WARNING, "Free enroll failed", e);
             redirect(request, response, "/courses/detail?id=" + courseId);
+        }
+    }
+
+    private static Long parseId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            long v = Long.parseLong(raw.trim());
+            return v > 0 ? v : null;
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }
