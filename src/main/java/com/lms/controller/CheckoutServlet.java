@@ -5,11 +5,10 @@
 
 package com.lms.controller;
 
-import com.lms.dao.CourseDAO;
-import com.lms.dao.RegistrationDAO;
 import com.lms.model.CheckoutOrder;
 import com.lms.model.Course;
 import com.lms.model.User;
+import com.lms.service.CourseService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,6 +17,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -25,20 +25,27 @@ import java.util.logging.Logger;
  * Course Checkout – chỉ khóa CÓ PHÍ.
  * GET  /courses/checkout?id=  → form tóm tắt
  * POST /courses/checkout      → PENDING_PAYMENT + session + redirect /payment/init
+ *
+ * Controller mỏng: authorize + parse → CourseService → set attribute / redirect.
  */
 @WebServlet(urlPatterns = {"/courses/checkout"})
 public class CheckoutServlet extends BaseServlet {
 
     private static final Logger LOGGER = Logger.getLogger(CheckoutServlet.class.getName());
-    private final CourseDAO courseDAO = new CourseDAO();
-    private final RegistrationDAO registrationDAO = new RegistrationDAO();
+
+    private CourseService courseService;
+
+    @Override
+    public void init() {
+        courseService = new CourseService();
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         if (!authorize(request, response)) {
-            return; // redirect login
+            return;
         }
 
         Long courseId = parseId(request.getParameter("id"));
@@ -49,7 +56,7 @@ public class CheckoutServlet extends BaseServlet {
 
         User user = getCurrentUser(request);
         try {
-            Course course = courseDAO.findPublishedCourseById(courseId).orElse(null);
+            Course course = courseService.findPublishedCourseById(courseId).orElse(null);
             if (course == null) {
                 request.setAttribute("error", "Không tìm thấy khóa học.");
                 render(request, response, "course/checkout");
@@ -62,7 +69,7 @@ public class CheckoutServlet extends BaseServlet {
                 return;
             }
 
-            if (registrationDAO.findActiveOrCompleted(user.getUserId(), courseId).isPresent()) {
+            if (courseService.isAlreadyRegistered(user.getUserId(), courseId)) {
                 request.setAttribute("alreadyRegistered", true);
                 request.setAttribute("course", course);
                 render(request, response, "course/checkout");
@@ -88,7 +95,7 @@ public class CheckoutServlet extends BaseServlet {
         }
 
         Long courseId = parseId(request.getParameter("courseId"));
-        String paymentMethod = request.getParameter("paymentMethod");
+        String paymentMethodRaw = request.getParameter("paymentMethod");
         String voucherCode = request.getParameter("voucherCode");
 
         if (courseId == null) {
@@ -96,48 +103,36 @@ public class CheckoutServlet extends BaseServlet {
             return;
         }
 
-        if (paymentMethod == null
-                || (!"VNPAY".equalsIgnoreCase(paymentMethod) && !"SEPAY".equalsIgnoreCase(paymentMethod))) {
+        Optional<String> paymentMethodOpt = courseService.normalizePaymentMethod(paymentMethodRaw);
+        if (paymentMethodOpt.isEmpty()) {
             request.setAttribute("error", "Vui lòng chọn phương thức thanh toán (VNPay hoặc SePay).");
-            // re-show form
-            request.setAttribute("id", courseId);
             doGetRestore(request, response, courseId);
             return;
         }
+        String paymentMethod = paymentMethodOpt.get();
 
         User user = getCurrentUser(request);
         try {
-            Course course = courseDAO.findPublishedCourseById(courseId).orElse(null);
+            Course course = courseService.findPublishedCourseById(courseId).orElse(null);
             if (course == null || course.isFree()) {
                 redirect(request, response, "/courses/detail?id=" + courseId);
                 return;
             }
 
-            if (registrationDAO.findActiveOrCompleted(user.getUserId(), courseId).isPresent()) {
+            if (courseService.isAlreadyRegistered(user.getUserId(), courseId)) {
                 redirect(request, response, "/student/my-courses");
                 return;
             }
 
-            long registrationId = registrationDAO.upsertPendingPayment(user.getUserId(), courseId);
+            long registrationId = courseService.createPendingPaymentRegistration(
+                    user.getUserId(), courseId);
 
-            double original = course.getPrice();
-            double discount = 0; // voucher phase sau – chưa validate
-            double total = Math.max(0, original - discount);
-
-            CheckoutOrder order = new CheckoutOrder();
-            order.setRegistrationId(registrationId);
-            order.setCourseId(courseId);
-            order.setCourseTitle(course.getTitle());
-            order.setPaymentMethod(paymentMethod.toUpperCase());
-            order.setOriginalPrice(original);
-            order.setDiscountAmount(discount);
-            order.setTotalFee(total);
-            order.setVoucherCode(voucherCode != null ? voucherCode.trim() : null);
+            CheckoutOrder order = courseService.buildCheckoutOrder(
+                    registrationId, course, paymentMethod, voucherCode);
 
             HttpSession session = request.getSession();
             session.setAttribute(CheckoutOrder.SESSION_KEY, order);
 
-            // Chưa tích hợp SDK – chuyển sang màn init payment (phase sau)
             redirect(request, response, "/payment/init");
         } catch (SQLException e) {
             LOGGER.log(Level.WARNING, "Checkout POST failed", e);
@@ -149,14 +144,17 @@ public class CheckoutServlet extends BaseServlet {
     private void doGetRestore(HttpServletRequest request, HttpServletResponse response, long courseId)
             throws ServletException, IOException {
         try {
-            courseDAO.findPublishedCourseById(courseId).ifPresent(c -> request.setAttribute("course", c));
+            courseService.findPublishedCourseById(courseId)
+                    .ifPresent(c -> request.setAttribute("course", c));
         } catch (SQLException ignored) {
         }
         render(request, response, "course/checkout");
     }
 
     private static Long parseId(String raw) {
-        if (raw == null || raw.isBlank()) return null;
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
         try {
             long v = Long.parseLong(raw.trim());
             return v > 0 ? v : null;
