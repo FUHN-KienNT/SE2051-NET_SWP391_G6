@@ -4,7 +4,7 @@ import com.lms.dao.CourseDAO;
 import com.lms.dao.RegistrationDAO;
 import com.lms.model.CheckoutOrder;
 import com.lms.model.Course;
-
+import com.lms.model.Registration;
 import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
@@ -173,5 +173,27 @@ public class CourseService {
         }
         registrationDAO.insertActive(userId, courseId);
         return true;
+    }
+        // =========================
+    // REGISTRATION HISTORY (Student)
+    // =========================
+
+    public record RegistrationHistoryPage(
+            List<Registration> items,
+            int total,
+            long pendingCount,
+            long activeCount,
+            long completedCount,
+            long cancelledCount
+    ) {}
+
+    public RegistrationHistoryPage getRegistrationHistory(long userId) throws SQLException {
+        List<Registration> items = registrationDAO.findHistoryByUserId(userId);
+        long pending = items.stream().filter(r -> "PENDING_PAYMENT".equalsIgnoreCase(r.getStatus())).count();
+        long active = items.stream().filter(r -> "ACTIVE".equalsIgnoreCase(r.getStatus())).count();
+        long completed = items.stream().filter(r -> "COMPLETED".equalsIgnoreCase(r.getStatus())).count();
+        long cancelled = items.stream().filter(r ->
+                "CANCELLED".equalsIgnoreCase(r.getStatus()) || "EXPIRED".equalsIgnoreCase(r.getStatus())).count();
+        return new RegistrationHistoryPage(items, items.size(), pending, active, completed, cancelled);
     }
 }

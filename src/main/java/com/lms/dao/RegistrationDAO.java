@@ -5,7 +5,8 @@
 package com.lms.dao;
 
 import com.lms.model.Registration;
-
+import java.util.ArrayList;
+import java.util.List;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -110,6 +111,75 @@ public class RegistrationDAO extends DBContext {
         r.setUserId(rs.getLong("user_id"));
         r.setCourseId(rs.getLong("course_id"));
         r.setStatus(rs.getString("status"));
+        java.sql.Timestamp ts = null;
+        try {
+            ts = rs.getTimestamp("enrolled_at");
+        } catch (SQLException ignored) {
+        }
+        if (ts != null) {
+            r.setEnrolledAt(ts.toLocalDateTime());
+        }
+        return r;
+    }
+        /**
+     * Lịch sử đăng ký của 1 học viên (join course + category + instructor).
+     * Sắp xếp enrolled_at mới nhất trước.
+     */
+    public List<Registration> findHistoryByUserId(long userId) throws SQLException {
+        String sql = """
+                SELECT r.registration_id,
+                       r.user_id,
+                       r.course_id,
+                       r.status,
+                       r.enrolled_at,
+                       c.title          AS course_title,
+                       c.price          AS original_price,
+                       c.thumbnail,
+                       cat.setting_name AS category_name,
+                       u.full_name      AS instructor_name
+                FROM registration r
+                JOIN course c ON c.course_id = r.course_id
+                LEFT JOIN setting cat ON cat.setting_id = c.category_id
+                                     AND cat.setting_type = 'CATEGORY'
+                LEFT JOIN "user" u ON u.user_id = c.created_by
+                WHERE r.user_id = ?
+                ORDER BY r.enrolled_at DESC NULLS LAST, r.registration_id DESC
+                """;
+        List<Registration> list = new ArrayList<>();
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapHistory(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    private Registration mapHistory(ResultSet rs) throws SQLException {
+        Registration r = map(rs);
+        // enrolled_at
+        java.sql.Timestamp ts = rs.getTimestamp("enrolled_at");
+        if (ts != null) {
+            r.setEnrolledAt(ts.toLocalDateTime());
+        }
+        r.setCourseTitle(rs.getString("course_title"));
+        double price = rs.getDouble("original_price");
+        r.setOriginalPrice(rs.wasNull() ? 0.0 : price);
+        r.setTotalFee(r.getOriginalPrice());
+        r.setCourseCategoryName(rs.getString("category_name"));
+        r.setInstructorName(rs.getString("instructor_name"));
+        // paymentStatus hiển thị theo status registration
+        String st = r.getStatus();
+        if ("PENDING_PAYMENT".equalsIgnoreCase(st)) {
+            r.setPaymentStatus("PENDING");
+        } else if ("ACTIVE".equalsIgnoreCase(st) || "COMPLETED".equalsIgnoreCase(st)) {
+            r.setPaymentStatus("PAID_OR_FREE");
+        } else {
+            r.setPaymentStatus(st);
+        }
         return r;
     }
 }
