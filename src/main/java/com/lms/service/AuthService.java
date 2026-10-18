@@ -53,6 +53,10 @@ public class AuthService {
                 userDTO.getEmail(), userDTO.getPassword());
     }
 
+    public int getEmailVerificationCooldownSeconds(String email) throws SQLException {
+        return emailVerificationService.getResendCooldownSeconds(email);
+    }
+
     public RegisterResult register(UserDTO userDTO) throws SQLException {
         if (userDTO == null) {
             return new RegisterResult(false, false,

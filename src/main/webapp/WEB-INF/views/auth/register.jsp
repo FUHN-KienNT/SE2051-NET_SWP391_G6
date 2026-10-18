@@ -48,7 +48,7 @@
                             </c:if>
 
                             
-                            <form method="post" action="${pageContext.request.contextPath}/register" novalidate>
+                            <form method="post" action="${pageContext.request.contextPath}/register">
                                 <!-- Hàng 1: Họ tên và Email (2 cột) -->
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
@@ -61,6 +61,9 @@
                                                 name="txtName" placeholder="Nguyen Van A"
                                                 value="<c:out value='${not empty userDTO ? userDTO.fullName : param.txtName}' />" required autofocus>
                                         </div>
+                                        <c:if test="${not empty errors.nameError}">
+                                            <div class="invalid-feedback d-block"><c:out value="${errors.nameError}" /></div>
+                                        </c:if>
                                     </div>
 
                                     <div class="col-md-6 mb-3">
@@ -73,6 +76,9 @@
                                                 name="txtEmail" placeholder="name@example.com"
                                                 value="<c:out value='${not empty userDTO ? userDTO.email : param.txtEmail}' />" required>
                                         </div>
+                                        <c:if test="${not empty errors.emailError}">
+                                            <div class="invalid-feedback d-block"><c:out value="${errors.emailError}" /></div>
+                                        </c:if>
                                     </div>
                                 </div>
 
@@ -85,12 +91,16 @@
                                                 <i class="bi bi-lock"></i>
                                             </span>
                                             <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                                id="passwordInput" name="txtPassword" placeholder="Nhập mật khẩu" required>
+                                                id="passwordInput" name="txtPassword" placeholder="Nhập mật khẩu"
+                                                autocomplete="new-password" minlength="8" required>
                                             <button class="btn btn-light border border-start-0 text-muted" type="button"
                                                 id="togglePassword" title="Ẩn/Hiện mật khẩu">
                                                 <i class="bi bi-eye"></i>
                                             </button>
                                         </div>
+                                        <c:if test="${not empty errors.passwordError}">
+                                            <div class="invalid-feedback d-block"><c:out value="${errors.passwordError}" /></div>
+                                        </c:if>
                                     </div>
 
                                     <div class="col-md-6 mb-3">
@@ -100,12 +110,16 @@
                                                 <i class="bi bi-shield-check"></i>
                                             </span>
                                             <input type="password" class="form-control border-start-0 border-end-0 ps-1"
-                                                id="confirmPasswordInput" name="txtConfirmPassword" placeholder="Nhập lại mật khẩu" required>
+                                                id="confirmPasswordInput" name="txtConfirmPassword" placeholder="Nhập lại mật khẩu"
+                                                autocomplete="new-password" minlength="8" required>
                                             <button class="btn btn-light border border-start-0 text-muted" type="button"
                                                 id="toggleConfirmPassword" title="Ẩn/Hiện mật khẩu">
                                                 <i class="bi bi-eye"></i>
                                             </button>
                                         </div>
+                                        <c:if test="${not empty errors.confirmPasswordError}">
+                                            <div class="invalid-feedback d-block"><c:out value="${errors.confirmPasswordError}" /></div>
+                                        </c:if>
                                     </div>
                                 </div>
 
@@ -116,6 +130,9 @@
                                     <label class="form-check-label small text-secondary" for="agreeTerms">
                                         Tôi đồng ý với <a href="#" class="text-primary text-decoration-none">Điều khoản sử dụng</a> và <a href="#" class="text-primary text-decoration-none">Chính sách</a>
                                     </label>
+                                    <c:if test="${not empty errors.termsError}">
+                                        <div class="invalid-feedback d-block"><c:out value="${errors.termsError}" /></div>
+                                    </c:if>
                                 </div>
 
                                 <!-- Nút Submit -->

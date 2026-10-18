@@ -48,6 +48,10 @@ public class EmailVerificationService {
         return verificationDAO.activateUserForCode(email.trim(), hashVerificationCode(code));
     }
 
+    public int getResendCooldownSeconds(String email) throws java.sql.SQLException {
+        return verificationDAO.getResendCooldownSeconds(email);
+    }
+
     /** Always safe to call from a public endpoint; the caller should return a generic message. */
     public boolean resend(String currentEmail, String newEmail) throws java.sql.SQLException {
         if (newEmail == null || newEmail.isBlank()) {

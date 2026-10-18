@@ -23,6 +23,10 @@ public class EmailVerificationServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        if ("/auth/resend-verification".equals(request.getServletPath())) {
+            request.setAttribute("info",
+                    "Nhập email đã đăng ký để yêu cầu mã xác minh mới. Nếu chưa nhận được thư, hãy kiểm tra mục spam.");
+        }
         render(request, response, "auth/verify-email");
     }
 
@@ -60,6 +64,8 @@ public class EmailVerificationServlet extends BaseServlet {
             } else {
                 request.setAttribute("error",
                         "Mã không đúng, đã hết hạn hoặc vượt quá số lần nhập cho phép. Vui lòng kiểm tra email hoặc gửi mã mới.");
+                // Keep the public verification response generic; the service enforces the actual cooldown.
+                request.setAttribute("resendCooldownSeconds", 60);
             }
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Email verification could not be completed.", exception);
@@ -86,9 +92,10 @@ public class EmailVerificationServlet extends BaseServlet {
             if (issued) {
                 request.setAttribute("verificationOriginalEmail", newEmail.trim());
             }
-            request.setAttribute("message", issued
-                    ? "Nếu email thuộc tài khoản đang chờ xác minh, mã mới sẽ được gửi tới địa chỉ bên trên. Hãy kiểm tra hộp thư và mục spam."
-                    : "Nếu tài khoản đang chờ xác minh, hãy kiểm tra địa chỉ email và thử lại sau thời gian chờ 60 giây.");
+            // Return a uniform countdown so the public endpoint does not reveal account state.
+            request.setAttribute("resendCooldownSeconds", 60);
+            request.setAttribute("message",
+                    "Yêu cầu đã được xử lý. Nếu email thuộc tài khoản đang chờ xác minh, hãy kiểm tra hộp thư và mục spam. Nếu chưa nhận được mã, đợi ít nhất 60 giây rồi thử lại hoặc báo quản trị viên kiểm tra dịch vụ email.");
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "A verification email retry could not be processed.", exception);
             request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau.");

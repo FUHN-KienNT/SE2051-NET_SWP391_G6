@@ -14,6 +14,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet(urlPatterns = {
         "/login", "/register", "/forgot-password", "/logout",
@@ -21,6 +23,7 @@ import java.util.Optional;
 })
 public class AuthServlet extends BaseServlet {
 
+    private static final Logger LOGGER = Logger.getLogger(AuthServlet.class.getName());
     private final AuthService authService = new AuthService();
 
     @Override
@@ -114,6 +117,8 @@ public class AuthServlet extends BaseServlet {
         if (userOpt.isPresent()) {
             User user = userOpt.get();
             HttpSession session = request.getSession();
+            request.changeSessionId();
+            user.setPassword(null);
             session.setAttribute(AppConstants.AUTH_USER, user);
             session.setAttribute("user", user);
             redirectByRole(request, response, user);
@@ -126,6 +131,7 @@ public class AuthServlet extends BaseServlet {
                     request.setAttribute("verificationRequired", true);
                     request.setAttribute("verificationEmail", email);
                     request.setAttribute("verificationOriginalEmail", email);
+                    setResendCooldownSeconds(request, email);
                     render(request, response, "auth/verify-email");
                     return;
                 }
@@ -179,6 +185,7 @@ public class AuthServlet extends BaseServlet {
         } catch (SQLException e) {
             e.printStackTrace();
             request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau!");
+            clearRegistrationPasswords(userDTO);
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/register");
             return;
@@ -187,6 +194,7 @@ public class AuthServlet extends BaseServlet {
         if (!registerResult.errors().isEmpty()) {
             request.setAttribute("error", registerResult.errors().values().iterator().next());
             request.setAttribute("errors", registerResult.errors());
+            clearRegistrationPasswords(userDTO);
             request.setAttribute("userDTO", userDTO);
             render(request, response, "auth/register");
             return;
@@ -197,13 +205,30 @@ public class AuthServlet extends BaseServlet {
             request.setAttribute("verificationEmail", userDTO.getEmail());
             request.setAttribute("verificationOriginalEmail", userDTO.getEmail());
             request.setAttribute("emailSent", registerResult.emailSent());
+            setResendCooldownSeconds(request, userDTO.getEmail());
             render(request, response, "auth/verify-email");
             return;
         }
 
         request.setAttribute("error", "Có lỗi xảy ra khi tạo tài khoản. Vui lòng thử lại!");
+        clearRegistrationPasswords(userDTO);
         request.setAttribute("userDTO", userDTO);
         render(request, response, "auth/register");
+    }
+
+    private void clearRegistrationPasswords(UserDTO userDTO) {
+        userDTO.setPassword(null);
+        userDTO.setConfirmPassword(null);
+    }
+
+    private void setResendCooldownSeconds(HttpServletRequest request, String email) {
+        try {
+            request.setAttribute("resendCooldownSeconds",
+                    authService.getEmailVerificationCooldownSeconds(email));
+        } catch (SQLException exception) {
+            LOGGER.log(Level.WARNING, "Could not read the email verification resend cooldown.", exception);
+            request.setAttribute("resendCooldownSeconds", 0);
+        }
     }
 
     private void handleLogout(HttpServletRequest request, HttpServletResponse response)

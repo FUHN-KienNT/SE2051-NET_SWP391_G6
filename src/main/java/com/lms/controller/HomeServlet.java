@@ -1,6 +1,6 @@
 package com.lms.controller;
 
-import com.lms.dao.CourseDAO;
+import com.lms.service.CourseService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +16,7 @@ import java.util.logging.Logger;
 public class HomeServlet extends BaseServlet {
 
     private static final Logger LOGGER = Logger.getLogger(HomeServlet.class.getName());
-    private final CourseDAO courseDAO = new CourseDAO();
+    private final CourseService courseService = new CourseService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -30,7 +30,7 @@ public class HomeServlet extends BaseServlet {
         }
 
         try {
-            request.setAttribute("featuredCourses", courseDAO.findTop10FeaturedCourses());
+            request.setAttribute("featuredCourses", courseService.getFeaturedCourses());
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not load featured courses for the home page.", exception);
             request.setAttribute("featuredCourses", List.of());

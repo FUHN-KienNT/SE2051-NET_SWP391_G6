@@ -30,6 +30,12 @@
                             <c:out value="${message}" />
                         </div>
                     </c:if>
+                    <c:if test="${not empty info}">
+                        <div class="alert alert-info verification-alert" role="status">
+                            <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>
+                            <c:out value="${info}" />
+                        </div>
+                    </c:if>
 
                     <c:if test="${verificationPending}">
                         <c:choose>
@@ -83,14 +89,17 @@
                                 Sửa địa chỉ tại đây nếu cần. Gửi mã mới sẽ vô hiệu hóa mã cũ.
                             </p>
 
-                            <button type="submit" class="btn verification-resend-btn w-100 mb-4"
+                            <button id="resendVerificationButton" type="submit" class="btn verification-resend-btn w-100 mb-4"
+                                    data-cooldown-seconds="${empty resendCooldownSeconds ? 0 : resendCooldownSeconds}"
                                     formaction="${pageContext.request.contextPath}/auth/resend-verification"
                                     formnovalidate>
                                 <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>
-                                <c:choose>
-                                    <c:when test="${not empty verificationEmail}">Gửi lại mã</c:when>
-                                    <c:otherwise>Gửi mã xác minh</c:otherwise>
-                                </c:choose>
+                                <span id="resendVerificationLabel" aria-live="polite">
+                                    <c:choose>
+                                        <c:when test="${not empty verificationEmail}">Gửi lại mã</c:when>
+                                        <c:otherwise>Gửi mã xác minh</c:otherwise>
+                                    </c:choose>
+                                </span>
                             </button>
 
                             <p class="verification-cooldown mb-4">
@@ -123,5 +132,40 @@
         </div>
     </div>
 </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const button = document.getElementById('resendVerificationButton');
+        const label = document.getElementById('resendVerificationLabel');
+        if (!button || !label) return;
+
+        const cooldownSeconds = Number.parseInt(button.dataset.cooldownSeconds, 10);
+        if (!Number.isFinite(cooldownSeconds) || cooldownSeconds <= 0) return;
+
+        const originalLabel = label.textContent.trim();
+        const availableAt = Date.now() + cooldownSeconds * 1000;
+
+        function updateCountdown() {
+            const remaining = Math.max(0, Math.ceil((availableAt - Date.now()) / 1000));
+            if (remaining === 0) {
+                button.disabled = false;
+                label.textContent = originalLabel;
+                return false;
+            }
+
+            const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+            const seconds = String(remaining % 60).padStart(2, '0');
+            button.disabled = true;
+            label.textContent = 'Gửi lại sau ' + minutes + ':' + seconds;
+            return true;
+        }
+
+        if (updateCountdown()) {
+            const timer = window.setInterval(function () {
+                if (!updateCountdown()) window.clearInterval(timer);
+            }, 1000);
+        }
+    });
+</script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

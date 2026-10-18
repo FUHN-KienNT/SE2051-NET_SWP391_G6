@@ -32,6 +32,11 @@ public class CourseService {
         this.registrationDAO = registrationDAO;
     }
 
+    /** Courses featured on the public home page, ordered by enrollment count. */
+    public List<Course> getFeaturedCourses() throws SQLException {
+        return courseDAO.findTop10FeaturedCourses();
+    }
+
     /** Kết quả phân trang danh sách khóa học public. */
     public record PublishedCoursePage(
             List<Course> courses,

@@ -58,6 +58,34 @@ public class EmailVerificationDAO extends DBContext {
         return updatePendingEmailAndIssueCode(email, email, codeHash, expiresAt);
     }
 
+    /** Returns the remaining resend cooldown in seconds for a pending account. */
+    public int getResendCooldownSeconds(String email) throws SQLException {
+        if (email == null || email.isBlank()) {
+            return 0;
+        }
+
+        String sql = """
+                SELECT COALESCE(
+                    GREATEST(0, CEIL(EXTRACT(EPOCH FROM (
+                        MAX(t.created_at) + INTERVAL '60 seconds' - CURRENT_TIMESTAMP
+                    )))::INTEGER),
+                    0
+                )
+                FROM email_verification_token t
+                JOIN "user" u ON u.user_id = t.user_id
+                WHERE LOWER(u.email) = LOWER(?)
+                  AND u.status = 'INACTIVE'
+                """;
+
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? resultSet.getInt(1) : 0;
+            }
+        }
+    }
+
     /** Updates a pending account's email and issues a new code in the same transaction. */
     public boolean updatePendingEmailAndIssueCode(String currentEmail, String newEmail,
                                                  String codeHash, Instant expiresAt)
