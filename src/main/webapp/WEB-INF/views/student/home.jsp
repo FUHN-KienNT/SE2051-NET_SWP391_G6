@@ -35,7 +35,7 @@
                             </p>
                         </div>
                         <div class="flex-shrink-0 mt-2 mt-md-0">
-                            <a href="${pageContext.request.contextPath}/courses" class="btn-explore-courses">
+                            <a href="#recommended-courses" class="btn-explore-courses">
                                 <i class="bi bi-compass"></i> Khám phá khóa học
                             </a>
                         </div>
@@ -123,16 +123,11 @@
                 <!-- ══════════════════════════════════════════════
              3. SECTION KHÓA HỌC ĐỀ XUẤT CHO BẠN
              ══════════════════════════════════════════════ -->
-            <section class="mb-5">
+            <section id="recommended-courses" class="mb-5">
                 <div class="section-header-wrap mb-3">
                     <div class="section-header">
                         <h2 class="section-title">Khóa học đề xuất cho bạn</h2>
                         <p class="section-desc">Các khóa học phổ biến mà bạn chưa đăng ký</p>
-                    </div>
-                    <div class="mt-2 mt-md-0">
-                        <a href="${pageContext.request.contextPath}/courses" class="btn-section-primary-outline">
-                            Khám phá tất cả
-                        </a>
                     </div>
                 </div>
 
@@ -239,11 +234,6 @@
                             </span>
                         </div>
                         <p class="section-desc">Tiếp tục nội dung bài học chưa hoàn tất của bạn</p>
-                    </div>
-                    <div class="mt-2 mt-md-0">
-                        <a href="${pageContext.request.contextPath}/student/my-courses" class="btn-section-outline">
-                            Xem tất cả khóa của tôi
-                        </a>
                     </div>
                 </div>
 

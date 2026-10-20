@@ -26,7 +26,9 @@
                 Bạn đã đăng ký khóa học
                 <strong><c:out value="${course.title}" /></strong>.
             </div>
-            <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/my-courses">Khóa học của tôi</a>
+            <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/lesson?courseId=${course.courseId}">
+                <i class="bi bi-play-circle-fill me-1"></i> Tiếp tục học
+            </a>
             <a class="btn btn-link" href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}">Chi tiết khóa học</a>
         </c:if>
 

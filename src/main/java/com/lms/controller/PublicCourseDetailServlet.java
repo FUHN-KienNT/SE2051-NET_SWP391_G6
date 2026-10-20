@@ -54,6 +54,14 @@ public class PublicCourseDetailServlet extends BaseServlet {
             } else {
                 request.setAttribute("course", course);
                 request.setAttribute("error", null);
+
+                // Kiểm tra xem học viên hiện tại đã đăng ký khóa học này chưa
+                com.lms.model.User currentUser = getCurrentUser(request);
+                boolean isAlreadyRegistered = false;
+                if (currentUser != null) {
+                    isAlreadyRegistered = courseService.isAlreadyRegistered(currentUser.getUserId(), courseId);
+                }
+                request.setAttribute("isAlreadyRegistered", isAlreadyRegistered);
             }
         } catch (SQLException exception) {
             LOGGER.log(Level.WARNING, "Could not load the published course from the database.", exception);

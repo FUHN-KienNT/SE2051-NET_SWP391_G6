@@ -60,13 +60,13 @@ public class EnrollFreeServlet extends BaseServlet {
                 return;
             }
             if (courseService.isAlreadyRegistered(user.getUserId(), courseId)) {
-                redirect(request, response, "/student/my-courses");
+                redirect(request, response, "/student/lesson?courseId=" + courseId);
                 return;
             }
 
             boolean ok = courseService.enrollFree(user.getUserId(), courseId);
             if (ok) {
-                redirect(request, response, "/student/my-courses");
+                redirect(request, response, "/student/lesson?courseId=" + courseId);
             } else {
                 redirect(request, response, "/courses/detail?id=" + courseId);
             }

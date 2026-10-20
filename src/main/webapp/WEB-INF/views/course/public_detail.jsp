@@ -157,8 +157,15 @@
                                  onerror="this.onerror=null; this.src='https://placehold.co/640x360/1e293b/64748b?text=LMS';">
                         </div>
 
-                        <%-- Đăng ký: có phí → Checkout; miễn phí → enroll-free --%>
+                        <%-- Trạng thái: Đã đăng ký → Tiếp tục học (chuyển sang Lesson View); Chưa đăng ký → Đăng ký --%>
                         <c:choose>
+                            <c:when test="${isAlreadyRegistered}">
+                                <a href="${pageContext.request.contextPath}/student/lesson?courseId=${course.courseId}"
+                                   class="btn-enroll-course btn-continue-learning">
+                                    <i class="bi bi-play-circle-fill"></i>
+                                    Tiếp tục học
+                                </a>
+                            </c:when>
                             <c:when test="${course.price > 0}">
                                 <a href="${pageContext.request.contextPath}/courses/checkout?id=${course.courseId}"
                                    class="btn-enroll-course">

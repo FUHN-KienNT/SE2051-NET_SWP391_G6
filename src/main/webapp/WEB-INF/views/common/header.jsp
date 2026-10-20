@@ -97,13 +97,13 @@
                                     </li>
                                     <li class="nav-item">
                                         <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                           href="${pageContext.request.contextPath}/courses">
+                                           href="${pageContext.request.contextPath}/student/home#recommended-courses">
                                             <i class="bi bi-compass me-1"></i>Khám phá khóa học
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a class="nav-link px-3 ${isMyCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                           href="${pageContext.request.contextPath}/student/my-courses">
+                                           href="${pageContext.request.contextPath}/student/home#learning-courses">
                                             <i class="bi bi-journal-bookmark me-1"></i>Khóa học của tôi
                                         </a>
                                     </li>
