@@ -121,86 +121,9 @@
                 </section>
 
                 <!-- ══════════════════════════════════════════════
-             3. SECTION TIẾP TỤC HỌC
+             3. SECTION KHÓA HỌC ĐỀ XUẤT CHO BẠN
              ══════════════════════════════════════════════ -->
-                <section id="learning-courses" class="mb-5">
-                    <div class="section-header-wrap mb-3">
-                        <div class="section-header">
-                            <div class="d-flex align-items-center">
-                                <h2 class="section-title">Tiếp tục học</h2>
-                                <span class="section-badge ms-2">
-                                    <c:out value="${learningCourseCount}" /> khóa đang diễn ra
-                                </span>
-                            </div>
-                            <p class="section-desc">Tiếp tục nội dung bài học chưa hoàn tất của bạn</p>
-                        </div>
-                        <div class="mt-2 mt-md-0">
-                            <a href="#learning-courses" class="btn-section-outline">
-                                Xem tất cả khóa của tôi
-                            </a>
-                        </div>
-                    </div>
-
-                    <c:choose>
-                        <c:when test="${dashboardError}">
-                            <p class="text-muted">Không thể tải danh sách khóa học lúc này.</p>
-                        </c:when>
-                        <c:when test="${not empty learningCourses}">
-                            <div class="row g-4">
-                                <c:forEach var="course" items="${learningCourses}">
-                                    <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="course-card">
-                                            <div class="course-thumbnail-wrapper">
-                                                <div class="course-thumbnail-placeholder" aria-hidden="true">
-                                                    <i class="bi bi-mortarboard-fill"></i>
-                                                </div>
-                                                <span class="thumbnail-badge-learning">
-                                                    <i class="bi bi-clock-history"></i> Đang học
-                                                </span>
-                                            </div>
-                                            <div class="course-card-body">
-                                                <div class="course-meta-top">
-                                                    <span class="course-category-tag">
-                                                        <c:out value="${course.categoryName}" />
-                                                    </span>
-                                                    <span class="course-instructor">
-                                                        <i class="bi bi-person-circle"></i>
-                                                        <c:out value="${course.instructorName}" />
-                                                    </span>
-                                                </div>
-                                                <h3 class="course-title">
-                                                    <c:out value="${course.title}" />
-                                                </h3>
-                                                <div class="course-progress-info">
-                                                    <span class="progress-info-label">Tiến độ: <c:out value="${course.progress}" />%</span>
-                                                    <span class="progress-info-count">Đã học
-                                                        <c:out value="${course.completedLessons}" />/<c:out value="${course.totalLessons}" /> bài
-                                                    </span>
-                                                </div>
-                                                <div class="course-progress-bar" role="progressbar"
-                                                     aria-valuenow="${course.progress}" aria-valuemin="0" aria-valuemax="100">
-                                                    <div class="progress-bar-fill" style="width: ${course.progress}%;"></div>
-                                                </div>
-                                                <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
-                                                   class="btn-continue-learn">
-                                                    <i class="bi bi-play-fill"></i> Xem khóa học
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </c:forEach>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <p class="text-muted mb-0">Bạn chưa có khóa học nào đang theo học.</p>
-                        </c:otherwise>
-                    </c:choose>
-            </section>
-
-            <!-- ══════════════════════════════════════════════
-             4. SECTION KHÓA HỌC ĐỀ XUẤT CHO BẠN
-             ══════════════════════════════════════════════ -->
-            <section class="mb-4">
+            <section class="mb-5">
                 <div class="section-header-wrap mb-3">
                     <div class="section-header">
                         <h2 class="section-title">Khóa học đề xuất cho bạn</h2>
@@ -213,14 +136,49 @@
                     </div>
                 </div>
 
+                <!-- Thanh tìm kiếm & bộ lọc khóa học đề xuất -->
+                <form id="recommendedSearchForm" class="explore-filter mb-4" onsubmit="return false;">
+                    <div class="explore-filter-grid">
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="recommendedKeyword">
+                                <i class="bi bi-search"></i> Tìm khóa học
+                            </label>
+                            <input id="recommendedKeyword" class="form-control" type="text"
+                                   placeholder="Tìm kiếm khóa học theo tên, công nghệ...">
+                        </div>
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="recommendedCategory">
+                                <i class="bi bi-grid"></i> Danh mục
+                            </label>
+                            <select id="recommendedCategory" class="form-select">
+                                <option value="all">Tất cả danh mục</option>
+                            </select>
+                        </div>
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="recommendedInstructor">
+                                <i class="bi bi-person"></i> Giảng viên / Chuyên gia
+                            </label>
+                            <select id="recommendedInstructor" class="form-select">
+                                <option value="all">Tất cả giảng viên</option>
+                            </select>
+                        </div>
+                        <button type="button" id="recommendedSearchBtn" class="explore-search-btn" aria-label="Tìm kiếm">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
                 <c:choose>
                     <c:when test="${dashboardError}">
                         <p class="text-muted">Không thể tải khóa học đề xuất lúc này.</p>
                     </c:when>
                     <c:when test="${not empty recommendedCourses}">
-                        <div class="row g-4">
+                        <div class="row g-4" id="recommendedCoursesList">
                             <c:forEach var="course" items="${recommendedCourses}">
-                                <div class="col-12 col-md-6 col-lg-4">
+                                <div class="col-12 col-md-6 col-lg-4 course-card-col"
+                                     data-title="<c:out value='${course.title}' />"
+                                     data-category="<c:out value='${course.categoryName}' />"
+                                     data-instructor="<c:out value='${course.instructorName}' />">
                                     <div class="course-card">
                                         <div class="course-thumbnail-wrapper">
                                             <div class="course-thumbnail-placeholder" aria-hidden="true">
@@ -255,9 +213,94 @@
                                 </div>
                             </c:forEach>
                         </div>
+                        <div id="recommendedNoResults" class="text-muted text-center py-4" style="display: none;">
+                            <i class="bi bi-search fs-3 d-block mb-2 text-secondary"></i>
+                            Không tìm thấy khóa học nào phù hợp với bộ lọc tìm kiếm.
+                        </div>
+                        <!-- Thanh phân trang Khóa học đề xuất -->
+                        <div id="recommendedPagination" class="student-pagination-container mt-4"></div>
                     </c:when>
                     <c:otherwise>
                         <p class="text-muted mb-0">Hiện chưa có khóa học mới để đề xuất.</p>
+                    </c:otherwise>
+                </c:choose>
+            </section>
+
+            <!-- ══════════════════════════════════════════════
+             4. SECTION KHÓA HỌC CỦA TÔI
+             ══════════════════════════════════════════════ -->
+            <section id="learning-courses" class="mb-4">
+                <div class="section-header-wrap mb-3">
+                    <div class="section-header">
+                        <div class="d-flex align-items-center">
+                            <h2 class="section-title">Khóa học của tôi</h2>
+                            <span class="section-badge ms-2">
+                                <c:out value="${learningCourseCount}" /> khóa đang diễn ra
+                            </span>
+                        </div>
+                        <p class="section-desc">Tiếp tục nội dung bài học chưa hoàn tất của bạn</p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        <a href="${pageContext.request.contextPath}/student/my-courses" class="btn-section-outline">
+                            Xem tất cả khóa của tôi
+                        </a>
+                    </div>
+                </div>
+
+                <c:choose>
+                    <c:when test="${dashboardError}">
+                        <p class="text-muted">Không thể tải danh sách khóa học lúc này.</p>
+                    </c:when>
+                    <c:when test="${not empty learningCourses}">
+                        <div class="row g-4" id="learningCoursesList">
+                            <c:forEach var="course" items="${learningCourses}">
+                                <div class="col-12 col-md-6 col-lg-4 course-card-col">
+                                    <div class="course-card">
+                                        <div class="course-thumbnail-wrapper">
+                                            <div class="course-thumbnail-placeholder" aria-hidden="true">
+                                                <i class="bi bi-mortarboard-fill"></i>
+                                            </div>
+                                            <span class="thumbnail-badge-learning">
+                                                <i class="bi bi-clock-history"></i> Đang học
+                                            </span>
+                                        </div>
+                                        <div class="course-card-body">
+                                            <div class="course-meta-top">
+                                                <span class="course-category-tag">
+                                                    <c:out value="${course.categoryName}" />
+                                                </span>
+                                                <span class="course-instructor">
+                                                    <i class="bi bi-person-circle"></i>
+                                                    <c:out value="${course.instructorName}" />
+                                                </span>
+                                            </div>
+                                            <h3 class="course-title">
+                                                <c:out value="${course.title}" />
+                                            </h3>
+                                            <div class="course-progress-info">
+                                                <span class="progress-info-label">Tiến độ: <c:out value="${course.progress}" />%</span>
+                                                <span class="progress-info-count">Đã học
+                                                    <c:out value="${course.completedLessons}" />/<c:out value="${course.totalLessons}" /> bài
+                                                </span>
+                                            </div>
+                                            <div class="course-progress-bar" role="progressbar"
+                                                 aria-valuenow="${course.progress}" aria-valuemin="0" aria-valuemax="100">
+                                                <div class="progress-bar-fill" style="width: ${course.progress}%;"></div>
+                                            </div>
+                                            <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
+                                               class="btn-continue-learn">
+                                                <i class="bi bi-play-fill"></i> Xem khóa học
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </div>
+                        <!-- Thanh phân trang Khóa học của tôi -->
+                        <div id="learningPagination" class="student-pagination-container mt-4"></div>
+                    </c:when>
+                    <c:otherwise>
+                        <p class="text-muted mb-0">Bạn chưa có khóa học nào đang theo học.</p>
                     </c:otherwise>
                 </c:choose>
             </section>
@@ -267,3 +310,6 @@
 
         <!-- Footer -->
         <jsp:include page="/WEB-INF/views/common/footer.jsp" />
+
+        <!-- Student Home Pagination & Interactions JS -->
+        <script src="${pageContext.request.contextPath}/assets/js/student-home.js"></script>

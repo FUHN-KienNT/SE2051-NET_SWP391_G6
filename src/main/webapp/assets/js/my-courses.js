@@ -6,30 +6,30 @@
  */
 document.addEventListener('DOMContentLoaded', function () {
 
-    const searchInput   = document.getElementById('mcSearchInput');
-    const statusFilter  = document.getElementById('mcStatusFilter');
+    const searchInput = document.getElementById('mcSearchInput');
+    const statusFilter = document.getElementById('mcStatusFilter');
     const categoryFilter = document.getElementById('mcCategoryFilter');
-    const courseGrid     = document.getElementById('mcCourseGrid');
+    const courseGrid = document.getElementById('mcCourseGrid');
     const paginationInfo = document.getElementById('mcPaginationInfo');
 
     if (!courseGrid) return;
 
     const allCards = Array.from(courseGrid.querySelectorAll('.mc-course-col'));
 
-    /* ── Core filter/sort function ── */
+    /* ── Lấy giá trị được nhập ── */
     function applyFilters() {
-        const keyword  = (searchInput ? searchInput.value : '').toLowerCase().trim();
-        const status   = statusFilter  ? statusFilter.value  : '';
+        const keyword = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        const status = statusFilter ? statusFilter.value : '';
         const category = categoryFilter ? categoryFilter.value : '';
-
+        // lọc tất cả các khóa học
         let visibleCards = allCards.filter(function (col) {
-            const title     = (col.dataset.title     || '').toLowerCase();
-            const cardStatus = col.dataset.status     || '';
-            const cardCat   = col.dataset.category   || '';
+            const title = (col.dataset.title || '').toLowerCase();
+            const cardStatus = col.dataset.status || '';
+            const cardCat = col.dataset.category || '';
 
             if (keyword && title.indexOf(keyword) === -1) return false;
-            if (status  && cardStatus !== status)         return false;
-            if (category && cardCat !== category)         return false;
+            if (status && cardStatus !== status) return false;
+            if (category && cardCat !== category) return false;
             return true;
         });
 
@@ -54,8 +54,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ── Event listeners ── */
-    if (searchInput)    searchInput.addEventListener('input', applyFilters);
-    if (statusFilter)   statusFilter.addEventListener('change', applyFilters);
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
     if (categoryFilter) categoryFilter.addEventListener('change', applyFilters);
 
     /* View toggle đã bị loại bỏ theo yêu cầu */
