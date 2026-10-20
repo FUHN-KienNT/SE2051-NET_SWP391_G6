@@ -3,57 +3,69 @@
 
         <jsp:include page="/WEB-INF/views/common/header.jsp">
             <jsp:param name="title" value="Trang chủ - LMS" />
+            <jsp:param name="customCss" value="assets/css/public-home.css" />
         </jsp:include>
 
-        <main class="container my-4 my-md-5 flex-grow-1">
-            <div class="p-3 p-md-4 mb-4 bg-light rounded-3 border shadow-sm">
-                <div class="container-fluid py-1">
-                    <h2 class="h4 fw-bold text-primary mb-2">LMS - Learning Management System</h2>
-                    <p class="col-md-9 text-muted mb-3 small">
+        <main class="container my-4 my-md-5 flex-grow-1 public-home-page">
+            <section class="public-home-hero mb-5">
+                <div class="public-home-hero__content">
+                    <span class="public-home-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> NỀN TẢNG HỌC TẬP TRỰC TUYẾN</span>
+                    <h1 class="public-home-title">LMS - Learning Management System</h1>
+                    <p class="public-home-lead">
                         Xin chào Thầy Cô , đây là SWP391 nhóm em 
                     </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="${pageContext.request.contextPath}/login" class="btn btn-sm btn-primary px-3">Đăng
-                            nhập</a>
+                    <div class="public-home-actions">
+                        <a href="${pageContext.request.contextPath}/login" class="btn btn-primary public-home-login">
+                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập
+                        </a>
                         <a href="${pageContext.request.contextPath}/register"
-                            class="btn btn-sm btn-outline-success px-3">Đăng ký tài khoản</a>
+                            class="btn btn-outline-light public-home-register">Đăng ký tài khoản <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </div>
-            </div>
+                <div class="public-home-hero__art" aria-hidden="true">
+                    <div class="public-home-hero__orbit"></div>
+                    <div class="public-home-hero__tile">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        <span>LMS.edu</span>
+                    </div>
+                    <span class="public-home-hero__spark public-home-hero__spark--one">✦</span>
+                    <span class="public-home-hero__spark public-home-hero__spark--two">✧</span>
+                </div>
+            </section>
             <!-- Section: Top 10 -->
-            <section class="mb-5">
-                <div class="d-flex align-items-center justify-content-between mb-3">
+            <section class="public-home-featured mb-5">
+                <div class="public-home-section-head mb-4">
                     <div>
-                        <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
-                            Khóa học nổi bật
-                        </h4>
-                        <p class="text-muted small mb-0">Những khóa học được quan tâm và đăng ký nhiều nhất</p>
+                        <span class="public-home-section-kicker">BẮT ĐẦU HỌC HÔM NAY</span>
+                        <h2 class="public-home-section-title">Khóa học nổi bật</h2>
+                        <p class="public-home-section-description">Những khóa học được quan tâm và đăng ký nhiều nhất</p>
                     </div>
                     <a href="${pageContext.request.contextPath}/courses"
-                        class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">
-                        Xem tất cả <i class="bi bi-chevron-right small"></i>
+                        class="public-home-all-courses">
+                        Xem tất cả khóa học <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                     </a>
                 </div>
 
                 <c:choose>
                     <c:when test="${featuredCoursesError}">
-                        <div class="alert alert-warning" role="status">
+                        <div class="public-home-notice public-home-notice--warning" role="status">
+                            <i class="bi bi-cloud-slash" aria-hidden="true"></i>
                             Hiện chưa tải được danh sách khóa học nổi bật. Vui lòng thử lại sau.
                         </div>
                     </c:when>
                     <c:when test="${not empty featuredCourses}">
-                        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3">
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
                             <c:forEach var="course" items="${featuredCourses}" varStatus="loop">
                                 <div class="col">
-                                    <div class="card h-100 course-card shadow-sm">
-                                        <div class="course-thumb-blank">
-                                            <span class="badge text-bg-primary position-absolute top-0 start-0 m-2">
+                                    <div class="card h-100 course-card public-home-course-card">
+                                        <div class="course-thumb-blank public-home-course-thumb">
+                                            <span class="public-home-course-rank">
                                                 #<c:out value="${loop.count}" />
                                             </span>
-                                            <i class="bi bi-mortarboard-fill fs-2" aria-hidden="true"></i>
+                                            <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
                                         </div>
                                         <div class="card-body p-3 d-flex flex-column">
-                                            <span class="badge text-bg-light border align-self-start mb-2">
+                                            <span class="public-home-course-category mb-2">
                                                 <c:out value="${course.categoryName}" />
                                             </span>
                                             <h6 class="course-title mb-2">
@@ -63,7 +75,7 @@
                                                 <i class="bi bi-person me-1" aria-hidden="true"></i>
                                                 <c:out value="${course.instructorName}" />
                                             </p>
-                                            <p class="text-muted small mb-3">
+                                            <p class="public-home-course-meta mb-3">
                                                 <i class="bi bi-people me-1" aria-hidden="true"></i>
                                                 <c:out value="${course.studentCount}" /> đăng ký
                                                 <span class="mx-1">·</span>
@@ -71,7 +83,7 @@
                                             </p>
                                             <div class="mt-auto">
                                                 <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}"
-                                                   class="btn btn-sm btn-outline-primary w-100">Chi tiết</a>
+                                                   class="public-home-course-link">Xem chi tiết <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                                             </div>
                                         </div>
                                     </div>
@@ -80,7 +92,8 @@
                         </div>
                     </c:when>
                     <c:otherwise>
-                        <div class="alert alert-light border text-muted mb-0" role="status">
+                        <div class="public-home-notice" role="status">
+                            <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
                             Chưa có khóa học nào được xuất bản.
                         </div>
                     </c:otherwise>

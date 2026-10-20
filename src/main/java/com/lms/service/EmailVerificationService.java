@@ -3,13 +3,9 @@ package com.lms.service;
 import com.lms.dao.EmailVerificationDAO;
 import com.lms.model.User;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -35,7 +31,7 @@ public class EmailVerificationService {
 
     public RegistrationOutcome registerPendingUser(User user) throws java.sql.SQLException {
         String code = generateCode();
-        verificationDAO.createPendingUser(user, hashVerificationCode(code),
+        verificationDAO.createPendingUser(user, code,
                 Instant.now().plus(CODE_EXPIRY_MINUTES, ChronoUnit.MINUTES));
         boolean emailSent = sendVerificationEmail(user.getEmail(), code);
         return new RegistrationOutcome(true, emailSent);
@@ -45,7 +41,7 @@ public class EmailVerificationService {
         if (email == null || email.isBlank() || code == null || !code.matches("\\d{6}")) {
             return false;
         }
-        return verificationDAO.activateUserForCode(email.trim(), hashVerificationCode(code));
+        return verificationDAO.activateUserForCode(email.trim(), code);
     }
 
     public int getResendCooldownSeconds(String email) throws java.sql.SQLException {
@@ -62,7 +58,7 @@ public class EmailVerificationService {
                 ? newEmail.trim() : currentEmail.trim();
         String code = generateCode();
         boolean issued = verificationDAO.updatePendingEmailAndIssueCode(
-                accountEmail, newEmail.trim(), hashVerificationCode(code),
+                accountEmail, newEmail.trim(), code,
                 Instant.now().plus(CODE_EXPIRY_MINUTES, ChronoUnit.MINUTES));
         if (issued) {
             sendVerificationEmail(newEmail.trim(), code);
@@ -83,16 +79,6 @@ public class EmailVerificationService {
 
     private static String generateCode() {
         return String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000));
-    }
-
-    private static String hashVerificationCode(String code) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(code.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is not available.", exception);
-        }
     }
 
     public record RegistrationOutcome(boolean accountCreated, boolean emailSent) {

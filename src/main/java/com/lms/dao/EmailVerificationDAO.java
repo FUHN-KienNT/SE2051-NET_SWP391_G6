@@ -2,8 +2,6 @@ package com.lms.dao;
 
 import com.lms.model.User;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,14 +12,14 @@ import java.time.Instant;
 /** Database operations for one-time email verification codes. */
 public class EmailVerificationDAO extends DBContext {
 
-    public long createPendingUser(User user, String codeHash, Instant expiresAt) throws SQLException {
+    public long createPendingUser(User user, String otpToken, Instant expiresAt) throws SQLException {
         String insertUser = """
                 INSERT INTO "user" (role_id, full_name, email, password, status)
                 VALUES (?, ?, ?, ?, 'INACTIVE')
                 RETURNING user_id
                 """;
         String insertCode = """
-                INSERT INTO email_verification_token (user_id, token_hash, expires_at)
+                INSERT INTO email_verification_token (user_id, otp_token, expires_at)
                 VALUES (?, ?, ?)
                 """;
 
@@ -42,7 +40,7 @@ public class EmailVerificationDAO extends DBContext {
                     }
                 }
 
-                insertVerificationCode(connection, insertCode, userId, codeHash, expiresAt);
+                insertVerificationCode(connection, insertCode, userId, otpToken, expiresAt);
                 connection.commit();
                 return userId;
             } catch (SQLException exception) {
@@ -53,9 +51,9 @@ public class EmailVerificationDAO extends DBContext {
     }
 
     /** Issues a replacement code only for an inactive account, with a 60-second cooldown. */
-    public boolean issueCodeForPendingEmail(String email, String codeHash, Instant expiresAt)
+    public boolean issueCodeForPendingEmail(String email, String otpToken, Instant expiresAt)
             throws SQLException {
-        return updatePendingEmailAndIssueCode(email, email, codeHash, expiresAt);
+        return updatePendingEmailAndIssueCode(email, email, otpToken, expiresAt);
     }
 
     /** Returns the remaining resend cooldown in seconds for a pending account. */
@@ -88,7 +86,7 @@ public class EmailVerificationDAO extends DBContext {
 
     /** Updates a pending account's email and issues a new code in the same transaction. */
     public boolean updatePendingEmailAndIssueCode(String currentEmail, String newEmail,
-                                                 String codeHash, Instant expiresAt)
+                                                 String otpToken, Instant expiresAt)
             throws SQLException {
         if (currentEmail == null || currentEmail.isBlank()
                 || newEmail == null || newEmail.isBlank()) {
@@ -161,8 +159,8 @@ public class EmailVerificationDAO extends DBContext {
                 }
 
                 insertVerificationCode(connection,
-                        "INSERT INTO email_verification_token (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
-                        userId, codeHash, expiresAt);
+                        "INSERT INTO email_verification_token (user_id, otp_token, expires_at) VALUES (?, ?, ?)",
+                        userId, otpToken, expiresAt);
                 connection.commit();
                 return true;
             } catch (SQLException exception) {
@@ -172,19 +170,21 @@ public class EmailVerificationDAO extends DBContext {
         }
     }
 
-    public boolean activateUserForCode(String email, String codeHash) throws SQLException {
+    public boolean activateUserForCode(String email, String otpToken) throws SQLException {
         try (Connection connection = openConnection()) {
             connection.setAutoCommit(false);
             try {
                 Long userId = null;
-                String storedCodeHash = null;
+                Long tokenId = null;
+                String storedOtpToken = null;
                 int failedAttempts = 0;
                 try (PreparedStatement statement = connection.prepareStatement("""
-                        SELECT t.user_id, t.token_hash, t.failed_attempts
+                        SELECT t.token_id, t.user_id, t.otp_token, t.failed_attempts
                         FROM email_verification_token t
                         JOIN "user" u ON u.user_id = t.user_id
                         WHERE LOWER(u.email) = LOWER(?)
                           AND u.status = 'INACTIVE'
+                          AND t.otp_token IS NOT NULL
                           AND t.used_at IS NULL
                           AND t.expires_at > CURRENT_TIMESTAMP
                         ORDER BY t.created_at DESC
@@ -194,28 +194,27 @@ public class EmailVerificationDAO extends DBContext {
                     statement.setString(1, email.trim());
                     try (ResultSet resultSet = statement.executeQuery()) {
                         if (resultSet.next()) {
+                            tokenId = resultSet.getLong("token_id");
                             userId = resultSet.getLong("user_id");
-                            storedCodeHash = resultSet.getString("token_hash").trim();
+                            storedOtpToken = resultSet.getString("otp_token").trim();
                             failedAttempts = resultSet.getInt("failed_attempts");
                         }
                     }
                 }
 
-                if (userId == null || failedAttempts >= 5) {
+                if (userId == null || tokenId == null || failedAttempts >= 5) {
                     connection.commit();
                     return false;
                 }
 
-                boolean codeMatches = MessageDigest.isEqual(
-                        storedCodeHash.getBytes(StandardCharsets.UTF_8),
-                        codeHash.getBytes(StandardCharsets.UTF_8));
+                boolean codeMatches = storedOtpToken.equals(otpToken);
                 if (!codeMatches) {
                     try (PreparedStatement statement = connection.prepareStatement("""
                             UPDATE email_verification_token
                             SET failed_attempts = failed_attempts + 1
-                            WHERE token_hash = ? AND used_at IS NULL AND failed_attempts < 5
+                            WHERE token_id = ? AND used_at IS NULL AND failed_attempts < 5
                             """)) {
-                        statement.setString(1, storedCodeHash);
+                        statement.setLong(1, tokenId);
                         statement.executeUpdate();
                     }
                     connection.commit();
@@ -235,9 +234,9 @@ public class EmailVerificationDAO extends DBContext {
                 try (PreparedStatement statement = connection.prepareStatement("""
                         UPDATE email_verification_token
                         SET used_at = CURRENT_TIMESTAMP
-                        WHERE token_hash = ? AND used_at IS NULL
+                        WHERE token_id = ? AND used_at IS NULL
                         """)) {
-                    statement.setString(1, storedCodeHash);
+                    statement.setLong(1, tokenId);
                     statement.executeUpdate();
                 }
 
@@ -266,10 +265,10 @@ public class EmailVerificationDAO extends DBContext {
     }
 
     private void insertVerificationCode(Connection connection, String sql, long userId,
-                                        String codeHash, Instant expiresAt) throws SQLException {
+                                        String otpToken, Instant expiresAt) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, userId);
-            statement.setString(2, codeHash);
+            statement.setString(2, otpToken);
             statement.setTimestamp(3, Timestamp.from(expiresAt));
             statement.executeUpdate();
         }
