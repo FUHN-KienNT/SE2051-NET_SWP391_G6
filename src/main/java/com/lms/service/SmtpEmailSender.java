@@ -24,6 +24,17 @@ public class SmtpEmailSender {
                 + "If you did not create this account, you can ignore this email.");
     }
 
+    /** Sends the one-time local-login password generated for a new Google account. */
+    public void sendGoogleLoginPassword(String recipient, String fullName, String password)
+            throws MessagingException {
+        send(recipient, "Your LMS account is ready", "Hello " + fullName + ",\n\n"
+                + "Your LMS account is active. You can sign in with Google or use the details below:\n\n"
+                + "Email: " + recipient + "\n"
+                + "Temporary password: " + password + "\n\n"
+                + "You can change this password after signing in. Keep this email private and delete it after use.\n\n"
+                + "If you did not sign in with Google, please contact the LMS support team.");
+    }
+
     /** Gửi thông tin tài khoản vừa được admin tạo cho người dùng. */
     public void sendAccountCreated(String recipient, String fullName, String email,
             String password, String roleName) throws MessagingException {

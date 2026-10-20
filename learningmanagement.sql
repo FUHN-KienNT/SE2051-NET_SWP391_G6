@@ -75,6 +75,8 @@ CREATE TABLE "user"
     full_name   VARCHAR(100) NOT NULL,
     email       VARCHAR(255) NOT NULL UNIQUE,
     password    VARCHAR(255) NOT NULL,
+    google_sub  VARCHAR(255),
+    google_password_email_sent BOOLEAN NOT NULL DEFAULT FALSE,
     status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
     phone       VARCHAR(20)  NULL,
     address     VARCHAR(255) NULL,

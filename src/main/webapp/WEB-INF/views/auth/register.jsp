@@ -154,7 +154,7 @@
 
                             <!-- Đăng nhập bằng Google -->
                             <div class="d-grid gap-2">
-                                <a href="#"
+                                <a href="${pageContext.request.contextPath}/auth/google"
                                     class="btn btn-outline-secondary google-auth-btn btn-sm py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 text-secondary">
                                     <i class="bi bi-google text-danger"></i>
                                     <span class="small fw-medium">Đăng ký bằng Google</span>

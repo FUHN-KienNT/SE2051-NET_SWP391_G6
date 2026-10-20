@@ -22,6 +22,7 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
     /** Không SELECT cột avatar (BYTEA) để danh sách nhẹ; chỉ trả về cờ has_avatar. */
     private static final String SELECT_USER = """
             SELECT u.user_id, u.role_id, u.full_name, u.email, u.password, u.status,
+                   u.google_sub, u.google_password_email_sent,
                    u.phone, u.address, u.note,
                    (u.avatar IS NOT NULL) AS has_avatar,
                    r.setting_name AS role_name
@@ -73,6 +74,154 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
                         ? Optional.of(mapUser(resultSet))
                         : Optional.empty();
             }
+        }
+    }
+
+    /** Loads an account by email and status so authentication can verify encoded passwords. */
+    public Optional<User> findByEmailAndStatus(String email, String status) throws SQLException {
+        if (email == null || email.isBlank() || status == null || status.isBlank()) {
+            return Optional.empty();
+        }
+
+        String sql = SELECT_USER + " WHERE LOWER(u.email) = LOWER(?) AND u.status = ?";
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
+            statement.setString(2, status.trim().toUpperCase());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(mapUser(resultSet)) : Optional.empty();
+            }
+        }
+    }
+
+    public Optional<User> findByGoogleSub(String googleSub) throws SQLException {
+        if (googleSub == null || googleSub.isBlank()) {
+            return Optional.empty();
+        }
+        String sql = SELECT_USER + " WHERE u.google_sub = ?";
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, googleSub);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(mapUser(resultSet)) : Optional.empty();
+            }
+        }
+    }
+
+    public Optional<User> findByEmail(String email) throws SQLException {
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
+        }
+        String sql = SELECT_USER + " WHERE LOWER(u.email) = LOWER(?)";
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email.trim());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(mapUser(resultSet)) : Optional.empty();
+            }
+        }
+    }
+
+    /** Creates an active student account with a Google identity and hashed temporary password. */
+    public Optional<User> insertGoogleAccount(String fullName, String email,
+            String passwordHash, String googleSub) throws SQLException {
+        String sql = """
+                INSERT INTO "user"
+                    (role_id, full_name, email, password, google_sub, google_password_email_sent, status)
+                VALUES (4, ?, ?, ?, ?, FALSE, 'ACTIVE')
+                RETURNING user_id
+                """;
+        long userId;
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fullName);
+            statement.setString(2, email);
+            statement.setString(3, passwordHash);
+            statement.setString(4, googleSub);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return Optional.empty();
+                }
+                userId = resultSet.getLong("user_id");
+            }
+        }
+        return findById(userId);
+    }
+
+    /** Links a verified Google identity and activates a matching account without email OTP. */
+    public boolean linkGoogleIdentity(long userId, String googleSub) throws SQLException {
+        String sql = """
+                UPDATE "user"
+                SET google_sub = ?,
+                    status = 'ACTIVE',
+                    google_password_email_sent = TRUE
+                WHERE user_id = ?
+                  AND google_sub IS NULL
+                  AND status IN ('ACTIVE', 'INACTIVE')
+                """;
+        try (Connection connection = openConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                int updated;
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setString(1, googleSub);
+                    statement.setLong(2, userId);
+                    updated = statement.executeUpdate();
+                }
+                if (updated == 1) {
+                    try (PreparedStatement statement = connection.prepareStatement("""
+                            UPDATE email_verification_token
+                            SET used_at = CURRENT_TIMESTAMP
+                            WHERE user_id = ? AND used_at IS NULL
+                            """)) {
+                        statement.setLong(1, userId);
+                        statement.executeUpdate();
+                    }
+                }
+                connection.commit();
+                return updated == 1;
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
+            }
+        }
+    }
+
+    public boolean updatePassword(Long userId, String passwordValue) throws SQLException {
+        if (userId == null || passwordValue == null || passwordValue.isBlank()) {
+            return false;
+        }
+        String sql = "UPDATE \"user\" SET password = ? WHERE user_id = ?";
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, passwordValue);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /** Stores a newly generated password hash while an initial credential email is pending. */
+    public boolean replaceUnsentGooglePassword(Long userId, String passwordHash) throws SQLException {
+        if (userId == null || passwordHash == null || passwordHash.isBlank()) {
+            return false;
+        }
+        String sql = """
+                UPDATE "user" SET password = ?
+                WHERE user_id = ? AND google_sub IS NOT NULL AND google_password_email_sent = FALSE
+                """;
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean markGooglePasswordEmailSent(Long userId) throws SQLException {
+        if (userId == null) {
+            return false;
+        }
+        String sql = """
+                UPDATE "user" SET google_password_email_sent = TRUE
+                WHERE user_id = ? AND google_sub IS NOT NULL
+                """;
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, userId);
+            return statement.executeUpdate() == 1;
         }
     }
 
@@ -250,6 +399,8 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
         user.setFullName(resultSet.getString("full_name"));
         user.setEmail(resultSet.getString("email"));
         user.setPassword(resultSet.getString("password"));
+        user.setGoogleSub(resultSet.getString("google_sub"));
+        user.setGooglePasswordEmailSent(resultSet.getBoolean("google_password_email_sent"));
         user.setStatus(resultSet.getString("status"));
         user.setPhone(resultSet.getString("phone"));
         user.setAddress(resultSet.getString("address"));

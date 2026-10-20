@@ -4,6 +4,7 @@
         <jsp:include page="/WEB-INF/views/common/header.jsp">
             <jsp:param name="title" value="Trang chủ - LMS" />
             <jsp:param name="customCss" value="assets/css/public-home.css" />
+            <jsp:param name="activeNav" value="public-home" />
         </jsp:include>
 
         <main class="container my-4 my-md-5 flex-grow-1 public-home-page">

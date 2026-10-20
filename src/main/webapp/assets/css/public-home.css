@@ -13,41 +13,6 @@
     color: var(--public-ink);
 }
 
-/* Keep the shared navigation on one line on wide screens. */
-@media (min-width: 1200px) {
-    body:has(.public-home-page) .navbar > .container {
-        flex-wrap: nowrap;
-        gap: 0.5rem;
-    }
-
-    body:has(.public-home-page) .navbar-nav {
-        flex-wrap: nowrap;
-        margin-left: 0.2rem !important;
-    }
-
-    body:has(.public-home-page) .navbar-nav .nav-link {
-        padding-right: 0.55rem !important;
-        padding-left: 0.55rem !important;
-        font-size: 0.88rem;
-        white-space: nowrap;
-    }
-
-    body:has(.public-home-page) .navbar form[role="search"] {
-        flex: 0 0 235px;
-        margin-right: 0.35rem !important;
-    }
-
-    body:has(.public-home-page) .navbar form[role="search"] input {
-        width: 188px !important;
-    }
-
-    body:has(.public-home-page) .navbar .d-flex.align-items-center.gap-2 > .btn {
-        padding-right: 0.8rem;
-        padding-left: 0.8rem;
-        white-space: nowrap;
-    }
-}
-
 /* Welcome hero */
 .public-home-hero {
     position: relative;

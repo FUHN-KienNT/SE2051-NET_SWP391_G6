@@ -11,6 +11,14 @@ JSP, Servlet, JDBC và PostgreSQL
 6. For an existing database, apply `email_verification_migration.sql` before enabling registration email verification. It replaces `token_hash` with the six-digit `otp_token`; previously issued hashed OTPs are invalidated. Fresh databases created from `learningmanagement.sql` already use `otp_token`.
 7. Email verification requires `SMTP_HOST` and `MAIL_FROM` in the Tomcat process environment or JVM system properties. `SMTP_PORT` defaults to `587`; if the SMTP server requires authentication, set `SMTP_USERNAME` and `SMTP_PASSWORD` together. Restart Tomcat after changing these settings; do not commit SMTP credentials.
 
+## Google sign-in
+
+1. Apply `google_login_migration.sql` to an existing LMS database. Fresh databases created from `learningmanagement.sql` already include the Google identity columns.
+2. In Google Cloud Console, create an OAuth client of type **Web application** and register this local redirect URI exactly: `http://localhost:8080/lms/auth/google/callback`.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in the Tomcat process environment or JVM system properties. For local use, `GOOGLE_REDIRECT_URI` should be `http://localhost:8080/lms/auth/google/callback`; use the public HTTPS callback in a deployed environment. The application does not load `.env` files automatically. Keep the client secret out of source control.
+4. Configure SMTP as described above. A first-time Google account is created as an active student without the email OTP and receives one randomly generated 8-character temporary password by email. Google identity is matched by its stable `sub`; the temporary password is stored as a PBKDF2 hash. Existing local passwords are upgraded to PBKDF2 after a successful password login.
+5. Customers can change the emailed password at `/change-password` after signing in. If SMTP delivery fails, Google sign-in still works and the account retries sending the temporary password on a later Google sign-in.
+
 ## Package
 
 - `controller`: các servlet

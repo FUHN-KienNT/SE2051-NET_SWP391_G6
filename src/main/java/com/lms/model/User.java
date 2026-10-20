@@ -12,6 +12,8 @@ public class User {
     private String address;
     private String note;
     private boolean hasAvatar;
+    private String googleSub;
+    private boolean googlePasswordEmailSent;
     /** Tên role lấy từ bảng setting (nếu có JOIN). */
     private String settingRoleName;
 
@@ -126,5 +128,21 @@ public class User {
 
     public void setHasAvatar(boolean hasAvatar) {
         this.hasAvatar = hasAvatar;
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public void setGoogleSub(String googleSub) {
+        this.googleSub = googleSub;
+    }
+
+    public boolean isGooglePasswordEmailSent() {
+        return googlePasswordEmailSent;
+    }
+
+    public void setGooglePasswordEmailSent(boolean googlePasswordEmailSent) {
+        this.googlePasswordEmailSent = googlePasswordEmailSent;
     }
 }

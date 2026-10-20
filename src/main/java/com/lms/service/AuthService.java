@@ -3,6 +3,7 @@ package com.lms.service;
 import com.lms.dao.UserDAO;
 import com.lms.dto.UserDTO;
 import com.lms.model.User;
+import com.lms.util.PasswordHasher;
 
 import java.sql.SQLException;
 import java.util.Collections;
@@ -39,9 +40,7 @@ public class AuthService {
         if (userDTO == null) {
             return Optional.empty();
         }
-
-        return userDAO.findByEmailAndPassword(
-                userDTO.getEmail(), userDTO.getPassword());
+        return authenticate(userDTO.getEmail(), userDTO.getPassword(), "ACTIVE");
     }
 
     public Optional<User> findPendingEmailVerificationAccount(UserDTO userDTO) throws SQLException {
@@ -49,8 +48,33 @@ public class AuthService {
             return Optional.empty();
         }
 
-        return userDAO.findInactiveByEmailAndPassword(
-                userDTO.getEmail(), userDTO.getPassword());
+        return authenticate(userDTO.getEmail(), userDTO.getPassword(), PENDING_STATUS);
+    }
+
+    private Optional<User> authenticate(String email, String password, String requiredStatus)
+            throws SQLException {
+        if (email == null || email.isBlank() || password == null) {
+            return Optional.empty();
+        }
+        Optional<User> userOpt = userDAO.findByEmailAndStatus(email, requiredStatus);
+        if (userOpt.isEmpty()) {
+            return Optional.empty();
+        }
+
+        User user = userOpt.get();
+        String storedPassword = user.getPassword();
+        if (!PasswordHasher.matches(password, storedPassword)) {
+            return Optional.empty();
+        }
+
+        if (!PasswordHasher.isHashed(storedPassword)) {
+            String passwordHash = PasswordHasher.hash(password);
+            if (!userDAO.updatePassword(user.getUserId(), passwordHash)) {
+                return Optional.empty();
+            }
+            user.setPassword(passwordHash);
+        }
+        return Optional.of(user);
     }
 
     public int getEmailVerificationCooldownSeconds(String email) throws SQLException {
@@ -103,4 +127,5 @@ public class AuthService {
             errors = Collections.unmodifiableMap(new LinkedHashMap<>(errors));
         }
     }
+
 }

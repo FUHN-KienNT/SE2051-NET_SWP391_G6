@@ -34,7 +34,7 @@
 
         <!-- Header / Navigation Bar -->
         <header class="sticky-top bg-white border-bottom shadow-sm">
-            <nav class="navbar navbar-expand-lg navbar-light py-2">
+            <nav class="navbar navbar-expand-xl navbar-light py-2">
                 <div class="container">
                     <!-- Brand / Logo -->
                     <c:choose>
@@ -68,7 +68,7 @@
                             <div class="collapse navbar-collapse" id="navbarMain">
                                 <c:set var="isCoursesNav" value="${param.activeNav == 'courses'}" />
                                 <c:set var="isMyCoursesNav" value="${param.activeNav == 'my-courses'}" />
-                                <c:set var="isHomeActive" value="${not isCoursesNav and not isMyCoursesNav and (param.activeNav == 'home' or empty param.activeNav)}" />
+                                <c:set var="isHomeActive" value="${param.activeNav == 'home' or param.activeNav == 'public-home'}" />
                                 <!-- Main Nav Links -->
                                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                                     <li class="nav-item">
@@ -189,7 +189,6 @@
                                                             <i class="bi bi-person"></i>Trang cá nhân
                                                         </a>
                                                     </li>
-
                                                     <%-- Admin --%>
                                                     <c:if
                                                         test="${sessionScope.user.role == 'ADMIN' or sessionScope.user.roleId == 1 or sessionScope.account.role == 'Admin' or sessionScope.account.role == 'ADMIN'}">
@@ -292,3 +291,12 @@
                             </div>
                             </nav>
                             </header>
+
+                            <c:if test="${not empty sessionScope.googlePasswordDeliveryNotice}">
+                                <div class="container mt-3">
+                                    <div class="alert alert-warning small mb-0" role="status">
+                                        <c:out value="${sessionScope.googlePasswordDeliveryNotice}" />
+                                    </div>
+                                </div>
+                                <c:remove var="googlePasswordDeliveryNotice" scope="session" />
+                            </c:if>
