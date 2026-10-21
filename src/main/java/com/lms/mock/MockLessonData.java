@@ -586,103 +586,30 @@ public final class MockLessonData {
 
     private static String buildRichLessonContent(String title, String topic, String summary) {
         return """
-                                <div class="lesson-rich-content">
-                                    <section class="lesson-section mb-4">
-                                        <h2 class="lesson-heading-1">1. Tổng quan bài học: %s</h2>
-                                        <p class="lesson-paragraph">
-                                            %s
-                                        </p>
-                                        <p class="lesson-paragraph">
-                                            Trong thực tế phát triển phần mềm chuyên nghiệp, việc nắm vững <strong>%s</strong> là chìa khóa để viết mã nguồn tối ưu, dễ bảo trì và mở rộng sau này.
-                                        </p>
-
-                                        <div class="lesson-code-card mb-4">
-                                            <div class="lesson-code-header">
-                                                <span class="d-flex align-items-center gap-2">
-                                                    <i class="bi bi-file-earmark-code text-primary"></i>
-                                                    <strong>Mã nguồn minh họa (%s):</strong>
-                                                </span>
-                                                <button class="btn btn-sm btn-outline-secondary copy-btn" onclick="copyCode(this)" title="Sao chép">
-                                                    <i class="bi bi-clipboard"></i> Copy
-                                                </button>
-                                            </div>
-                                            <pre class="lesson-code-body"><code>// Thực hành bài học: %s
-                package com.lms.demo;
-
-                public class DemoProcessor {
-                    public static void main(String[] args) {
-                        System.out.println("=== Thực thi bài học: %s ===");
-
-                        // Gọi hàm xử lý chính
-                        processData("%s");
-                    }
-
-                    public static void processData(String input) {
-                        if (input != null && !input.isEmpty()) {
-                            System.out.println("[OK] Đã xử lý dữ liệu chủ đề: " + input);
-                        }
-                    }
-                }</code></pre>
-                                        </div>
-                                    </section>
-
-                                    <section class="lesson-section mb-4">
-                                        <h2 class="lesson-heading-1">2. Lưu ý và Thực hành</h2>
-                                        <div class="lesson-alert-card mb-3">
-                                            <div class="alert-icon text-primary"><i class="bi bi-lightbulb fs-4"></i></div>
-                                            <div class="alert-content">
-                                                <strong>Kiến thức trọng tâm:</strong> Học viên nên chạy thử mã nguồn ví dụ trên môi trường IDE (IntelliJ / Eclipse), thử nghiệm chỉnh sửa biến đầu vào để hiểu rõ luồng chạy.
-                                            </div>
-                                        </div>
-                                        <div class="lesson-alert-card mb-3">
-                                            <div class="alert-icon text-success"><i class="bi bi-check2-square fs-4"></i></div>
-                                            <div class="alert-content">
-                                                <strong>Yêu cầu hoàn thành:</strong> Đảm bảo hiểu rõ bản chất lý thuyết trước khi bấm nút "Đánh dấu hoàn thành" để hệ thống tính tiến độ bài học.
-                                            </div>
-                                        </div>
-                                    </section>
-                                </div>
-                                """
-                .formatted(title, summary, topic, topic, title, title, topic);
+                <div class="lesson-rich-content">
+                    <p class="lesson-paragraph mb-4">
+                        %s
+                    </p>
+                    <p class="lesson-paragraph mb-4">
+                        Trong thực tế phát triển phần mềm chuyên nghiệp, việc nắm vững <strong>%s</strong> là chìa khóa để viết mã nguồn tối ưu, dễ bảo trì và mở rộng sau này.
+                    </p>
+                </div>
+                """
+                .formatted(summary, topic);
     }
 
     private static String buildRichPostgresContent(String title, String topic, String summary) {
         return """
-                                <div class="lesson-rich-content">
-                                    <section class="lesson-section mb-4">
-                                        <h2 class="lesson-heading-1">1. Kiến thức cốt lõi: %s</h2>
-                                        <p class="lesson-paragraph">
-                                            %s
-                                        </p>
-
-                                        <div class="lesson-code-card mb-4">
-                                            <div class="lesson-code-header">
-                                                <span class="d-flex align-items-center gap-2">
-                                                    <i class="bi bi-database text-info"></i>
-                                                    <strong>Câu lệnh SQL mẫu (%s):</strong>
-                                                </span>
-                                                <button class="btn btn-sm btn-outline-secondary copy-btn" onclick="copyCode(this)" title="Sao chép">
-                                                    <i class="bi bi-clipboard"></i> Copy
-                                                </button>
-                                            </div>
-                                            <pre class="lesson-code-body"><code>-- PostgreSQL Script: %s
-                CREATE TABLE IF NOT EXISTS courses (
-                    course_id BIGSERIAL PRIMARY KEY,
-                    title VARCHAR(255) NOT NULL,
-                    category_name VARCHAR(100),
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-
-                -- Truy vấn mẫu
-                SELECT course_id, title, category_name
-                FROM courses
-                WHERE category_name IS NOT NULL
-                ORDER BY created_at DESC;</code></pre>
-                                        </div>
-                                    </section>
-                                </div>
-                                """
-                .formatted(title, summary, topic, title);
+                <div class="lesson-rich-content">
+                    <p class="lesson-paragraph mb-4">
+                        %s
+                    </p>
+                    <p class="lesson-paragraph mb-4">
+                        Trong thực tế phát triển cơ sở dữ liệu và hệ thống quản trị, việc nắm vững <strong>%s</strong> là chìa khóa để thiết kế cơ sở dữ liệu tối ưu, bảo toàn tính toàn vẹn dữ liệu và mở rộng sau này.
+                    </p>
+                </div>
+                """
+                .formatted(summary, topic);
     }
 
     /* ── Inner Data Class ── */
