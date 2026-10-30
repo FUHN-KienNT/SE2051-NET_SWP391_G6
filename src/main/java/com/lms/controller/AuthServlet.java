@@ -3,6 +3,7 @@ package com.lms.controller;
 import com.lms.dto.UserDTO;
 import com.lms.model.User;
 import com.lms.service.AuthService;
+import com.lms.service.PasswordResetService;
 import com.lms.util.AppConstants;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,6 +12,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
@@ -18,13 +22,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @WebServlet(urlPatterns = {
-        "/login", "/register", "/forgot-password", "/logout",
-        "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/logout"
+        "/login", "/register", "/forgot-password", "/reset-password", "/change-password", "/logout",
+        "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password", "/auth/logout"
 })
 public class AuthServlet extends BaseServlet {
 
     private static final Logger LOGGER = Logger.getLogger(AuthServlet.class.getName());
+    private static final SecureRandom CSRF_RANDOM = new SecureRandom();
     private final AuthService authService = new AuthService();
+    private final PasswordResetService passwordResetService = new PasswordResetService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -50,12 +56,30 @@ public class AuthServlet extends BaseServlet {
             case "/auth/forgot-password":
                 render(request, response, "auth/forgot-password");
                 break;
+            case "/reset-password":
+            case "/auth/reset-password":
+                request.setAttribute("email", request.getParameter("email"));
+                render(request, response, "auth/reset-password");
+                break;
+            case "/change-password":
+                if (authorize(request, response)) {
+                    request.setAttribute("csrfToken", csrfToken(request));
+                    render(request, response, "auth/change-password");
+                }
+                break;
             case "/logout":
             case "/auth/logout":
                 handleLogout(request, response);
                 break;
             case "/login":
             case "/auth/login":
+                if ("1".equals(request.getParameter("passwordChanged"))) {
+                    request.setAttribute("message", "Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
+                } else if ("1".equals(request.getParameter("passwordReset"))) {
+                    request.setAttribute("message", "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
+                }
+                render(request, response, "auth/login");
+                break;
             default:
                 render(request, response, "auth/login");
                 break;
@@ -65,6 +89,7 @@ public class AuthServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         String path = request.getServletPath();
 
         switch (path) {
@@ -78,12 +103,137 @@ public class AuthServlet extends BaseServlet {
                 break;
             case "/forgot-password":
             case "/auth/forgot-password":
-                render(request, response, "auth/forgot-password");
+                handleForgotPassword(request, response);
+                break;
+            case "/reset-password":
+            case "/auth/reset-password":
+                handlePasswordReset(request, response);
+                break;
+            case "/change-password":
+                handleChangePassword(request, response);
                 break;
             default:
                 render(request, response, "/home");
                 break;
         }
+    }
+
+    private void handleForgotPassword(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String email = request.getParameter("txtEmail");
+        request.setAttribute("email", email == null ? "" : email.trim());
+        try {
+            PasswordResetService.RequestResult result = passwordResetService.requestReset(email);
+            switch (result) {
+                case CODE_SENT -> {
+                    request.setAttribute("message", "Mã đặt lại mật khẩu đã được gửi. Mã có hiệu lực trong 10 phút; hãy kiểm tra cả mục spam.");
+                    render(request, response, "auth/reset-password");
+                    return;
+                }
+                case EMAIL_NOT_FOUND -> request.setAttribute("error", "Email này chưa được đăng ký trong hệ thống.");
+                case INVALID_EMAIL -> request.setAttribute("error", "Vui lòng nhập địa chỉ email hợp lệ.");
+                case RATE_LIMITED -> request.setAttribute("error", "Mã vừa được gửi. Vui lòng đợi 60 giây trước khi yêu cầu mã khác.");
+                case EMAIL_DELIVERY_FAILED -> request.setAttribute("error", "Không gửi được email lúc này. Vui lòng thử lại sau hoặc báo quản trị viên kiểm tra SMTP.");
+            }
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE, "A password reset request could not be recorded.", exception);
+            request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau.");
+        }
+        render(request, response, "auth/forgot-password");
+    }
+
+    private void handlePasswordReset(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String email = request.getParameter("email");
+        String code = request.getParameter("code");
+        String newPassword = request.getParameter("newPassword");
+        String confirmPassword = request.getParameter("confirmPassword");
+        request.setAttribute("email", email);
+
+        if (!PasswordResetService.isValidNewPassword(newPassword)) {
+            request.setAttribute("error", "Mật khẩu mới phải có từ 8 đến 128 ký tự.");
+            render(request, response, "auth/reset-password");
+            return;
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            request.setAttribute("error", "Mật khẩu xác nhận không khớp.");
+            render(request, response, "auth/reset-password");
+            return;
+        }
+
+        try {
+            if (passwordResetService.resetPassword(email, code, newPassword)) {
+                redirect(request, response, "/login?passwordReset=1");
+                return;
+            }
+            request.setAttribute("error", "Mã không đúng, đã hết hạn hoặc đã vượt quá số lần nhập cho phép. Vui lòng yêu cầu mã mới.");
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE, "A password reset could not be completed.", exception);
+            request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau.");
+        }
+        render(request, response, "auth/reset-password");
+    }
+
+    private void handleChangePassword(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        if (!authorize(request, response)) {
+            return;
+        }
+
+        HttpSession session = request.getSession(false);
+        String expectedCsrfToken = (String) session.getAttribute("passwordChangeCsrfToken");
+        String suppliedCsrfToken = request.getParameter("csrfToken");
+        if (expectedCsrfToken == null || suppliedCsrfToken == null
+                || !MessageDigest.isEqual(expectedCsrfToken.getBytes(StandardCharsets.UTF_8),
+                        suppliedCsrfToken.getBytes(StandardCharsets.UTF_8))) {
+            request.setAttribute("error", "Phiên gửi biểu mẫu đã hết hạn. Vui lòng thử lại.");
+            request.setAttribute("csrfToken", csrfToken(request));
+            render(request, response, "auth/change-password");
+            return;
+        }
+
+        String currentPassword = request.getParameter("currentPassword");
+        String newPassword = request.getParameter("newPassword");
+        String confirmPassword = request.getParameter("confirmPassword");
+        if (!PasswordResetService.isValidNewPassword(newPassword)) {
+            request.setAttribute("error", "Mật khẩu mới phải có từ 8 đến 128 ký tự.");
+        } else if (!newPassword.equals(confirmPassword)) {
+            request.setAttribute("error", "Mật khẩu xác nhận không khớp.");
+        } else {
+            try {
+                PasswordResetService.ChangePasswordResult result = passwordResetService.changePassword(
+                        getCurrentUser(request).getUserId(), currentPassword, newPassword);
+                switch (result) {
+                    case CHANGED -> {
+                        session.invalidate();
+                        redirect(request, response, "/login?passwordChanged=1");
+                        return;
+                    }
+                    case INVALID_CURRENT_PASSWORD -> request.setAttribute("error", "Mật khẩu hiện tại không chính xác.");
+                    case SAME_AS_CURRENT -> request.setAttribute("error", "Mật khẩu mới phải khác mật khẩu hiện tại.");
+                    case INVALID_NEW_PASSWORD -> request.setAttribute("error", "Mật khẩu mới phải có từ 8 đến 128 ký tự.");
+                    default -> request.setAttribute("error", "Không thể đổi mật khẩu lúc này. Vui lòng thử lại.");
+                }
+            } catch (SQLException exception) {
+                LOGGER.log(Level.SEVERE, "An authenticated password change could not be completed.", exception);
+                request.setAttribute("error", "Hệ thống đang gặp lỗi. Vui lòng thử lại sau.");
+            }
+        }
+
+        request.setAttribute("csrfToken", csrfToken(request));
+        render(request, response, "auth/change-password");
+    }
+
+    private String csrfToken(HttpServletRequest request) {
+        HttpSession session = request.getSession();
+        String token = (String) session.getAttribute("passwordChangeCsrfToken");
+        if (token == null) {
+            byte[] bytes = new byte[32];
+            CSRF_RANDOM.nextBytes(bytes);
+            token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+            session.setAttribute("passwordChangeCsrfToken", token);
+        }
+        return token;
     }
 
     private void handleLogin(HttpServletRequest request, HttpServletResponse response)

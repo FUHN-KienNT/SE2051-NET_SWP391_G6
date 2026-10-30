@@ -24,6 +24,16 @@ public class SmtpEmailSender {
                 + "If you did not create this account, you can ignore this email.");
     }
 
+    /** Sends a short-lived, single-use password reset code. */
+    public void sendPasswordResetCode(String recipient, String fullName, String resetCode)
+            throws MessagingException {
+        send(recipient, "Your LMS password reset code", "Hello " + fullName + ",\n\n"
+                + "We received a request to reset the password for your LMS account.\n\n"
+                + "Enter this code on the password reset page (it expires in 10 minutes and can only be used once):\n\n"
+                + resetCode + "\n\n"
+                + "If you did not request a password reset, you can ignore this email.");
+    }
+
     /** Sends the one-time local-login password generated for a new Google account. */
     public void sendGoogleLoginPassword(String recipient, String fullName, String password)
             throws MessagingException {

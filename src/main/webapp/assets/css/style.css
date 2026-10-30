@@ -170,15 +170,15 @@ header .navbar .d-flex.align-items-center.gap-2 > .btn-outline-primary:hover {
 }
 
 header .navbar .d-flex.align-items-center.gap-2 > .btn-success {
-    border-color: #1769d2 !important;
-    background: #1769d2 !important;
+    border-color: #198754 !important;
+    background: #198754 !important;
     color: #ffffff !important;
 }
 
 header .navbar .d-flex.align-items-center.gap-2 > .btn-success:hover {
     transform: translateY(-1px) !important;
-    border-color: #1259b7 !important;
-    background: #1259b7 !important;
+    border-color: #157347 !important;
+    background: #157347 !important;
 }
 
 header .navbar-toggler {

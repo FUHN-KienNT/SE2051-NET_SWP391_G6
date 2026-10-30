@@ -64,14 +64,7 @@
 
                                 <!-- Password input -->
                                 <div class="mb-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <label for="passwordInput" class="form-label small fw-semibold mb-0">Mật
-                                            khẩu</label>
-                                        <a href="${pageContext.request.contextPath}/forgot-password"
-                                            class="small text-decoration-none text-primary">
-                                            Quên mật khẩu?
-                                        </a>
-                                    </div>
+                                    <label for="passwordInput" class="form-label small fw-semibold mb-1">Mật khẩu</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light text-muted border-end-0">
                                             <i class="bi bi-lock"></i>
@@ -99,12 +92,11 @@
                                     <span>Đăng nhập</span>
                                     <i class="bi bi-box-arrow-in-right"></i>
                                 </button>
+                                <div class="text-end mt-2 small">
+                                    <a href="${pageContext.request.contextPath}/forgot-password"
+                                        class="text-decoration-none text-primary">Quên mật khẩu?</a>
+                                </div>
                             </form>
-
-                            <div class="text-end mt-2 small">
-                                <a href="${pageContext.request.contextPath}/auth/resend-verification"
-                                   class="text-decoration-none text-primary">Chưa nhận được email kích hoạt?</a>
-                            </div>
 
                             <!-- Divider -->
                             <div class="position-relative my-4 text-center">

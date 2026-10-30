@@ -15,7 +15,7 @@
                             <i class="bi bi-key-fill fs-2 text-primary"></i>
                         </div>
                         <h3 class="fw-bold mb-1">Quên mật khẩu</h3>
-                        <p class="text-secondary small">Nhập email của bạn để nhận hướng dẫn đặt lại mật khẩu</p>
+                        <p class="text-secondary small">Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.</p>
                     </div>
 
                     <c:if test="${not empty error}">
@@ -42,12 +42,12 @@
                                     <i class="bi bi-envelope"></i>
                                 </span>
                                 <input type="email" class="form-control border-start-0 ps-1" id="emailInput"
-                                    name="txtEmail" placeholder="name@example.com" required autofocus>
+                                    name="txtEmail" placeholder="name@example.com" value="<c:out value='${email}' />" required autofocus>
                             </div>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3 shadow-sm mb-3">
-                            Gửi yêu cầu
+                            Gửi mã
                         </button>
 
                         <div class="text-center">
