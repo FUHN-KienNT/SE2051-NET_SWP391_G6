@@ -110,7 +110,7 @@
                                     <li class="nav-item">
                                         <a class="nav-link px-3 ${param.activeNav == 'registration-history' ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                            href="${pageContext.request.contextPath}/student/registration-history">
-                                            <i class="bi bi-receipt me-1"></i>Lịch sử đăng ký
+                                            <i class="bi bi-receipt me-1 "></i>Lịch sử đăng ký
                                         </a>
                                     </li>
                                 </ul>
@@ -189,6 +189,14 @@
                                                             <i class="bi bi-person"></i>Trang cá nhân
                                                         </a>
                                                     </li>
+                                                    <c:if test="${not empty sessionScope.user}">
+                                                        <li>
+                                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                               href="${pageContext.request.contextPath}/change-password">
+                                                                <i class="bi bi-key"></i>Đổi mật khẩu
+                                                            </a>
+                                                        </li>
+                                                    </c:if>
                                                     <%-- Admin --%>
                                                     <c:if
                                                         test="${sessionScope.user.role == 'ADMIN' or sessionScope.user.roleId == 1 or sessionScope.account.role == 'Admin' or sessionScope.account.role == 'ADMIN'}">
@@ -282,7 +290,7 @@
                                             </a>
                                             <a href="${pageContext.request.contextPath}/register"
                                                class="btn btn-success btn-sm px-3 fw-medium">
-                                                <i class="bi bi-person-plus me-1"></i>Đăng ký
+                                                <i class="bi bi-person-plus me-1 "></i>Đăng ký
                                             </a>
                                         </c:otherwise>
                                     </c:choose>

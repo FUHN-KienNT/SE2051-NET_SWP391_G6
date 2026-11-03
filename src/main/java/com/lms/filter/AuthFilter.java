@@ -98,6 +98,7 @@ public class AuthFilter implements Filter {
                 || path.startsWith("/login")
                 || path.startsWith("/register")
                 || path.startsWith("/forgot-password")
+                || path.startsWith("/reset-password")
                 || path.startsWith("/logout")
                 || path.startsWith("/auth/");
     }
@@ -110,6 +111,7 @@ public class AuthFilter implements Filter {
                 || path.startsWith("/my-courses")
                 || path.startsWith("/student-course")
                 || path.startsWith("/profile")
+                || path.equals("/change-password")
                 || path.startsWith("/quiz/");
     }
 }
