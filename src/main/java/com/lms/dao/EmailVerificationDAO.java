@@ -169,7 +169,7 @@ public class EmailVerificationDAO extends DBContext {
             }
         }
     }
-
+    //Active user for code
     public boolean activateUserForCode(String email, String otpToken) throws SQLException {
         try (Connection connection = openConnection()) {
             connection.setAutoCommit(false);

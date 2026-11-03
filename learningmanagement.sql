@@ -78,6 +78,7 @@ CREATE TABLE "user"
     google_sub  VARCHAR(255),
     google_password_email_sent BOOLEAN NOT NULL DEFAULT FALSE,
     status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     phone       VARCHAR(20)  NULL,
     address     VARCHAR(255) NULL,
     note        TEXT         NULL,

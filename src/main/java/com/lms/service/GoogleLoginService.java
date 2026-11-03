@@ -85,7 +85,7 @@ public class GoogleLoginService {
         boolean emailSent = sendTemporaryPassword(user, temporaryPassword);
         return new LoginOutcome(user, true, emailSent);
     }
-
+    //Check for account Google nếu trùng với email khác
     private User linkExistingAccount(User user, String googleSub) throws SQLException {
         if ("LOCKED".equalsIgnoreCase(user.getStatus())) {
             throw new GoogleLoginException("Tài khoản này đang bị khóa.");
@@ -136,7 +136,7 @@ public class GoogleLoginService {
             return false;
         }
     }
-
+    //Generate {8 random char password
     private static String generateTemporaryPassword() {
         char[] password = new char[8];
         for (int index = 0; index < password.length; index++) {

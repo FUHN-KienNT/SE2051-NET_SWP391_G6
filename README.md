@@ -1,6 +1,7 @@
 # LMS
 
 JSP, Servlet, JDBC và PostgreSQL
+##!!! Running all script migration before running project .
 ## Enviroment
 
 1. JDK 17 , Tomcat 10.1xx

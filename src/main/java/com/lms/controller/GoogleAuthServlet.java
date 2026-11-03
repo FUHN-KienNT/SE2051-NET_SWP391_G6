@@ -48,7 +48,7 @@ public class GoogleAuthServlet extends BaseServlet {
         if (!googleOAuthClient.isConfigured()) {
             response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
             showLoginError(request, response,
-                    "Google login chưa được cấu hình trên máy chủ. Vui lòng báo quản trị viên.");
+                    "Có lỗi xảy ra , Vui lòng thử lại sau .");
             return;
         }
 

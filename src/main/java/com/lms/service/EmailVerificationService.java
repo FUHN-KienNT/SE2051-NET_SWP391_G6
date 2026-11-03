@@ -49,6 +49,7 @@ public class EmailVerificationService {
     }
 
     /** Always safe to call from a public endpoint; the caller should return a generic message. */
+    //Resend new code
     public boolean resend(String currentEmail, String newEmail) throws java.sql.SQLException {
         if (newEmail == null || newEmail.isBlank()) {
             return false;
@@ -76,7 +77,7 @@ public class EmailVerificationService {
             return false;
         }
     }
-
+    //Random 6 digits code
     private static String generateCode() {
         return String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000));
     }
