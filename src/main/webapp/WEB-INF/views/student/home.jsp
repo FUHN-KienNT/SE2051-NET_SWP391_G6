@@ -237,6 +237,37 @@
                     </div>
                 </div>
 
+                <form id="learningSearchForm" class="explore-filter mb-4" onsubmit="return false;">
+                    <div class="explore-filter-grid">
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="learningKeyword">
+                                <i class="bi bi-search"></i> Tìm khóa học
+                            </label>
+                            <input id="learningKeyword" class="form-control" type="text"
+                                   placeholder="Tìm trong khóa học của bạn...">
+                        </div>
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="learningCategory">
+                                <i class="bi bi-grid"></i> Danh mục
+                            </label>
+                            <select id="learningCategory" class="form-select">
+                                <option value="all">Tất cả danh mục</option>
+                            </select>
+                        </div>
+                        <div class="explore-field">
+                            <label class="explore-field-label" for="learningInstructor">
+                                <i class="bi bi-person"></i> Giảng viên / Chuyên gia
+                            </label>
+                            <select id="learningInstructor" class="form-select">
+                                <option value="all">Tất cả giảng viên</option>
+                            </select>
+                        </div>
+                        <button type="button" id="learningSearchBtn" class="explore-search-btn" aria-label="Tìm kiếm khóa học của tôi">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
                 <c:choose>
                     <c:when test="${dashboardError}">
                         <p class="text-muted">Không thể tải danh sách khóa học lúc này.</p>
@@ -244,7 +275,10 @@
                     <c:when test="${not empty learningCourses}">
                         <div class="row g-4" id="learningCoursesList">
                             <c:forEach var="course" items="${learningCourses}">
-                                <div class="col-12 col-md-6 col-lg-4 course-card-col">
+                                <div class="col-12 col-md-6 col-lg-4 course-card-col"
+                                     data-title="<c:out value='${course.title}' />"
+                                     data-category="<c:out value='${course.categoryName}' />"
+                                     data-instructor="<c:out value='${course.instructorName}' />">
                                     <div class="course-card">
                                         <div class="course-thumbnail-wrapper">
                                             <div class="course-thumbnail-placeholder" aria-hidden="true">
@@ -285,6 +319,10 @@
                                     </div>
                                 </div>
                             </c:forEach>
+                        </div>
+                        <div id="learningNoResults" class="text-muted text-center py-4" style="display: none;">
+                            <i class="bi bi-search fs-3 d-block mb-2 text-secondary"></i>
+                            Không tìm thấy khóa học nào phù hợp với bộ lọc tìm kiếm.
                         </div>
                         <!-- Thanh phân trang Khóa học của tôi -->
                         <div id="learningPagination" class="student-pagination-container mt-4"></div>

@@ -1,17 +1,20 @@
 package com.lms;
 
-import com.lms.dao.UserDAO;
-import com.lms.dto.UserDTO;
-import com.lms.model.User;
-import com.lms.service.AuthService;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.lms.dao.UserDAO;
+import com.lms.dto.UserDTO;
+import com.lms.model.User;
+import com.lms.service.AuthService;
 
 public class TestCaseVerificationTest {
 
@@ -21,8 +24,7 @@ public class TestCaseVerificationTest {
     @Test
     @DisplayName("LG-002 & LG-003: Login redirect and role determination")
     void testRoleRedirects() throws SQLException {
-        try (var conn = com.lms.util.ConnectionManager.getConnection();
-             var st = conn.createStatement()) {
+        try (var conn = com.lms.util.ConnectionManager.getConnection(); var st = conn.createStatement()) {
             st.executeUpdate("UPDATE \"user\" SET role_id = (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'STUDENT') WHERE email = 'student@lms.com'");
         } catch (Exception ignored) {
         }
@@ -43,7 +45,8 @@ public class TestCaseVerificationTest {
         assertEquals("EXPERT", expert.get().getRole());
 
         // Test Student
-        Optional<User> student = userDAO.findByEmailAndPassword("student@lms.com", "student123");
+        Optional<User> student = authService.login(
+                new UserDTO(null, "student@lms.com", "student123", null, false));
         assertTrue(student.isPresent(), "Student should exist in seed data");
         assertEquals("STUDENT", student.get().getRole());
     }
@@ -102,7 +105,8 @@ public class TestCaseVerificationTest {
         // Delete if exists, then insert
         try {
             userDAO.insert(testUser);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         Optional<User> result = userDAO.findByEmailAndPassword("locked_test@lms.com", "pass123456");
         assertTrue(result.isEmpty(), "LOCKED accounts must be rejected by findByEmailAndPassword");

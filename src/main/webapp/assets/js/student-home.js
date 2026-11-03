@@ -1,90 +1,125 @@
 /**
  * student-home.js
  * Quản lý phân trang và tìm kiếm / lọc độc lập cho các khu vực trên Student Dashboard:
- * 1. Tiếp tục học (learningCoursesList / learningPagination)
+ * 1. Khóa học của tôi (learningCoursesList / learningPagination / learningSearchForm)
  * 2. Khóa học đề xuất (recommendedCoursesList / recommendedPagination / recommendedSearchForm)
  */
 
 document.addEventListener('DOMContentLoaded', function () {
     const COURSES_PER_PAGE = 3;
 
-    /**
-     * Khởi tạo phân trang đơn giản cho danh sách thẻ khóa học (Tiếp tục học).
-     * @param {string} listContainerId - ID của container chứa các thẻ col khóa học
-     * @param {string} paginationContainerId - ID của container hiển thị thanh phân trang
-     * @param {number} pageSize - Số khóa học hiển thị tối đa trên một trang
-     */
-    function initLearningPagination(listContainerId, paginationContainerId, pageSize) {
-        const listContainer = document.getElementById(listContainerId);
-        const paginationContainer = document.getElementById(paginationContainerId);
+    function initLearningCourses() {
+        const listContainer = document.getElementById('learningCoursesList');
+        const paginationContainer = document.getElementById('learningPagination');
+        const noResultsEl = document.getElementById('learningNoResults');
+        const keywordInput = document.getElementById('learningKeyword');
+        const categorySelect = document.getElementById('learningCategory');
+        const instructorSelect = document.getElementById('learningInstructor');
+        const searchBtn = document.getElementById('learningSearchBtn');
 
         if (!listContainer || !paginationContainer) return;
 
-        const courseCards = Array.from(listContainer.querySelectorAll(':scope > .course-card-col'));
-        const totalCourses = courseCards.length;
+        const allCards = Array.from(listContainer.querySelectorAll(':scope > .course-card-col'));
 
-        if (totalCourses <= pageSize) {
-            paginationContainer.innerHTML = '';
-            paginationContainer.style.display = 'none';
-            courseCards.forEach(function (card) {
-                card.style.display = '';
+        function populateOptions(selectElement, attributeName) {
+            if (!selectElement) return;
+
+            const values = new Set();
+            allCards.forEach(function (card) {
+                const value = (card.getAttribute(attributeName) || '').trim();
+                if (value) values.add(value);
             });
-            return;
+
+            values.forEach(function (value) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                selectElement.appendChild(option);
+            });
         }
 
-        paginationContainer.style.display = '';
-        const totalPages = Math.ceil(totalCourses / pageSize);
+        populateOptions(categorySelect, 'data-category');
+        populateOptions(instructorSelect, 'data-instructor');
+
+        let filteredCards = [...allCards];
         let currentPage = 1;
 
-        function goToPage(page) {
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            currentPage = page;
+        function applyFilter() {
+            const keyword = (keywordInput ? keywordInput.value : '').toLowerCase().trim();
+            const selectedCategory = categorySelect ? categorySelect.value : 'all';
+            const selectedInstructor = instructorSelect ? instructorSelect.value : 'all';
 
-            const startIndex = (currentPage - 1) * pageSize;
-            const endIndex = startIndex + pageSize;
+            filteredCards = allCards.filter(function (card) {
+                const title = (card.getAttribute('data-title') || '').toLowerCase();
+                const category = (card.getAttribute('data-category') || '').trim();
+                const instructor = (card.getAttribute('data-instructor') || '').trim();
+                const matchesKeyword = !keyword || title.includes(keyword)
+                    || category.toLowerCase().includes(keyword)
+                    || instructor.toLowerCase().includes(keyword);
+                const matchesCategory = selectedCategory === 'all' || category === selectedCategory;
+                const matchesInstructor = selectedInstructor === 'all' || instructor === selectedInstructor;
 
-            courseCards.forEach(function (card, index) {
-                if (index >= startIndex && index < endIndex) {
-                    card.style.display = '';
-                } else {
-                    card.style.display = 'none';
-                }
+                return matchesKeyword && matchesCategory && matchesInstructor;
             });
 
-            renderPaginationControls();
+            allCards.forEach(function (card) {
+                card.style.display = 'none';
+            });
+
+            if (filteredCards.length === 0) {
+                if (noResultsEl) noResultsEl.style.display = '';
+                paginationContainer.innerHTML = '';
+                paginationContainer.style.display = 'none';
+                return;
+            }
+
+            if (noResultsEl) noResultsEl.style.display = 'none';
+            goToPage(1);
         }
 
-        function renderPaginationControls() {
-            let html = '<nav class="student-pagination-nav" aria-label="Phân trang khóa học">';
+        function goToPage(page) {
+            const totalPages = Math.ceil(filteredCards.length / COURSES_PER_PAGE);
+            currentPage = Math.min(Math.max(page, 1), totalPages);
+            const startIndex = (currentPage - 1) * COURSES_PER_PAGE;
+            const endIndex = startIndex + COURSES_PER_PAGE;
+
+            filteredCards.forEach(function (card, index) {
+                card.style.display = index >= startIndex && index < endIndex ? '' : 'none';
+            });
+
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                paginationContainer.style.display = 'none';
+                return;
+            }
+
+            paginationContainer.style.display = '';
+            renderPaginationControls(totalPages);
+        }
+
+        function renderPaginationControls(totalPages) {
+            let html = '<nav class="student-pagination-nav" aria-label="Phân trang khóa học của tôi">';
             html += '<ul class="pagination student-pagination justify-content-center mb-0">';
 
             const isPrevDisabled = currentPage === 1;
             html += '<li class="page-item ' + (isPrevDisabled ? 'disabled' : '') + '">';
-            html += '<a class="page-link" href="#" data-page="' + (currentPage - 1) + '" aria-label="Trang trước" ' + (isPrevDisabled ? 'tabindex="-1" aria-disabled="true"' : '') + '>';
-            html += '&lsaquo;';
-            html += '</a></li>';
+            html += '<a class="page-link" href="#" data-page="' + (currentPage - 1) + '" aria-label="Trang trước" ' + (isPrevDisabled ? 'tabindex="-1" aria-disabled="true"' : '') + '>&lsaquo;</a></li>';
 
-            for (let i = 1; i <= totalPages; i++) {
-                const isActive = (i === currentPage);
+            for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+                const isActive = pageNumber === currentPage;
                 html += '<li class="page-item ' + (isActive ? 'active' : '') + '">';
-                html += '<a class="page-link" href="#" data-page="' + i + '"' + (isActive ? ' aria-current="page"' : '') + '>' + i + '</a>';
-                html += '</li>';
+                html += '<a class="page-link" href="#" data-page="' + pageNumber + '"' + (isActive ? ' aria-current="page"' : '') + '>' + pageNumber + '</a></li>';
             }
 
             const isNextDisabled = currentPage === totalPages;
             html += '<li class="page-item ' + (isNextDisabled ? 'disabled' : '') + '">';
-            html += '<a class="page-link" href="#" data-page="' + (currentPage + 1) + '" aria-label="Trang sau" ' + (isNextDisabled ? 'tabindex="-1" aria-disabled="true"' : '') + '>';
-            html += '&rsaquo;';
-            html += '</a></li>';
-
+            html += '<a class="page-link" href="#" data-page="' + (currentPage + 1) + '" aria-label="Trang sau" ' + (isNextDisabled ? 'tabindex="-1" aria-disabled="true"' : '') + '>&rsaquo;</a></li>';
             html += '</ul></nav>';
             paginationContainer.innerHTML = html;
 
-            const links = paginationContainer.querySelectorAll('a.page-link');
-            links.forEach(function (link) {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
+            paginationContainer.querySelectorAll('a.page-link').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
                     if (this.parentElement.classList.contains('disabled') || this.parentElement.classList.contains('active')) {
                         return;
                     }
@@ -96,7 +131,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        goToPage(1);
+        if (keywordInput) keywordInput.addEventListener('input', applyFilter);
+        if (categorySelect) categorySelect.addEventListener('change', applyFilter);
+        if (instructorSelect) instructorSelect.addEventListener('change', applyFilter);
+        if (searchBtn) searchBtn.addEventListener('click', applyFilter);
+
+        applyFilter();
     }
 
     /**
@@ -268,6 +308,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Khởi tạo cả 2 khu vực
-    initLearningPagination('learningCoursesList', 'learningPagination', COURSES_PER_PAGE);
+    initLearningCourses();
     initRecommendedCourses();
 });
