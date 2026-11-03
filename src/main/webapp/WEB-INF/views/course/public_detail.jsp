@@ -159,6 +159,13 @@
 
                         <%-- Trạng thái: Đã đăng ký → Tiếp tục học (chuyển sang Lesson View); Chưa đăng ký → Đăng ký --%>
                         <c:choose>
+                            <c:when test="${isExpertOwner}">
+                                <a href="${pageContext.request.contextPath}/student/lesson?courseId=${course.courseId}"
+                                   class="btn-enroll-course">
+                                    <i class="bi bi-play-circle-fill"></i>
+                                    Xem bài học
+                                </a>
+                            </c:when>
                             <c:when test="${isAlreadyRegistered}">
                                 <a href="${pageContext.request.contextPath}/student/lesson?courseId=${course.courseId}"
                                    class="btn-enroll-course btn-continue-learning">

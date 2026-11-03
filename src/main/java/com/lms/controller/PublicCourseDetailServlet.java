@@ -55,13 +55,17 @@ public class PublicCourseDetailServlet extends BaseServlet {
                 request.setAttribute("course", course);
                 request.setAttribute("error", null);
 
-                // Kiểm tra xem học viên hiện tại đã đăng ký khóa học này chưa
                 com.lms.model.User currentUser = getCurrentUser(request);
+                boolean isExpertOwner = currentUser != null
+                        && "EXPERT".equalsIgnoreCase(currentUser.getRole())
+                        && currentUser.getUserId() != null
+                        && currentUser.getUserId().equals(course.getCreatedBy());
                 boolean isAlreadyRegistered = false;
-                if (currentUser != null) {
+                if (currentUser != null && !isExpertOwner) {
                     isAlreadyRegistered = courseService.isAlreadyRegistered(currentUser.getUserId(), courseId);
                 }
                 request.setAttribute("isAlreadyRegistered", isAlreadyRegistered);
+                request.setAttribute("isExpertOwner", isExpertOwner);
             }
         } catch (SQLException exception) {
             LOGGER.log(Level.WARNING, "Could not load the published course from the database.", exception);

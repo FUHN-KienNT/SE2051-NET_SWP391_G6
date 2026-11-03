@@ -20,7 +20,12 @@
                 <!-- Course Info & Overall Progress Card -->
                 <div class="lv-course-card">
                     <div class="lv-course-tags">
-                        <span class="lv-tag-learning">Khóa học đang học</span>
+                        <span class="lv-tag-learning">
+                            <c:choose>
+                                <c:when test="${expertPreview}">Xem bài học</c:when>
+                                <c:otherwise>Khóa học đang học</c:otherwise>
+                            </c:choose>
+                        </span>
                         <span class="lv-tag-category"><c:out value="${course.categoryName}" /></span>
                     </div>
 
@@ -30,20 +35,44 @@
 
                     <div class="lv-progress-box">
                         <div class="lv-progress-header">
-                            <span class="lv-progress-label">Tiến độ khóa học</span>
-                            <span class="lv-progress-badge"><c:out value="${course.progressPercent}" />%</span>
+                            <span class="lv-progress-label">
+                                <c:choose>
+                                    <c:when test="${expertPreview}">Nội dung khóa học</c:when>
+                                    <c:otherwise>Tiến độ khóa học</c:otherwise>
+                                </c:choose>
+                            </span>
+                            <span class="lv-progress-badge">
+                                <c:choose>
+                                    <c:when test="${expertPreview}">
+                                        <c:out value="${course.totalLessons}" /> bài
+                                    </c:when>
+                                    <c:otherwise><c:out value="${course.progressPercent}" />%</c:otherwise>
+                                </c:choose>
+                            </span>
                         </div>
-                        <div class="lv-progress-bar-track">
-                            <div class="lv-progress-bar-fill" style="width: ${course.progressPercent}%;"></div>
-                        </div>
+                        <c:if test="${not expertPreview}">
+                            <div class="lv-progress-bar-track">
+                                <div class="lv-progress-bar-fill" style="width: ${course.progressPercent}%;"></div>
+                            </div>
+                        </c:if>
                         <div class="lv-progress-subtext">
-                            <span class="done-info">
-                                <i class="bi bi-check-circle-fill"></i>
-                                <c:out value="${course.completedLessons}" />/<c:out value="${course.totalLessons}" /> bài học đã hoàn thành
-                            </span>
-                            <span class="remain-info">
-                                Còn <c:out value="${course.remainingLessons}" /> bài
-                            </span>
+                            <c:choose>
+                                <c:when test="${expertPreview}">
+                                    <span class="done-info">
+                                        <i class="bi bi-journal-text"></i>
+                                        <c:out value="${course.totalLessons}" /> bài học
+                                    </span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="done-info">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <c:out value="${course.completedLessons}" />/<c:out value="${course.totalLessons}" /> bài học đã hoàn thành
+                                    </span>
+                                    <span class="remain-info">
+                                        Còn <c:out value="${course.remainingLessons}" /> bài
+                                    </span>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -62,6 +91,11 @@
                                 </div>
                                 <div class="lv-module-meta">
                                     <c:choose>
+                                        <c:when test="${expertPreview}">
+                                            <span class="lv-module-badge uncompleted">
+                                                <c:out value="${moduleItem.totalCount}" /> bài học
+                                            </span>
+                                        </c:when>
                                         <c:when test="${moduleItem.completedCount == moduleItem.totalCount && moduleItem.totalCount > 0}">
                                             <span class="lv-module-badge">
                                                 <i class="bi bi-check"></i> <c:out value="${moduleItem.completedCount}" />/<c:out value="${moduleItem.totalCount}" /> hoàn thành
@@ -89,6 +123,11 @@
                                         <a href="${pageContext.request.contextPath}/student/lesson?courseId=${course.courseId}&lessonId=${les.lessonId}"
                                            class="lv-lesson-item ${isActive ? 'active' : ''}">
                                             <c:choose>
+                                                <c:when test="${expertPreview}">
+                                                    <span class="lv-lesson-status-icon in-progress">
+                                                        <i class="bi bi-play-circle-fill"></i>
+                                                    </span>
+                                                </c:when>
                                                 <c:when test="${les.completed}">
                                                     <span class="lv-lesson-status-icon completed">
                                                         <i class="bi bi-check-circle-fill"></i>
@@ -107,15 +146,16 @@
                                             </c:choose>
                                             <div class="lv-lesson-content">
                                                 <div class="lv-lesson-title"><c:out value="${les.title}" /></div>
-                                                <div class="lv-lesson-subtitle ${les.completed ? 'completed' : ''}">
+                                                <div class="lv-lesson-subtitle ${not expertPreview and les.completed ? 'completed' : ''}">
                                                     <c:choose>
+                                                        <c:when test="${expertPreview}">Xem nội dung bài học</c:when>
                                                         <c:when test="${les.completed}">✔ Đã hoàn thành</c:when>
                                                         <c:when test="${isActive}">Đang học</c:when>
                                                         <c:otherwise>Chưa bắt đầu</c:otherwise>
                                                     </c:choose>
                                                 </div>
                                             </div>
-                                            <c:if test="${isActive && les.completed}">
+                                            <c:if test="${not expertPreview && isActive && les.completed}">
                                                 <span class="lv-active-pill">Hoàn thành</span>
                                             </c:if>
                                         </a>
@@ -137,9 +177,11 @@
 
                 <!-- Breadcrumb -->
                 <nav class="lv-breadcrumb" aria-label="breadcrumb">
-                    <a href="${pageContext.request.contextPath}/student/home">Trang chủ</a>
+                    <a href="${pageContext.request.contextPath}${expertPreview ? '/expert/dashboard' : '/student/home'}">Trang chủ</a>
                     <span class="separator">/</span>
-                    <a href="${pageContext.request.contextPath}/student/my-courses">Khóa học của tôi</a>
+                    <a href="${pageContext.request.contextPath}${expertPreview ? '/expert/dashboard#courseListSection' : '/student/my-courses'}">
+                        Khóa học của tôi
+                    </a>
                     <span class="separator">/</span>
                     <span><c:out value="${course.courseTitle}" /></span>
                     <span class="separator">/</span>
@@ -162,8 +204,12 @@
                     <c:out value="${currentLesson.title}" />
                 </h1>
 
-                <!-- Mark Complete Action Button -->
                 <c:choose>
+                    <c:when test="${expertPreview}">
+                        <div class="lv-complete-btn" aria-label="Chế độ xem trước">
+                            <i class="bi bi-eye"></i> Chế độ xem trước
+                        </div>
+                    </c:when>
                     <c:when test="${currentLesson.completed}">
                         <button type="button" class="lv-complete-btn" id="lvCompleteBtn"
                                 data-course-id="${course.courseId}" data-lesson-id="${currentLesson.lessonId}">

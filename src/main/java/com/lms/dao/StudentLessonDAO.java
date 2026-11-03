@@ -14,6 +14,18 @@ import com.lms.dto.StudentModuleDTO;
 
 public class StudentLessonDAO extends DBContext {
 
+    public boolean isCourseOwnedByExpert(long courseId, long expertId) throws SQLException {
+        String sql = "SELECT 1 FROM course WHERE course_id = ? AND created_by = ?";
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, courseId);
+            statement.setLong(2, expertId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
     public Optional<LessonViewDTO> loadCourse(long courseId, Long requestedLessonId, long studentId)
             throws SQLException {
         String sql = """

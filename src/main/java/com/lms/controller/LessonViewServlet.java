@@ -34,7 +34,24 @@ public class LessonViewServlet extends BaseServlet {
 
         User currentUser = getCurrentUser(request);
         LessonViewDTO lessonView;
-        if (currentUser == null) {
+        boolean expertPreview = currentUser != null && "EXPERT".equalsIgnoreCase(currentUser.getRole());
+        if (expertPreview) {
+            try {
+                if (currentUser.getUserId() == null
+                        || !studentLessonDAO.isCourseOwnedByExpert(courseId, currentUser.getUserId())) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    return;
+                }
+                lessonView = studentLessonDAO.loadCourse(courseId, lessonId, currentUser.getUserId())
+                        .orElse(null);
+                if (lessonView == null) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "Khóa học chưa có bài học.");
+                    return;
+                }
+            } catch (java.sql.SQLException exception) {
+                throw new ServletException("Could not load expert lesson content from the database.", exception);
+            }
+        } else if (currentUser == null) {
             lessonView = MockLessonData.getLessonView(courseId, lessonId);
         } else {
             try {
@@ -53,6 +70,7 @@ public class LessonViewServlet extends BaseServlet {
         request.setAttribute("nextLesson", lessonView.getNextLesson());
         request.setAttribute("modules", lessonView.getModules());
         request.setAttribute("studentName", currentUser == null ? "Tris Student" : currentUser.getFullName());
+        request.setAttribute("expertPreview", expertPreview);
 
         render(request, response, "student/lesson-view");
     }
@@ -65,9 +83,15 @@ public class LessonViewServlet extends BaseServlet {
         Long courseId = parseLong(request.getParameter("courseId"), 1L);
         Long lessonId = parseLong(request.getParameter("lessonId"), null);
 
+        User currentUser = getCurrentUser(request);
+        if (currentUser != null && "EXPERT".equalsIgnoreCase(currentUser.getRole())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "Chế độ xem bài học của chuyên gia chỉ cho phép đọc.");
+            return;
+        }
+
         if ("toggleComplete".equalsIgnoreCase(action) || "markComplete".equalsIgnoreCase(action)) {
             if (lessonId != null) {
-                User currentUser = getCurrentUser(request);
                 boolean completed;
                 LessonViewDTO updatedView;
                 try {
