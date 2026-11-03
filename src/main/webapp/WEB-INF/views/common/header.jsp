@@ -68,6 +68,7 @@
                             <div class="collapse navbar-collapse" id="navbarMain">
                                 <c:set var="isCoursesNav" value="${param.activeNav == 'courses'}" />
                                 <c:set var="isMyCoursesNav" value="${param.activeNav == 'my-courses'}" />
+                                <c:set var="isExpert" value="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}" />
                                 <c:set var="isHomeActive" value="${param.activeNav == 'home' or param.activeNav == 'public-home'}" />
                                 <!-- Main Nav Links -->
                                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
@@ -95,18 +96,30 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                           href="${pageContext.request.contextPath}/student/home#recommended-courses">
-                                            <i class="bi bi-compass me-1"></i>Khám phá khóa học
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link px-3 ${isMyCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                           href="${pageContext.request.contextPath}/student/home#learning-courses">
-                                            <i class="bi bi-journal-bookmark me-1"></i>Khóa học của tôi
-                                        </a>
-                                    </li>
+                                    <c:choose>
+                                        <c:when test="${isExpert}">
+                                            <li class="nav-item">
+                                                <a class="nav-link px-3 ${param.activeNav == 'lesson-management' ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
+                                                   href="${pageContext.request.contextPath}/expert/lessons">
+                                                    <i class="bi bi-collection-play me-1"></i>Quản lý bài học
+                                                </a>
+                                            </li>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <li class="nav-item">
+                                                <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
+                                                   href="${pageContext.request.contextPath}/student/home#recommended-courses">
+                                                    <i class="bi bi-compass me-1"></i>Khám phá khóa học
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link px-3 ${isMyCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
+                                                   href="${pageContext.request.contextPath}/student/home#learning-courses">
+                                                    <i class="bi bi-journal-bookmark me-1"></i>Khóa học của tôi
+                                                </a>
+                                            </li>
+                                        </c:otherwise>
+                                    </c:choose>
                                     <li class="nav-item">
                                         <a class="nav-link px-3 ${param.activeNav == 'registration-history' ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
                                            href="${pageContext.request.contextPath}/student/registration-history">
