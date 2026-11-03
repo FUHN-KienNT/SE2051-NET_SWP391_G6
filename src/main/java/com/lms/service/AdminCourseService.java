@@ -1,15 +1,16 @@
 package com.lms.service;
 
-import com.lms.dao.AdminCourseDAO;
-import com.lms.model.Setting;
-
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 
+import com.lms.dao.AdminCourseDAO;
+import com.lms.dao.LessonDAO;
+import com.lms.model.Setting;
+
 /**
- * Nghiệp vụ Course Management cho System Admin.
- * Luồng: JSP -> AdminCourseServlet (controller) -> AdminCourseService -> AdminCourseDAO.
+ * Nghiệp vụ Course Management cho System Admin. Luồng: JSP ->
+ * AdminCourseServlet (controller) -> AdminCourseService -> AdminCourseDAO.
  */
 public class AdminCourseService {
 
@@ -21,18 +22,27 @@ public class AdminCourseService {
     public static final Set<String> VALID_STATUSES = Set.of("DRAFT", "PUBLISHED", "ARCHIVED", "INACTIVE");
 
     private final AdminCourseDAO courseDAO;
+    private final LessonDAO lessonDAO;
 
     public AdminCourseService() {
-        this(new AdminCourseDAO());
+        this(new AdminCourseDAO(), new LessonDAO());
     }
 
     public AdminCourseService(AdminCourseDAO courseDAO) {
-        this.courseDAO = courseDAO;
+        this(courseDAO, new LessonDAO());
     }
 
-    /** Kết quả phân trang. */
+    public AdminCourseService(AdminCourseDAO courseDAO, LessonDAO lessonDAO) {
+        this.courseDAO = courseDAO;
+        this.lessonDAO = lessonDAO;
+    }
+
+    /**
+     * Kết quả phân trang.
+     */
     public record CoursePage(List<AdminCourseDAO.CourseRow> courses, int currentPage,
             int totalPages, int totalCourses) {
+
         public List<AdminCourseDAO.CourseRow> getCourses() {
             return courses;
         }
@@ -50,8 +60,11 @@ public class AdminCourseService {
         }
     }
 
-    /** Dữ liệu trang chi tiết. */
+    /**
+     * Dữ liệu trang chi tiết.
+     */
     public record CourseDetail(AdminCourseDAO.CourseRow course, List<AdminCourseDAO.ModuleRow> modules) {
+
         public AdminCourseDAO.CourseRow getCourse() {
             return course;
         }
@@ -61,8 +74,11 @@ public class AdminCourseService {
         }
     }
 
-    /** Kết quả cập nhật trạng thái khóa học. */
+    /**
+     * Kết quả cập nhật trạng thái khóa học.
+     */
     public record StatusUpdateResult(String message, String courseTitle, String newStatus) {
+
         public String getMessage() {
             return message;
         }
@@ -79,7 +95,6 @@ public class AdminCourseService {
     // =========================
     // QUERY
     // =========================
-
     public List<Setting> getCategories() {
         try {
             return courseDAO.findCategories();
@@ -116,8 +131,8 @@ public class AdminCourseService {
         if (totalPages > 0 && page > totalPages) {
             page = totalPages;
         }
-        List<AdminCourseDAO.CourseRow> rows =
-                courseDAO.search(keyword, categoryId, status, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+        List<AdminCourseDAO.CourseRow> rows
+                = courseDAO.search(keyword, categoryId, status, (page - 1) * PAGE_SIZE, PAGE_SIZE);
 
         return new CoursePage(rows, page, totalPages, total);
     }
@@ -129,13 +144,23 @@ public class AdminCourseService {
         return new CourseDetail(row, courseDAO.findModules(id));
     }
 
+    public void updateLessonContent(String courseIdParam, String lessonIdParam,
+            String content, String videoUrl) throws UserServiceException, SQLException {
+        Long courseId = requireId(courseIdParam);
+        Long lessonId = requireId(lessonIdParam);
+        if (!lessonDAO.updateContent(courseId, lessonId,
+                content == null ? "" : content,
+                videoUrl == null || videoUrl.isBlank() ? null : videoUrl.trim())) {
+            throw new UserServiceException("Lesson not found", true);
+        }
+    }
+
     // =========================
     // STATUS ACTIONS (PUBLISH / DRAFT / REJECT)
     // Publish -> PUBLISHED (hiển thị cho học viên, yêu cầu có ít nhất 1 bài học)
     // Draft   -> DRAFT (chuyển về bản nháp, Expert có thể chỉnh sửa và publish lại)
     // Reject  -> INACTIVE (từ chối, Expert không thể tự publish nữa)
     // =========================
-
     public StatusUpdateResult updateCourseStatus(String idParam, String targetStatus)
             throws UserServiceException, SQLException {
         Long id = requireId(idParam);
@@ -160,10 +185,14 @@ public class AdminCourseService {
         }
 
         String msg = switch (normalizedStatus) {
-            case STATUS_PUBLISHED -> "Published course \"" + row.course().getTitle() + "\".";
-            case STATUS_DRAFT -> "Reverted course \"" + row.course().getTitle() + "\" to Draft status.";
-            case STATUS_INACTIVE -> "Rejected course \"" + row.course().getTitle() + "\" (set to Inactive).";
-            default -> "Updated course \"" + row.course().getTitle() + "\" status to " + normalizedStatus + ".";
+            case STATUS_PUBLISHED ->
+                "Published course \"" + row.course().getTitle() + "\".";
+            case STATUS_DRAFT ->
+                "Reverted course \"" + row.course().getTitle() + "\" to Draft status.";
+            case STATUS_INACTIVE ->
+                "Rejected course \"" + row.course().getTitle() + "\" (set to Inactive).";
+            default ->
+                "Updated course \"" + row.course().getTitle() + "\" status to " + normalizedStatus + ".";
         };
 
         return new StatusUpdateResult(msg, row.course().getTitle(), normalizedStatus);
@@ -176,7 +205,6 @@ public class AdminCourseService {
     // =========================
     // HELPERS
     // =========================
-
     private Long requireId(String idParam) throws UserServiceException {
         Long id = parseId(idParam);
         if (id == null) {

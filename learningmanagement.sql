@@ -178,6 +178,8 @@ CREATE TABLE lesson
     course_id   INT          NOT NULL,
     title       VARCHAR(200) NOT NULL,
     order_index INT          NOT NULL DEFAULT 1,
+    content   TEXT,
+    video_url TEXT,
 
     CONSTRAINT fk_lesson_module
         FOREIGN KEY (module_id)

@@ -1,6 +1,9 @@
 package com.lms.controller;
 
-import com.lms.dao.AdminCourseDAO;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
+
 import com.lms.model.Course;
 import com.lms.model.Setting;
 import com.lms.service.AdminCourseService;
@@ -12,13 +15,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-import java.sql.SQLException;
-import java.util.List;
-
 /**
- * Controller quản lý Course dành cho System Admin.
- * Điều hướng request, gọi AdminCourseService và forward tới JSP; không chứa nghiệp vụ.
+ * Controller quản lý Course dành cho System Admin. Điều hướng request, gọi
+ * AdminCourseService và forward tới JSP; không chứa nghiệp vụ.
  */
 @WebServlet("/admin/courses")
 public class CourseServlet extends HttpServlet {
@@ -52,15 +51,26 @@ public class CourseServlet extends HttpServlet {
 
         try {
             switch (action) {
-                case "list" -> showList(request, response, false);
-                case "search" -> showList(request, response, true);
-                case "detail" -> showDetail(request, response);
-                case "publish" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
-                case "draft" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_DRAFT);
-                case "reject" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
-                case "activate" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
-                case "deactivate" -> handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
-                default -> response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unsupported action");
+                case "list" ->
+                    showList(request, response, false);
+                case "search" ->
+                    showList(request, response, true);
+                case "detail" ->
+                    showDetail(request, response);
+                case "saveLesson" ->
+                    saveLesson(request, response);
+                case "publish" ->
+                    handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
+                case "draft" ->
+                    handleStatusUpdate(request, response, AdminCourseService.STATUS_DRAFT);
+                case "reject" ->
+                    handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
+                case "activate" ->
+                    handleStatusUpdate(request, response, AdminCourseService.STATUS_PUBLISHED);
+                case "deactivate" ->
+                    handleStatusUpdate(request, response, AdminCourseService.STATUS_INACTIVE);
+                default ->
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unsupported action");
             }
         } catch (SQLException e) {
             throw new ServletException("Database error", e);
@@ -115,6 +125,23 @@ public class CourseServlet extends HttpServlet {
         } catch (UserServiceException e) {
             sendError(response, e);
         }
+    }
+
+    private void saveLesson(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException, SQLException {
+        String courseId = request.getParameter("id");
+        try {
+            courseService.updateLessonContent(courseId, request.getParameter("lessonId"),
+                    request.getParameter("content"), request.getParameter("videoUrl"));
+            request.setAttribute("successMessage", "Lesson content saved.");
+        } catch (UserServiceException e) {
+            if (e.isNotFound()) {
+                sendError(response, e);
+                return;
+            }
+            request.setAttribute("errorMessage", e.getMessage());
+        }
+        showDetail(request, response);
     }
 
     // =========================

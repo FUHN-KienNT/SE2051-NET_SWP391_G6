@@ -40,7 +40,8 @@ public class TestCaseVerificationTest {
         assertEquals("MANAGER", manager.get().getRole());
 
         // Test Expert
-        Optional<User> expert = userDAO.findByEmailAndPassword("expert@lms.com", "expert123");
+        Optional<User> expert = authService.login(
+                new UserDTO(null, "expert@lms.com", "expert123", null, false));
         assertTrue(expert.isPresent(), "Expert should exist in seed data");
         assertEquals("EXPERT", expert.get().getRole());
 

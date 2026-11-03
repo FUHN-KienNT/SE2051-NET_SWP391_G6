@@ -30,6 +30,13 @@
 
         <main class="admin-content">
 
+            <c:if test="${not empty successMessage}">
+                <div class="alert alert-success" role="status"><c:out value="${successMessage}"/></div>
+            </c:if>
+            <c:if test="${not empty errorMessage}">
+                <div class="alert alert-danger" role="alert"><c:out value="${errorMessage}"/></div>
+            </c:if>
+
             <%-- Page heading --%>
             <div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
@@ -303,12 +310,38 @@
                                                     <c:otherwise>
                                                         <ul class="list-group list-group-flush">
                                                             <c:forEach items="${m.lessons}" var="lesson" varStatus="lst">
-                                                                <li class="list-group-item d-flex align-items-center gap-2 py-2 px-3">
-                                                                    <span class="badge bg-light text-muted border">
-                                                                        ${m.orderIndex}.${lst.count}
-                                                                    </span>
-                                                                    <i class="fa-regular fa-file-lines text-primary me-1"></i>
-                                                                    <span><c:out value="${lesson}"/></span>
+                                                                <li class="list-group-item py-3 px-3">
+                                                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                                                        <span class="badge bg-light text-muted border">
+                                                                            ${m.orderIndex}.${lst.count}
+                                                                        </span>
+                                                                        <i class="fa-regular fa-file-lines text-primary"></i>
+                                                                        <strong><c:out value="${lesson.title}"/></strong>
+                                                                    </div>
+                                                                    <form method="post" action="${pageContext.request.contextPath}/admin/courses">
+                                                                        <input type="hidden" name="action" value="saveLesson">
+                                                                        <input type="hidden" name="id" value="${course.courseId}">
+                                                                        <input type="hidden" name="lessonId" value="${lesson.lessonId}">
+                                                                        <div class="mb-2">
+                                                                            <label class="form-label small" for="lessonContent${lesson.lessonId}">Lesson content</label>
+                                                                            <textarea class="form-control" id="lessonContent${lesson.lessonId}"
+                                                                                      name="content" rows="5"
+                                                                                      placeholder="Nhập nội dung bài học (có thể dùng HTML)"><c:out value="${lesson.content}"/></textarea>
+                                                                        </div>
+                                                                        <div class="row g-2 align-items-end">
+                                                                            <div class="col-md-9">
+                                                                                <label class="form-label small" for="lessonVideo${lesson.lessonId}">Video URL</label>
+                                                                                <input class="form-control" type="url" id="lessonVideo${lesson.lessonId}"
+                                                                                       name="videoUrl" value="<c:out value='${lesson.videoUrl}'/>"
+                                                                                       placeholder="https://www.youtube.com/embed/...">
+                                                                            </div>
+                                                                            <div class="col-md-3 d-grid">
+                                                                                <button class="btn btn-primary" type="submit">
+                                                                                    <i class="fa-solid fa-floppy-disk me-1"></i>Save lesson
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </form>
                                                                 </li>
                                                             </c:forEach>
                                                         </ul>

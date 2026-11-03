@@ -1,8 +1,5 @@
 package com.lms.dao;
 
-import com.lms.model.Course;
-import com.lms.model.Setting;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,9 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.lms.model.Course;
+import com.lms.model.Setting;
+
 /**
- * DAO cho chức năng Course Management của System Admin.
- * Category lấy từ bảng setting (setting_type = 'CATEGORY').
+ * DAO cho chức năng Course Management của System Admin. Category lấy từ bảng
+ * setting (setting_type = 'CATEGORY').
  */
 public class AdminCourseDAO extends DBContext {
 
@@ -25,8 +25,7 @@ public class AdminCourseDAO extends DBContext {
 
     private void ensureSampleCourses() {
         try (Connection conn = openConnection()) {
-            try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM course")) {
+            try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM course")) {
                 if (rs.next() && rs.getInt(1) >= 8) {
                     return; // Đã đủ dữ liệu để phân trang
                 }
@@ -34,8 +33,7 @@ public class AdminCourseDAO extends DBContext {
 
             // Lấy ID người tạo (ưu tiên user có role EXPERT, fallback 3 hoặc 1)
             long creatorId = 3;
-            try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT user_id FROM \"user\" WHERE role_id IN (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'EXPERT' OR UPPER(setting_name) = 'ADMIN') LIMIT 1")) {
+            try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT user_id FROM \"user\" WHERE role_id IN (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'EXPERT' OR UPPER(setting_name) = 'ADMIN') LIMIT 1")) {
                 if (rs.next()) {
                     creatorId = rs.getLong(1);
                 }
@@ -125,8 +123,11 @@ public class AdminCourseDAO extends DBContext {
             LEFT JOIN "user" creator ON creator.user_id = c.created_by
             """;
 
-    /** Một dòng course kèm số liệu thống kê. */
+    /**
+     * Một dòng course kèm số liệu thống kê.
+     */
     public record CourseRow(Course course, String instructorEmail, int moduleCount, int quizCount) {
+
         public Course getCourse() {
             return course;
         }
@@ -144,8 +145,34 @@ public class AdminCourseDAO extends DBContext {
         }
     }
 
-    /** Module kèm danh sách tên bài học. */
-    public record ModuleRow(long moduleId, String title, int orderIndex, List<String> lessons) {
+    public record LessonRow(long lessonId, String title, int orderIndex, String content, String videoUrl) {
+
+        public long getLessonId() {
+            return lessonId;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public int getOrderIndex() {
+            return orderIndex;
+        }
+
+        public String getContent() {
+            return content;
+        }
+
+        public String getVideoUrl() {
+            return videoUrl;
+        }
+    }
+
+    /**
+     * Module kèm danh sách bài học.
+     */
+    public record ModuleRow(long moduleId, String title, int orderIndex, List<LessonRow> lessons) {
+
         public long getModuleId() {
             return moduleId;
         }
@@ -158,7 +185,7 @@ public class AdminCourseDAO extends DBContext {
             return orderIndex;
         }
 
-        public List<String> getLessons() {
+        public List<LessonRow> getLessons() {
             return lessons;
         }
     }
@@ -205,11 +232,14 @@ public class AdminCourseDAO extends DBContext {
         }
     }
 
-    /** Danh sách chương + bài học của khóa học (theo thứ tự). */
+    /**
+     * Danh sách chương + bài học của khóa học (theo thứ tự).
+     */
     public List<ModuleRow> findModules(long courseId) throws SQLException {
         String sql = """
-                SELECT m.module_id, m.title AS module_title, m.order_index,
-                       l.title AS lesson_title
+                  SELECT m.module_id, m.title AS module_title, m.order_index,
+                      l.lesson_id, l.title AS lesson_title, l.order_index AS lesson_order,
+                      l.content AS lesson_content, l.video_url
                 FROM module m
                 LEFT JOIN lesson l ON l.module_id = m.module_id
                 WHERE m.course_id = ?
@@ -227,9 +257,11 @@ public class AdminCourseDAO extends DBContext {
                                 rs.getInt("order_index"), new ArrayList<>());
                         modules.add(current);
                     }
-                    String lesson = rs.getString("lesson_title");
-                    if (lesson != null) {
-                        current.lessons().add(lesson);
+                    long lessonId = rs.getLong("lesson_id");
+                    if (!rs.wasNull()) {
+                        current.lessons().add(new LessonRow(lessonId,
+                                rs.getString("lesson_title"), rs.getInt("lesson_order"),
+                                rs.getString("lesson_content"), rs.getString("video_url")));
                     }
                 }
             }
@@ -246,7 +278,9 @@ public class AdminCourseDAO extends DBContext {
         }
     }
 
-    /** Danh mục khóa học (setting CATEGORY đang ACTIVE). */
+    /**
+     * Danh mục khóa học (setting CATEGORY đang ACTIVE).
+     */
     public List<Setting> findCategories() throws SQLException {
         String sql = """
                 SELECT setting_id, setting_type, setting_name, description, display_order, status
@@ -255,8 +289,7 @@ public class AdminCourseDAO extends DBContext {
                 ORDER BY display_order, setting_id
                 """;
         List<Setting> list = new ArrayList<>();
-        try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = openConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Setting s = new Setting();
                 s.setSettingId(rs.getLong("setting_id"));

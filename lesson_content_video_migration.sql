@@ -1,0 +1,3 @@
+ALTER TABLE lesson
+    ADD COLUMN IF NOT EXISTS content TEXT,
+    ADD COLUMN IF NOT EXISTS video_url TEXT;

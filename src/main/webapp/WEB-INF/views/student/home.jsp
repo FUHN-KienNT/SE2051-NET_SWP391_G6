@@ -26,9 +26,7 @@
                                 <i class="bi bi-patch-check-fill"></i>
                                 Học viên chính thức đã xác thực
                             </div>
-                            <h1 class="welcome-title">Xin chào,
-                                <c:out value="${not empty studentName ? studentName : 'Tris Student'}" />! 👋
-                            </h1>
+                            <h1 class="welcome-title">Xin chào, <c:out value="${studentName}" />! 👋</h1>
                             <p class="welcome-description mb-0">
                                 Tiếp tục hành trình học tập của bạn và hoàn thành các khóa học đang tham gia. Hệ thống
                                 sẵn sàng đồng bộ bài học và bài kiểm tra trắc nghiệm.
@@ -179,6 +177,10 @@
                                             <div class="course-thumbnail-placeholder" aria-hidden="true">
                                                 <i class="bi bi-book-half"></i>
                                             </div>
+                                            <c:if test="${not empty course.thumbnail}">
+                                                <img src="${pageContext.request.contextPath}/${course.thumbnail}"
+                                                     alt="" onerror="this.style.display='none'">
+                                            </c:if>
                                             <span class="thumbnail-badge-lessons">
                                                 <i class="bi bi-play-btn-fill"></i>
                                                 <c:out value="${course.lessonCount}" /> bài học
@@ -284,6 +286,10 @@
                                             <div class="course-thumbnail-placeholder" aria-hidden="true">
                                                 <i class="bi bi-mortarboard-fill"></i>
                                             </div>
+                                            <c:if test="${not empty course.thumbnail}">
+                                                <img src="${pageContext.request.contextPath}/${course.thumbnail}"
+                                                     alt="" onerror="this.style.display='none'">
+                                            </c:if>
                                             <span class="thumbnail-badge-learning">
                                                 <i class="bi bi-clock-history"></i> Đang học
                                             </span>

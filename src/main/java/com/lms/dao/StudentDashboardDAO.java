@@ -1,25 +1,44 @@
 package com.lms.dao;
 
-import com.lms.model.Course;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
-/** Loads a student's course lists and learning statistics from PostgreSQL. */
+import com.lms.model.Course;
+
+/**
+ * Loads a student's course lists and learning statistics from PostgreSQL.
+ */
 public class StudentDashboardDAO extends DBContext {
 
-    private static final String LEARNING_COURSES_SQL = """
-            SELECT c.course_id,
-                   c.category_id,
-                   c.title,
-                   c.status,
-                   c.created_by,
+    private static final String COURSE_COLUMNS = """
+            c.course_id,
+            c.category_id,
+            c.title,
+            c.status,
+            c.created_by,
+            c.description,
+            c.thumbnail,
+            COALESCE(c.duration_hours, 0)::INTEGER AS duration_hours,
+            c.learning_objectives,
+            c.target_audience,
+            COALESCE(c.price, 0) AS price,
                    category.setting_name AS category_name,
-                   instructor.full_name AS instructor_name,
+            instructor.full_name AS instructor_name
+            """;
+
+    private static final String COURSE_JOINS = """
+            JOIN setting category ON category.setting_id = c.category_id
+                AND category.setting_type = 'CATEGORY'
+            JOIN "user" instructor ON instructor.user_id = c.created_by
+            """;
+
+    private static final String LEARNING_COURSES_SQL = """
+            SELECT %s,
                    COALESCE(course_progress.total_lessons, 0)::INTEGER AS total_lessons,
                    COALESCE(course_progress.completed_lessons, 0)::INTEGER AS completed_lessons,
                    CASE
@@ -29,8 +48,7 @@ public class StudentDashboardDAO extends DBContext {
                    END AS progress
             FROM registration
             JOIN course c ON c.course_id = registration.course_id
-            JOIN setting category ON category.setting_id = c.category_id AND category.setting_type = 'CATEGORY'
-            JOIN "user" instructor ON instructor.user_id = c.created_by
+            %s
             LEFT JOIN (
                 SELECT lesson.course_id,
                        COUNT(lesson.lesson_id) AS total_lessons,
@@ -45,21 +63,14 @@ public class StudentDashboardDAO extends DBContext {
             WHERE registration.user_id = ?
               AND registration.status = 'ACTIVE'
             ORDER BY registration.enrolled_at DESC, c.course_id DESC
-            """;
+                        """.formatted(COURSE_COLUMNS, COURSE_JOINS);
 
     private static final String RECOMMENDED_COURSES_SQL = """
-            SELECT c.course_id,
-                   c.category_id,
-                   c.title,
-                   c.status,
-                   c.created_by,
-                   category.setting_name AS category_name,
-                   instructor.full_name AS instructor_name,
+                        SELECT %s,
                    COALESCE(registration_summary.student_count, 0)::INTEGER AS student_count,
                    COALESCE(lesson_summary.lesson_count, 0)::INTEGER AS lesson_count
             FROM course c
-            JOIN setting category ON category.setting_id = c.category_id AND category.setting_type = 'CATEGORY'
-            JOIN "user" instructor ON instructor.user_id = c.created_by
+                        %s
             LEFT JOIN (
                 SELECT course_id, COUNT(*) AS student_count
                 FROM registration
@@ -80,7 +91,7 @@ public class StudentDashboardDAO extends DBContext {
               )
             ORDER BY student_count DESC, c.course_id DESC
             LIMIT 3
-            """;
+            """.formatted(COURSE_COLUMNS, COURSE_JOINS);
 
     public DashboardData loadDashboard(long studentId) throws SQLException {
         try (Connection connection = openConnection()) {
@@ -103,7 +114,7 @@ public class StudentDashboardDAO extends DBContext {
             statement.setLong(2, studentId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    Course course = mapBaseCourse(resultSet);
+                    Course course = mapCourse(resultSet);
                     course.setTotalLessons(resultSet.getInt("total_lessons"));
                     course.setCompletedLessons(resultSet.getInt("completed_lessons"));
                     course.setProgress(resultSet.getInt("progress"));
@@ -120,7 +131,7 @@ public class StudentDashboardDAO extends DBContext {
             statement.setLong(1, studentId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    Course course = mapBaseCourse(resultSet);
+                    Course course = mapCourse(resultSet);
                     course.setStudentCount(resultSet.getInt("student_count"));
                     course.setLessonCount(resultSet.getInt("lesson_count"));
                     courses.add(course);
@@ -181,7 +192,7 @@ public class StudentDashboardDAO extends DBContext {
         }
     }
 
-    private Course mapBaseCourse(ResultSet resultSet) throws SQLException {
+    private Course mapCourse(ResultSet resultSet) throws SQLException {
         Course course = new Course();
         course.setCourseId(resultSet.getLong("course_id"));
         course.setCategoryId(resultSet.getLong("category_id"));
@@ -190,10 +201,27 @@ public class StudentDashboardDAO extends DBContext {
         course.setCreatedBy(resultSet.getLong("created_by"));
         course.setCategoryName(resultSet.getString("category_name"));
         course.setInstructorName(resultSet.getString("instructor_name"));
+        course.setDescription(resultSet.getString("description"));
+        course.setThumbnail(resultSet.getString("thumbnail"));
+        course.setDurationHours(resultSet.getInt("duration_hours"));
+        course.setLearningObjectives(parseLines(resultSet.getString("learning_objectives")));
+        course.setTargetAudience(parseLines(resultSet.getString("target_audience")));
+        course.setPrice(resultSet.getDouble("price"));
         return course;
     }
 
+    private List<String> parseLines(String value) {
+        if (value == null || value.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(value.split("\\R"))
+                .map(String::trim)
+                .filter(line -> !line.isEmpty())
+                .toList();
+    }
+
     private record LessonStatistics(int completedLessons, int completedThisWeek) {
+
     }
 
     public record DashboardData(
@@ -203,6 +231,7 @@ public class StudentDashboardDAO extends DBContext {
             int completedLessonCount,
             int completedLessonsThisWeek,
             int passedQuizCount) {
+
         public DashboardData {
             learningCourses = List.copyOf(learningCourses);
             recommendedCourses = List.copyOf(recommendedCourses);

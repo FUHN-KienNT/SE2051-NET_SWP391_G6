@@ -1,22 +1,28 @@
 package com.lms.controller;
 
+import java.io.IOException;
+
+import com.lms.dao.StudentLessonDAO;
 import com.lms.dto.LessonViewDTO;
 import com.lms.mock.MockLessonData;
+import com.lms.model.User;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-
 /**
- * Servlet điều khiển màn hình học bài (Lesson View - Student).
- * URL: /student/lesson, /lesson
+ * Servlet điều khiển màn hình học bài (Lesson View - Student). URL:
+ * /student/lesson, /lesson
  * <p>
- * Luồng: Student → LessonViewServlet → MockLessonData → request attributes → lesson-view.jsp
+ * Luồng: Student → LessonViewServlet → MockLessonData → request attributes →
+ * lesson-view.jsp
  */
 @WebServlet(urlPatterns = {"/student/lesson", "/lesson"})
 public class LessonViewServlet extends BaseServlet {
+
+    private final StudentLessonDAO studentLessonDAO = new StudentLessonDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -26,8 +32,18 @@ public class LessonViewServlet extends BaseServlet {
         Long courseId = parseLong(request.getParameter("courseId"), 1L);
         Long lessonId = parseLong(request.getParameter("lessonId"), null);
 
-        /* ── Lấy dữ liệu bài học ── */
-        LessonViewDTO lessonView = MockLessonData.getLessonView(courseId, lessonId);
+        User currentUser = getCurrentUser(request);
+        LessonViewDTO lessonView;
+        if (currentUser == null) {
+            lessonView = MockLessonData.getLessonView(courseId, lessonId);
+        } else {
+            try {
+                lessonView = studentLessonDAO.loadCourse(courseId, lessonId, currentUser.getUserId())
+                        .orElseGet(() -> MockLessonData.getLessonView(courseId, lessonId));
+            } catch (java.sql.SQLException exception) {
+                throw new ServletException("Could not load lesson content from the database.", exception);
+            }
+        }
 
         /* ── Đưa vào request ── */
         request.setAttribute("lessonView", lessonView);
@@ -36,7 +52,7 @@ public class LessonViewServlet extends BaseServlet {
         request.setAttribute("prevLesson", lessonView.getPrevLesson());
         request.setAttribute("nextLesson", lessonView.getNextLesson());
         request.setAttribute("modules", lessonView.getModules());
-        request.setAttribute("studentName", "Tris Student");
+        request.setAttribute("studentName", currentUser == null ? "Tris Student" : currentUser.getFullName());
 
         render(request, response, "student/lesson-view");
     }
@@ -51,8 +67,23 @@ public class LessonViewServlet extends BaseServlet {
 
         if ("toggleComplete".equalsIgnoreCase(action) || "markComplete".equalsIgnoreCase(action)) {
             if (lessonId != null) {
-                boolean completed = MockLessonData.toggleLessonComplete(courseId, lessonId);
-                LessonViewDTO updatedView = MockLessonData.getLessonView(courseId, lessonId);
+                User currentUser = getCurrentUser(request);
+                boolean completed;
+                LessonViewDTO updatedView;
+                try {
+                    var databaseView = currentUser == null ? java.util.Optional.<LessonViewDTO>empty()
+                            : studentLessonDAO.loadCourse(courseId, lessonId, currentUser.getUserId());
+                    if (databaseView.isPresent()) {
+                        completed = studentLessonDAO.toggleComplete(currentUser.getUserId(), lessonId);
+                        updatedView = studentLessonDAO.loadCourse(courseId, lessonId, currentUser.getUserId())
+                                .orElse(databaseView.get());
+                    } else {
+                        completed = MockLessonData.toggleLessonComplete(courseId, lessonId);
+                        updatedView = MockLessonData.getLessonView(courseId, lessonId);
+                    }
+                } catch (java.sql.SQLException exception) {
+                    throw new ServletException("Could not update lesson progress.", exception);
+                }
 
                 // Nếu là AJAX request, trả về JSON
                 String requestedWith = request.getHeader("X-Requested-With");

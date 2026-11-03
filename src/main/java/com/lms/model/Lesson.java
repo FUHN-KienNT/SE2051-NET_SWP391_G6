@@ -1,11 +1,14 @@
 package com.lms.model;
 
 public class Lesson {
+
     private Long lessonId;
     private Long moduleId;
     private Long courseId;
     private String title;
     private Integer orderIndex;
+    private String content;
+    private String videoUrl;
 
     public Lesson() {
     }
@@ -57,5 +60,20 @@ public class Lesson {
     public void setOrderIndex(Integer orderIndex) {
         this.orderIndex = orderIndex;
     }
-}
 
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+
+    public void setVideoUrl(String videoUrl) {
+        this.videoUrl = videoUrl;
+    }
+}
