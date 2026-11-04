@@ -114,6 +114,7 @@ public class AdminDashboardServlet extends HttpServlet {
         loadDashboard(request, response);
     }
 
+    // lấy tên quản trị viên
     private String currentAdminName(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null) {
