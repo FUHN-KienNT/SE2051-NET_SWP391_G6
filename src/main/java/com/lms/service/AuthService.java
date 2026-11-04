@@ -50,7 +50,7 @@ public class AuthService {
 
         return authenticate(userDTO.getEmail(), userDTO.getPassword(), PENDING_STATUS);
     }
-
+    //Find Status by Email -- INACTIVE or ACTIVE
     private Optional<User> authenticate(String email, String password, String requiredStatus)
             throws SQLException {
         if (email == null || email.isBlank() || password == null) {
@@ -62,6 +62,7 @@ public class AuthService {
         }
 
         User user = userOpt.get();
+        //Unhash and Compare String
         String storedPassword = user.getPassword();
         if (!PasswordHasher.matches(password, storedPassword)) {
             return Optional.empty();

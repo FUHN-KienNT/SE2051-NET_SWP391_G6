@@ -1,5 +1,6 @@
 package com.lms.controller;
 
+import com.lms.model.User;
 import com.lms.service.CourseService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,6 +22,16 @@ public class HomeServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        User currentUser = getCurrentUser(request);
+        if (currentUser != null) {
+            if ("ACTIVE".equalsIgnoreCase(currentUser.getStatus())) {
+                AuthRedirector.redirectByRole(request, response, currentUser);
+                return;
+            }
+
+            request.getSession(false).invalidate();
+        }
+
         String path = request.getServletPath();
 
         // Nút thắt: Nếu request là file tĩnh (/assets/...), chuyển tiếp cho Tomcat Default Servlet xử lý
@@ -30,6 +41,7 @@ public class HomeServlet extends BaseServlet {
         }
 
         try {
+            //Binding TOP 10 courses 
             request.setAttribute("featuredCourses", courseService.getFeaturedCourses());
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not load featured courses for the home page.", exception);

@@ -30,11 +30,12 @@ public class StudentHomeServlet extends BaseServlet {
         if (!authorize(request, response, "STUDENT")) {
             return;
         }
-
+        //Chỗ này sao không dùng session mà lại lấy user trong request
         User currentUser = getCurrentUser(request);
         String studentName = currentUser.getFullName();
         DashboardData dashboardData;
         try {
+            //Get attribute of Role
             dashboardData = dashboardDAO.loadDashboard(currentUser.getUserId());
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not load the student dashboard.", exception);

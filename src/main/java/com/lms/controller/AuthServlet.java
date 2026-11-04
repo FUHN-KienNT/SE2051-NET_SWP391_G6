@@ -271,6 +271,7 @@ public class AuthServlet extends BaseServlet {
             user.setPassword(null);
             session.setAttribute(AppConstants.AUTH_USER, user);
             session.setAttribute("user", user);
+            //Redirect Servlet
             AuthRedirector.redirectByRole(request, response, user);
         } else {
             try {

@@ -335,11 +335,12 @@
                                                                                        name="videoUrl" value="<c:out value='${lesson.videoUrl}'/>"
                                                                                        placeholder="https://www.youtube.com/embed/...">
                                                                             </div>
-                                                                            <div class="col-md-3 d-grid">
+                                                                                      
+<!--                                                                            <div class="col-md-3 d-grid">
                                                                                 <button class="btn btn-primary" type="submit">
                                                                                     <i class="fa-solid fa-floppy-disk me-1"></i>Save lesson
                                                                                 </button>
-                                                                            </div>
+                                                                            </div>-->
                                                                         </div>
                                                                     </form>
                                                                 </li>

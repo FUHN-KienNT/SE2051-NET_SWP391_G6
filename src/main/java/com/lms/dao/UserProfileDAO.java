@@ -49,5 +49,25 @@ public class UserProfileDAO extends DBContext {
             Timestamp createdAt,
             int registeredCourseCount,
             int completedCourseCount) {
+
+        public String getFullName() {
+            return fullName;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public Timestamp getCreatedAt() {
+            return createdAt;
+        }
+
+        public int getRegisteredCourseCount() {
+            return registeredCourseCount;
+        }
+
+        public int getCompletedCourseCount() {
+            return completedCourseCount;
+        }
     }
 }

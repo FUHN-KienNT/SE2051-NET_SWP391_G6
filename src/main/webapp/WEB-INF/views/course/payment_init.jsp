@@ -32,11 +32,10 @@
         </nav>
 
         <div class="checkout-card">
-            <h1 class="checkout-title mb-3">Chuyển tới cổng thanh toán</h1>
-
-            <p class="text-muted mb-4">
-                Đơn đăng ký đã được tạo với trạng thái <strong>PENDING_PAYMENT</strong>.
-                Cổng VNPay / SePay sẽ được tích hợp ở phase tiếp theo.
+            <h1 class="checkout-title mb-2">Chuyển tới cổng thanh toán</h1>
+            <p class="checkout-subtitle mb-4">
+                Đơn đăng ký đã được tạo với trạng thái <span class="reg-badge pending">Chờ thanh toán</span>.
+                Cổng VNPay / SePay sẽ được tích hợp ở bước tiếp theo.
             </p>
 
             <ul class="list-unstyled mb-4">

@@ -45,7 +45,8 @@
                 </ol>
             </nav>
 
-            <h1 class="checkout-title mb-4">Xác nhận đăng ký &amp; thanh toán</h1>
+            <h1 class="checkout-title mb-1">Xác nhận đăng ký &amp; thanh toán</h1>
+            <p class="checkout-subtitle mb-4">Kiểm tra đơn hàng, chọn phương thức thanh toán rồi hoàn tất đăng ký.</p>
 
             <div class="row g-4">
                 <div class="col-lg-7">
@@ -58,17 +59,18 @@
                                  onerror="this.src='https://placehold.co/160x90/1e293b/64748b?text=LMS'">
                             <div>
                                 <div class="checkout-course-title"><c:out value="${course.title}" /></div>
-                                <div class="text-muted small">
-                                    <c:out value="${course.categoryName}" />
-                                    · GV:
+                                <div class="text-muted small mt-1">
+                                    <i class="bi bi-folder2 me-1"></i><c:out value="${course.categoryName}" />
+                                    <span class="mx-1">·</span>
+                                    <i class="bi bi-person me-1"></i>
                                     <c:out value="${not empty course.instructorName ? course.instructorName : 'Chuyên gia LMS'}" />
                                 </div>
                             </div>
                         </div>
 
-                        <ul class="checkout-fee list-unstyled mt-3 mb-0">
+                        <ul class="checkout-fee list-unstyled mb-0">
                             <li class="d-flex justify-content-between">
-                                <span>Học phí</span>
+                                <span class="text-secondary">Học phí</span>
                                 <strong><fmt:formatNumber value="${course.price}" type="number" maxFractionDigits="0" /> đ</strong>
                             </li>
                             <li class="d-flex justify-content-between text-muted">
@@ -84,11 +86,11 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <form class="checkout-card" method="post" action="${pageContext.request.contextPath}/courses/checkout">
+                    <form class="checkout-card checkout-form" method="post" action="${pageContext.request.contextPath}/courses/checkout">
                         <input type="hidden" name="courseId" value="${course.courseId}" />
 
                         <h2 class="checkout-section-title">Mã giảm giá (tuỳ chọn)</h2>
-                        <div class="mb-3">
+                        <div class="mb-4">
                             <input type="text" name="voucherCode" class="form-control"
                                    placeholder="Nhập mã khuyến mãi"
                                    maxlength="50" autocomplete="off" />
@@ -99,18 +101,32 @@
                         <div class="payment-methods mb-4">
                             <label class="payment-option">
                                 <input type="radio" name="paymentMethod" value="VNPAY" required />
-                                <span>VNPay</span>
+                                <span class="payment-option-box">
+                                    <span class="payment-option-icon"><i class="bi bi-credit-card-2-front"></i></span>
+                                    <span class="payment-option-copy">
+                                        <strong>VNPay</strong>
+                                        <small>Thanh toán qua cổng VNPay</small>
+                                    </span>
+                                    <span class="payment-option-check"><i class="bi bi-check-circle-fill"></i></span>
+                                </span>
                             </label>
                             <label class="payment-option">
                                 <input type="radio" name="paymentMethod" value="SEPAY" />
-                                <span>SePay</span>
+                                <span class="payment-option-box">
+                                    <span class="payment-option-icon"><i class="bi bi-qr-code"></i></span>
+                                    <span class="payment-option-copy">
+                                        <strong>SePay</strong>
+                                        <small>Chuyển khoản / quét mã QR</small>
+                                    </span>
+                                    <span class="payment-option-check"><i class="bi bi-check-circle-fill"></i></span>
+                                </span>
                             </label>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 btn-checkout">
-                            Tiến hành thanh toán
+                            <i class="bi bi-lock-fill me-1"></i> Tiến hành thanh toán
                         </button>
-                        <a class="btn btn-outline-secondary w-100 mt-2"
+                        <a class="btn btn-outline-secondary w-100 mt-2 btn-checkout-cancel"
                            href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}">
                             Hủy / Quay lại chi tiết khóa học
                         </a>

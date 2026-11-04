@@ -1,0 +1,550 @@
+[33mcommit 6c2e5ed1312ca068c802d11a4f9582c5d8d9e4d1[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Wed Nov 4 00:56:43 2026 +0700
+
+    add profile user + change format
+
+[33mcommit db742fd3ed1fd63cb88b6af00c2b4a6550d45443[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Nov 3 22:09:28 2026 +0700
+
+    feat:add lesson list for expert
+
+[33mcommit 0a04f744bfadd4e45f68e32fa60e4b3b28e82d36[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Nov 3 18:53:07 2026 +0700
+
+    update expert dashboard
+
+[33mcommit 13f521dc1bee628fb5ff89a3db50d1bc5c95ad55[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Nov 3 17:10:05 2026 +0700
+
+    update db
+
+[33mcommit c242ca00e577558fb6b16459684fbd9632f2e4bc[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Nov 3 14:46:51 2026 +0700
+
+    feat:add search for my course in student home
+
+[33mcommit f2f397556716fd7649e624914d9f737d2b4aaf74[m
+Merge: a699262 4b9deda
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Nov 3 14:11:03 2026 +0700
+
+    Merge branch 'main' of https://github.com/FUHN-KienNT/SE2051-NET_SWP391_G6
+
+[33mcommit 4b9dedaa255248520b2202843c285a236c7167dc[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Fri Oct 30 15:55:08 2026 +0700
+
+    change password , reset password
+
+[33mcommit a699262b24ea9553fa96495a5e1bbd8777b2292d[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Wed Oct 21 13:47:53 2026 +0700
+
+    Testing
+
+[33mcommit 7d95a01c349bb5b777271d97887747e9261ca6ea[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Wed Oct 21 03:09:40 2026 +0700
+
+    add login by google
+
+[33mcommit e7fbec643f4b2ae8abb28669746c77c6ffa884e9[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Wed Oct 21 00:40:21 2026 +0700
+
+    change token_hash to Otp_token migration database and css home page
+
+[33mcommit ff19f5a1180b070e192a4d0398bc6486b847a44d[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Oct 20 17:31:04 2026 +0700
+
+    (feat):delete screen explore and my course
+
+[33mcommit 68db0fc7eef1152ec0aa1567e77881e0cb08b902[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Tue Oct 20 17:02:05 2026 +0700
+
+    feat:update student dasboard
+
+[33mcommit 8e4d1dac03480b44b759ecfd672400ddebe64b5b[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Mon Oct 19 05:22:47 2026 +0700
+
+    update verify email
+
+[33mcommit ee7d6f4477ff7e4888ae30d10207ff4c65531ee3[m
+Author: unknown <sinodream220@gmail.com>
+Date:   Mon Oct 19 05:19:41 2026 +0700
+
+    update verify email
+
+[33mcommit c20a27e99e1ad43a4e079767fe77aff02813b287[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 18 21:31:54 2026 +0700
+
+    up Registration History
+
+[33mcommit a79172458c5b7046d2b83a39920b3466e786afb0[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 18 21:03:42 2026 +0700
+
+    complete Checkout flow – enrollFree + payment_init JSP (Service layer)
+
+[33mcommit 0629be4d4c50a9eeb52616bcfa28ba583d6394a9[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 18 19:55:43 2026 +0700
+
+    refactor(public-course): CourseService for List + Detail + Checkout (Controller → Service → DAO)
+
+[33mcommit 334a73da06632f1cf8ba1a84ee2bd656e274c29b[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Fri Oct 16 12:45:09 2026 +0700
+
+    up Course Checkout
+
+[33mcommit 51824d410a41f8b095afd2093c74ea582e5f532f[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Fri Oct 16 12:04:02 2026 +0700
+
+    update sql
+
+[33mcommit 86314373423bb8d753e619e5454150d936aec9a4[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 15:48:14 2026 +0700
+
+    update admin sidebar
+
+[33mcommit 1a0890d1d2a8ecea2a15f20fe2550c786a9f7ed0[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 15:35:18 2026 +0700
+
+    update user manage
+
+[33mcommit 2374aaacaca9f415c76ebcda2796c9277768048b[m
+Merge: 0008750 aadb5d7
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 15:11:49 2026 +0700
+
+    Merge branch 'main' of https://github.com/FUHN-KienNT/SE2051-NET_SWP391_G6
+
+[33mcommit 00087500b74cbbc30ed071852c33176ced845828[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 15:11:29 2026 +0700
+
+    update admin
+
+[33mcommit aadb5d73098cc40bffe4c66a542c5dd2206993fa[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Thu Oct 15 14:36:39 2026 +0700
+
+    Public Course Detail
+
+[33mcommit 8243739b51b0da7e20271e4195e51308b7528b6d[m
+Merge: f1abd55 d49096f
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Thu Oct 15 14:05:51 2026 +0700
+
+    Merge branch 'main' of https://github.com/FUHN-KienNT/SE2051-NET_SWP391_G6
+
+[33mcommit f1abd55bee89febd13ded327f1e22d6f8f083853[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Thu Oct 15 14:02:00 2026 +0700
+
+    Update Public Course List
+
+[33mcommit d49096ffcf9f1f5a1995d2da267e29c315b9727c[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 13:44:21 2026 +0700
+
+    change setting list
+
+[33mcommit ddf5ab1f3c8a5e422e9c8ba651c18aa0ed24381c[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 09:31:11 2026 +0700
+
+    update split page for admin
+
+[33mcommit 8f2f82098105affda7da85b644a49f65fd07371e[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 15 08:35:30 2026 +0700
+
+    complete admin dashboard
+
+[33mcommit e780163fd75805c08cb1f82437a19f0ce9f88485[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Oct 14 22:52:22 2026 +0700
+
+    complete course list and course detail
+
+[33mcommit 1edf2492cf832158a7af19723bbe71d762d345ca[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Oct 14 14:04:14 2026 +0700
+
+    update user service
+
+[33mcommit 7d6a94aafa8ae3639cab26c79295e83e423a95c9[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Oct 14 13:15:23 2026 +0700
+
+    update manage user
+
+[33mcommit 8d916136c6bbb672513b3d18ef93e2e66ca08d74[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Oct 14 07:38:20 2026 +0700
+
+    modified coure detail
+
+[33mcommit c70df5717e5090d02b9f13e678bf6c0e51aa19b0[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 9 15:46:18 2026 +0700
+
+    fix:Display video of lesson
+
+[33mcommit 862c84f540bd0178fe962c8e1bcae4df24ed3dfd[m
+Author: hoang <sinodream220@gmail.com>
+Date:   Fri Oct 9 13:28:23 2026 +0700
+
+    add verìfy and send email to active user , update database
+
+[33mcommit 306125f54c77786955ca2723895cc5edb040fbb9[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 9 12:49:03 2026 +0700
+
+    feat: Add lesson view
+
+[33mcommit 08ab8bb6b853a684d138bcb045705964c5313576[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 9 12:08:42 2026 +0700
+
+    Update My Course (student)
+
+[33mcommit be4d58dfdaf2a5db31865625569cdc6f9855940a[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 9 12:02:54 2026 +0700
+
+    feat:add my course (student)
+
+[33mcommit 35bf65f173b2f0d386b6512708d3794ab4f13dac[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Wed Oct 7 22:20:29 2026 +0700
+
+    update Public Course Detail
+
+[33mcommit d897b1fa5c5c6464cdc3d520de3856c863d0cef9[m
+Merge: 0349689 15ac82e
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Wed Oct 7 22:17:08 2026 +0700
+
+    Merge branch 'main' of https://github.com/FUHN-KienNT/SE2051-NET_SWP391_G6
+
+[33mcommit 03496891ee648cc3ab746cd3722cf9b0466ea2bf[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Wed Oct 7 22:14:38 2026 +0700
+
+    update Public Course Detail
+
+[33mcommit 15ac82e9ec572251ce0bfa69b9296a0709823cf7[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Oct 7 21:46:35 2026 +0700
+
+    add setting servlet
+
+[33mcommit 7b2636339a3a906aebc8c7e27df9a66907adb1f6[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Wed Oct 7 21:59:23 2026 +0700
+
+    update Public Course List
+
+[33mcommit 731bc280e43192f42d331a5a8c60aa26be84620e[m
+Author: hoang <sinodream220@gmail.com>
+Date:   Wed Oct 7 11:07:58 2026 +0700
+
+    add homedashboard student
+
+[33mcommit e0adebc39c1437b432c80cdea63379c7b0e7b0f9[m
+Author: hoang <sinodream220@gmail.com>
+Date:   Wed Oct 7 10:56:36 2026 +0700
+
+    add  binding popular course
+
+[33mcommit 0fadb4e29934a3b8045706159fc54b34db267c73[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Oct 7 10:42:08 2026 +0700
+
+    add send mail active user
+
+[33mcommit 7882c00f7285a57bd093f56fc884977bbc5f835c[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Tue Oct 6 20:22:55 2026 +0700
+
+    add course dao and servlet
+
+[33mcommit 1e221d22d95e38a92ffffec37c5a9774ff74ac59[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Tue Oct 6 20:08:28 2026 +0700
+
+    add course detail and update course list
+
+[33mcommit ad65d9e71d67a879fea3c0146f1c760b98b43a70[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Mon Oct 5 21:25:15 2026 +0700
+
+    add course list
+
+[33mcommit 02855c426ae51ee7896074ed6f9e906c8c9fb73e[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Mon Oct 5 21:11:54 2026 +0700
+
+    add setting list and setting detail
+
+[33mcommit ad1c5fc4afee28b6234fc0e5066d3d6de776bfe3[m
+Author: hoang <hoang@gmail.com>
+Date:   Mon Oct 5 03:07:12 2026 +0700
+
+    fix(db): revert DB_PASSWORD to 123456 and add error stacktrace
+
+[33mcommit 661d609a05d54a10979629e6ae10197ec8fea0d3[m
+Merge: e4d2cae 65ccc4a
+Author: hoang <hoang@gmail.com>
+Date:   Mon Oct 5 02:58:20 2026 +0700
+
+    Merge branch 'HoangNH' into main - resolve conflict in AuthServlet
+
+[33mcommit 65ccc4ac5f2d729fdd99d8ae26de3cf931b0d338[m
+Author: hoang <hoang@gmail.com>
+Date:   Mon Oct 5 02:57:01 2026 +0700
+
+    auth filter updated authorize
+
+[33mcommit e4d2cae945dd160d4ce2db8e19d0058d6ede8bf6[m
+Merge: 55efde6 6b968eb
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 4 22:17:46 2026 +0700
+
+    apdate Registration Detail , Manager Dashboard
+
+[33mcommit 55efde6612a3a49cddc158a4482245667a18701a[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 4 22:09:08 2026 +0700
+
+    apdate Registration Detail , Manager Dashboard
+
+[33mcommit 255ebb690d03325037b1aa862d6bc6ee5371fc3c[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 4 21:35:38 2026 +0700
+
+    add Registration Detail
+
+[33mcommit 6b968eb79cdb3ca24be2697d76cdc28b181b8a77[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Sun Oct 4 16:18:30 2026 +0700
+
+    update user list
+
+[33mcommit 7ce741fb2d924105c994c4acbc9769590072eaae[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 4 15:50:05 2026 +0700
+
+    update Public Course Detail
+
+[33mcommit 81e399b57ae25d9c641150a852749cd0cc3f99e0[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sun Oct 4 14:45:49 2026 +0700
+
+    add Public Course Detail
+
+[33mcommit d8358650102148ba1e9dcd36580be3968651ca36[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Sat Oct 3 23:24:16 2026 +0700
+
+    continue modify
+
+[33mcommit 63b83d7bfbc709717edc036b31e110c0cfd21144[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Sat Oct 3 23:10:36 2026 +0700
+
+    modify admin dashboard
+
+[33mcommit 4b8c52a10a15f27c856848533aed4b5a0fda54c3[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Sat Oct 3 22:16:28 2026 +0700
+
+    modifi user detail
+
+[33mcommit 03a05deb61d3e955386cebb625fa78650f68df85[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Sat Oct 3 22:11:58 2026 +0700
+
+    add create user and fix user detail
+
+[33mcommit 155991cbaba98ca3474f206f817e5f6d9c66ec8b[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sat Oct 3 16:14:27 2026 +0700
+
+    apdate Public Course List and MockCourseData.java
+
+[33mcommit 37253590b024df01ecbf588a7a31a8c3f71d38b3[m
+Author: hunglee44 <150825817+hunglee44@users.noreply.github.com>
+Date:   Sat Oct 3 14:59:13 2026 +0700
+
+    add PublicCourseListServlet , public_list.jsp and update MockCourseData.java
+
+[33mcommit 717f7e78f63a8a3013a7629cd574139d8ff46446[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Fri Oct 2 22:27:49 2026 +0700
+
+    update user list
+
+[33mcommit 08c1293f07c881e6e079de125ba78b50f9e72bc7[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Fri Oct 2 22:08:51 2026 +0700
+
+    complete user list and user detail
+
+[33mcommit eef44d5c6f100f7a63b4d338f45654567bc74f55[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 2 16:33:05 2026 +0700
+
+    feat: add student dashboard
+
+[33mcommit 5c52e7660c8277b735064275c5780987b5c7d21e[m
+Author: Nguyen Cong Minh <minhnche187235@fpt.edu.vn>
+Date:   Fri Oct 2 14:33:36 2026 +0700
+
+    feat:add expert dashboard
+
+[33mcommit 5d779a655e86732e332689c893ea3a43470edefb[m
+Merge: 7bb16d2 a5791b8
+Author: hoang <hoang@gmail.com>
+Date:   Fri Oct 2 12:45:32 2026 +0700
+
+    updated
+
+[33mcommit a5791b8bba3e2e382795590a483c137bd3cdbec2[m
+Author: hoang <hoang@gmail.com>
+Date:   Fri Oct 2 12:37:16 2026 +0700
+
+    Modified css , add view course , modified logic lg register
+
+[33mcommit 7bb16d2e3e6180e471d4f4b14f19760dedc47477[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Fri Oct 2 10:02:00 2026 +0700
+
+    continue update
+
+[33mcommit 81e8be290b2b9fd0f518c09cd565db17800d066f[m
+Merge: 2a5a94b 45ee70f
+Author: hoang <hoang@gmail.com>
+Date:   Fri Oct 2 07:40:32 2026 +0700
+
+    dto added
+
+[33mcommit 45ee70f76a840c880c0f4ccccd3069abf76221a4[m
+Merge: d6f5b61 a493fbe
+Author: hoang <hoang@gmail.com>
+Date:   Fri Oct 2 07:35:33 2026 +0700
+
+    Replace dto and dao
+
+[33mcommit 2a5a94b4baa70027dea35f4bb2b737dec777cc38[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 1 18:19:19 2026 +0700
+
+    add userlist jsp
+
+[33mcommit 20b0930d7313467d9d4ace24dc8a7e50857fa2a7[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 1 18:08:54 2026 +0700
+
+    add dashboard jsp
+
+[33mcommit ac38d814427fe267d4c5a11448ec1d765382e70f[m
+Merge: faca984 a493fbe
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 1 17:47:07 2026 +0700
+
+    Merge branch 'main' of https://github.com/FUHN-KienNT/SE2051-NET_SWP391_G6
+
+[33mcommit faca98480480c024667c1165baefc69d79e3871a[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Thu Oct 1 17:46:47 2026 +0700
+
+    save temporary changes
+
+[33mcommit d6f5b61c86ee5eab237abed745fb9a8eec10b9ec[m
+Author: hoang <hoang@gmail.com>
+Date:   Thu Oct 1 03:52:13 2026 +0700
+
+    register function
+
+[33mcommit a493fbed3c0e9d20f6d56bf13e62b05087c5fc63[m
+Merge: 578e3ae 38aa43c
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 23:43:51 2026 +0700
+
+    Merge remote changes and resolve conflicts in AuthServlet and UserDAO
+
+[33mcommit 578e3ae5fcdc7e77c6c0999550b17318940fb1c0[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 23:40:23 2026 +0700
+
+    Finished role and mocktest
+
+[33mcommit 0f035e00055b5f6622761be1acdf4bed0feabc43[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 23:34:16 2026 +0700
+
+    Full login and Mocktest
+
+[33mcommit 38aa43c57a7a58da44462a38699a1b85fd120c53[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 23:04:18 2026 +0700
+
+    add dbs file , done login and role
+
+[33mcommit 5f7d3e61925709219e9dea07bf34f3fcd6442f62[m
+Author: BuiTung <155947442+BuiTung09@users.noreply.github.com>
+Date:   Wed Sep 30 19:56:38 2026 +0700
+
+    add view for admin
+
+[33mcommit 743d1624047430bebb824ecb0191f3edfdfc6d1c[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 14:23:08 2026 +0700
+
+    done
+
+[33mcommit b7a7bceebd7fa86f7c1278afe6761c2ae21c57ed[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 14:22:43 2026 +0700
+
+    modifed footer and home
+
+[33mcommit 336da225f04758c64e243e9a8a657aaeb80db777[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 30 14:20:47 2026 +0700
+
+    modifed footer and home page
+
+[33mcommit f04fbdfc062869332117d5b07b33ad6cf5307490[m
+Author: hoang <hoang@gmail.com>
+Date:   Mon Sep 28 21:55:34 2026 +0700
+
+    Login Form , Footer and Header 28_09
+
+[33mcommit ef19602d73b736f82318e89fd2d54ca690bde717[m
+Author: hoang <hoang@gmail.com>
+Date:   Wed Sep 23 13:20:53 2026 +0700
+
+    Class entity
+
+[33mcommit 7ccc3721eb0238328060e65e5c6117a464155ac4[m
+Author: hoang <hoang@gmail.com>
+Date:   Mon Sep 21 14:30:59 2026 +0700
+
+    Codebase  LMS
