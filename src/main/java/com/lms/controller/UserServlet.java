@@ -174,6 +174,19 @@ public class UserServlet extends HttpServlet {
         try {
             UserService.Result result = userService.createUser(form, readAvatar(request));
             setResult(request, result);
+
+            // Ghi nhật ký hệ thống
+            HttpSession session = request.getSession(false);
+            String adminName = "Administrator";
+            if (session != null && session.getAttribute(AppConstants.AUTH_USER) instanceof User u && u.getFullName() != null) {
+                adminName = u.getFullName();
+            }
+            new com.lms.dao.AdminDashboardDAO().insertSystemLog(
+                    adminName,
+                    "CREATE_USER",
+                    "Admin " + adminName + " đã tạo tài khoản mới: " + form.email()
+            );
+
             showList(request, response, false);
         } catch (UserServiceException e) {
             request.setAttribute("error", e.getMessage());
