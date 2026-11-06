@@ -1,10 +1,19 @@
 package com.lms.dto;
 
 public class ExpertLessonDTO {
+    private long lessonId;
     private String title;
     private String courseTitle;
     private String moduleTitle;
     private int orderIndex;
+
+    public long getLessonId() {
+        return lessonId;
+    }
+
+    public void setLessonId(long lessonId) {
+        this.lessonId = lessonId;
+    }
 
     public String getTitle() {
         return title;

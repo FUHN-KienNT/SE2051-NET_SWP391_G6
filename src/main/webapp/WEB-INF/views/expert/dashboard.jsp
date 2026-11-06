@@ -21,15 +21,6 @@
                         Theo dõi nội dung giảng dạy và hoạt động học tập của học viên.
                     </p>
                 </div>
-                <div class="hero-actions d-flex gap-2 flex-shrink-0">
-                    <a href="${pageContext.request.contextPath}/expert/course/create"
-                       class="btn btn-primary d-flex align-items-center gap-2 shadow-sm">
-                        <i class="bi bi-plus-lg"></i> Tạo khóa học
-                    </a>
-                    <a href="#courseListSection" class="btn btn-outline-primary d-flex align-items-center gap-2">
-                        <i class="bi bi-journal-bookmark"></i> Khóa học của tôi
-                    </a>
-                </div>
             </div>
         </section>
 

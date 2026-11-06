@@ -34,6 +34,12 @@ public class ExpertLessonManagementServlet extends BaseServlet {
         }
 
         User expert = getCurrentUser(request);
+        if ("1".equals(request.getParameter("created"))) {
+            request.setAttribute("createSuccess", "Tạo bài học thành công.");
+        }
+        if ("1".equals(request.getParameter("deleted"))) {
+            request.setAttribute("deleteSuccess", "Xóa bài học thành công.");
+        }
         try {
             Statistics statistics = lessonDAO.loadStatistics(expert.getUserId());
             List<Course> courses = lessonDAO.findCourses(expert.getUserId());
@@ -74,6 +80,39 @@ public class ExpertLessonManagementServlet extends BaseServlet {
         }
 
         render(request, response, "expert/lesson-management");
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        if (!authorize(request, response, "EXPERT")) {
+            return;
+        }
+        if (!"delete".equals(request.getParameter("action"))) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Thao tác không hợp lệ.");
+            return;
+        }
+        long lessonId;
+        try {
+            lessonId = Long.parseLong(request.getParameter("lessonId"));
+            if (lessonId <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException exception) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Bài học không hợp lệ.");
+            return;
+        }
+        try {
+            if (!lessonDAO.deleteLesson(lessonId, getCurrentUser(request).getUserId())) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND,
+                        "Bài học không tồn tại hoặc bạn không có quyền xóa.");
+                return;
+            }
+            redirect(request, response, "/expert/lessons?deleted=1");
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE, "Could not delete expert lesson.", exception);
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "Không thể xóa bài học.");
+        }
     }
 
     private Long parseFilterId(String value, String fieldName) {

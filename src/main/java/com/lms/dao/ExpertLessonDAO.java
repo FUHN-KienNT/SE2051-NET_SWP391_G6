@@ -3,6 +3,7 @@ package com.lms.dao;
 import com.lms.dto.ExpertLessonDTO;
 import com.lms.model.Course;
 import com.lms.model.CourseModule;
+import com.lms.model.Lesson;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,11 +11,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class ExpertLessonDAO extends DBContext {
 
     private static final String LESSON_SELECT = """
-            SELECT l.title, l.order_index,
+            SELECT l.lesson_id, l.title, l.order_index,
                    c.title AS course_title, m.title AS module_title
             FROM lesson l
             JOIN module m ON m.module_id = l.module_id AND m.course_id = l.course_id
@@ -79,10 +81,13 @@ public class ExpertLessonDAO extends DBContext {
 
     public List<CourseModule> findModules(long expertId) throws SQLException {
         String sql = """
-                SELECT m.module_id, m.course_id, m.title, m.order_index
+                SELECT m.module_id, m.course_id, m.title, m.order_index,
+                       COALESCE(MAX(l.order_index), 0) + 1 AS next_lesson_order
                 FROM module m
                 JOIN course c ON c.course_id = m.course_id
+                LEFT JOIN lesson l ON l.module_id = m.module_id AND l.course_id = m.course_id
                 WHERE c.created_by = ?
+                GROUP BY c.title, m.module_id, m.course_id, m.title, m.order_index
                 ORDER BY c.title, m.order_index, m.module_id
                 """;
         List<CourseModule> modules = new ArrayList<>();
@@ -91,11 +96,13 @@ public class ExpertLessonDAO extends DBContext {
             statement.setLong(1, expertId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    modules.add(new CourseModule(
+                    CourseModule module = new CourseModule(
                             resultSet.getLong("module_id"),
                             resultSet.getLong("course_id"),
                             resultSet.getString("title"),
-                            resultSet.getInt("order_index")));
+                            resultSet.getInt("order_index"));
+                    module.setNextLessonOrder(resultSet.getInt("next_lesson_order"));
+                    modules.add(module);
                 }
             }
         }
@@ -137,6 +144,7 @@ public class ExpertLessonDAO extends DBContext {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     ExpertLessonDTO lesson = new ExpertLessonDTO();
+                    lesson.setLessonId(resultSet.getLong("lesson_id"));
                     lesson.setTitle(resultSet.getString("title"));
                     lesson.setCourseTitle(resultSet.getString("course_title"));
                     lesson.setModuleTitle(resultSet.getString("module_title"));
@@ -174,5 +182,145 @@ public class ExpertLessonDAO extends DBContext {
             statement.setLong(index++, moduleId);
         }
         return index;
+    }
+
+    /**
+     * Load full lesson detail for the Expert Lesson Detail screen.
+     * Returns empty if the lesson does not exist or does not belong to the expert.
+     */
+    public Optional<Lesson> findLessonDetail(long lessonId, long expertId) throws SQLException {
+        String sql = """
+                SELECT l.lesson_id, l.module_id, l.course_id, l.title,
+                       l.order_index, l.content, l.video_url
+                FROM lesson l
+                JOIN course c ON c.course_id = l.course_id
+                WHERE l.lesson_id = ?
+                  AND c.created_by = ?
+                """;
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, lessonId);
+            statement.setLong(2, expertId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    Lesson lesson = new Lesson();
+                    lesson.setLessonId(resultSet.getLong("lesson_id"));
+                    lesson.setModuleId(resultSet.getLong("module_id"));
+                    lesson.setCourseId(resultSet.getLong("course_id"));
+                    lesson.setTitle(resultSet.getString("title"));
+                    lesson.setOrderIndex(resultSet.getInt("order_index"));
+                    lesson.setContent(resultSet.getString("content"));
+                    lesson.setVideoUrl(resultSet.getString("video_url"));
+                    return Optional.of(lesson);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Update an existing lesson's editable fields (title, module, order, content, video URL).
+     * Only updates if the lesson belongs to a course created by the expert.
+     * @return true if exactly one row was updated
+     */
+    public boolean updateLesson(long lessonId, long expertId, String title, long moduleId,
+                                int orderIndex, String content, String videoUrl)
+            throws SQLException {
+        String sql = """
+                UPDATE lesson
+                SET title       = ?,
+                    module_id   = ?,
+                    order_index = ?,
+                    content     = ?,
+                    video_url   = ?
+                WHERE lesson_id = ?
+                  AND course_id IN (SELECT course_id FROM course WHERE created_by = ?)
+                """;
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, title);
+            statement.setLong(2, moduleId);
+            statement.setInt(3, orderIndex);
+            statement.setString(4, content);
+            statement.setString(5, videoUrl);
+            statement.setLong(6, lessonId);
+            statement.setLong(7, expertId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public Optional<Long> createLesson(long expertId, long courseId, long moduleId,
+                                       String title, int orderIndex, String content, String videoUrl)
+            throws SQLException {
+        String sql = """
+                INSERT INTO lesson (course_id, module_id, title, order_index, content, video_url)
+                SELECT m.course_id, m.module_id, ?, ?, ?, ?
+                FROM module m
+                JOIN course c ON c.course_id = m.course_id
+                WHERE c.course_id = ?
+                  AND m.module_id = ?
+                  AND c.created_by = ?
+                RETURNING lesson_id
+                """;
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, title);
+            statement.setInt(2, orderIndex);
+            statement.setString(3, content);
+            statement.setString(4, videoUrl);
+            statement.setLong(5, courseId);
+            statement.setLong(6, moduleId);
+            statement.setLong(7, expertId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next()
+                        ? Optional.of(resultSet.getLong("lesson_id"))
+                        : Optional.empty();
+            }
+        }
+    }
+
+    public boolean deleteLesson(long lessonId, long expertId) throws SQLException {
+        String sql = """
+                DELETE FROM lesson l
+                USING course c
+                WHERE l.course_id = c.course_id
+                  AND l.lesson_id = ?
+                  AND c.created_by = ?
+                """;
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, lessonId);
+            statement.setLong(2, expertId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /**
+     * Find modules belonging to a specific course owned by the expert.
+     */
+    public List<CourseModule> findModulesByCourse(long courseId, long expertId) throws SQLException {
+        String sql = """
+                SELECT m.module_id, m.course_id, m.title, m.order_index
+                FROM module m
+                JOIN course c ON c.course_id = m.course_id
+                WHERE m.course_id = ? AND c.created_by = ?
+                ORDER BY m.order_index, m.module_id
+                """;
+        List<CourseModule> modules = new ArrayList<>();
+        try (Connection connection = openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, courseId);
+            statement.setLong(2, expertId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    modules.add(new CourseModule(
+                            resultSet.getLong("module_id"),
+                            resultSet.getLong("course_id"),
+                            resultSet.getString("title"),
+                            resultSet.getInt("order_index")));
+                }
+            }
+        }
+        return modules;
     }
 }
