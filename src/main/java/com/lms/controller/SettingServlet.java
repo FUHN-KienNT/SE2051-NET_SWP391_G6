@@ -72,7 +72,13 @@ public class SettingServlet extends HttpServlet {
             throws ServletException, IOException {
         String search = request.getParameter("search");
         String type = request.getParameter("type");
-        String status = request.getParameter("status");
+        String status = (String) request.getAttribute("status");
+        if (status == null) {
+            status = request.getParameter("status");
+        }
+        if (status == null) {
+            status = "";
+        }
 
         int page = 1;
         String pageParam = request.getParameter("page");
@@ -242,6 +248,8 @@ public class SettingServlet extends HttpServlet {
             request.setAttribute("errorMessage", "Lỗi khi đổi trạng thái: " + e.getMessage());
         }
 
+        // Sau khi đổi trạng thái, hiển thị tất cả trạng thái để bản ghi vừa đổi vẫn hiển thị trên danh sách
+        request.setAttribute("status", "");
         showList(request, response);
     }
 

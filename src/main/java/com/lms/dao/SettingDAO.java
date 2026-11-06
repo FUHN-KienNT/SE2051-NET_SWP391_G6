@@ -253,7 +253,8 @@ public class SettingDAO extends DBContext {
         s.setSettingName(rs.getString("setting_name"));
         s.setDescription(rs.getString("description"));
         s.setDisplayOrder(rs.getInt("display_order"));
-        s.setStatus(rs.getString("status"));
+        String st = rs.getString("status");
+        s.setStatus(st != null ? st.trim().toUpperCase() : "ACTIVE");
         return s;
     }
 }

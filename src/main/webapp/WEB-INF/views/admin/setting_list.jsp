@@ -199,14 +199,14 @@
                                         <%-- Status --%>
                                         <td class="text-center">
                                             <c:choose>
-                                                <c:when test="${s.status == 'ACTIVE'}">
+                                                <c:when test="${fn:toUpperCase(s.status) == 'ACTIVE'}">
                                                     <span class="badge text-bg-success">
-                                                        Active
+                                                        <i class="fa-solid fa-circle-check me-1"></i>Active
                                                     </span>
                                                 </c:when>
                                                 <c:otherwise>
                                                     <span class="badge text-bg-secondary">
-                                                        Inactive
+                                                        <i class="fa-solid fa-ban me-1"></i>Inactive
                                                     </span>
                                                 </c:otherwise>
                                             </c:choose>
@@ -241,15 +241,15 @@
                                                       action="${pageContext.request.contextPath}/admin/settings"
                                                       method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action"
-                                                           value="${s.status == 'ACTIVE' ? 'deactivate' : 'activate'}">
+                                                           value="${fn:toUpperCase(s.status) == 'ACTIVE' ? 'deactivate' : 'activate'}">
                                                     <input type="hidden" name="id" value="${s.settingId}">
                                                     <input type="hidden" name="search" value="<c:out value='${search}'/>">
                                                     <input type="hidden" name="type" value="<c:out value='${type}'/>">
-                                                    <input type="hidden" name="status" value="<c:out value='${status}'/>">
+                                                    <input type="hidden" name="status" value="">
                                                     <input type="hidden" name="page" value="${currentPage}">
 
                                                     <c:choose>
-                                                        <c:when test="${s.status == 'ACTIVE'}">
+                                                        <c:when test="${fn:toUpperCase(s.status) == 'ACTIVE'}">
                                                             <button type="button"
                                                                     class="btn btn-sm btn-outline-danger btn-action-table btn-status-toggle"
                                                                     data-id="${s.settingId}"
@@ -394,6 +394,14 @@
                 const settingType = this.getAttribute('data-type');
                 const action = this.getAttribute('data-action');
                 pendingFormId = 'statusForm_' + settingId;
+
+                const form = document.getElementById(pendingFormId);
+                if (form) {
+                    const actionInput = form.querySelector('input[name="action"]');
+                    if (actionInput && action) {
+                        actionInput.value = action;
+                    }
+                }
 
                 const modalIcon = document.getElementById('statusModalIcon');
                 const modalTitle = document.getElementById('statusModalTitle');
