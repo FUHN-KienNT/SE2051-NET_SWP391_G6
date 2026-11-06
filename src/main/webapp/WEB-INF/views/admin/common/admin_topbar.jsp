@@ -169,10 +169,18 @@
             {
                 title: "Course Management (Quản lý khóa học)",
                 category: "Khóa học",
-                description: "Danh sách khóa học, duyệt Publish, Draft, Reject",
+                description: "Danh sách khóa học, duyệt Publish, Draft",
                 icon: "fa-solid fa-book-open text-warning",
                 url: "${pageContext.request.contextPath}/admin/courses",
-                keywords: "course khoa hoc bai giang publish draft reject duyet khoa hoc"
+                keywords: "course khoa hoc bai giang publish draft duyet khoa hoc"
+            },
+            {
+                title: "Create New Course (Tạo khóa học mới)",
+                category: "Khóa học",
+                description: "Tạo khóa học mới và gửi cho Giảng viên (Expert) chỉnh sửa",
+                icon: "fa-solid fa-square-plus text-success",
+                url: "${pageContext.request.contextPath}/admin/courses?action=createForm",
+                keywords: "create course add course new course tao khoa hoc moi them khoa hoc"
             },
             {
                 title: "System Settings (Cài đặt hệ thống)",
@@ -183,28 +191,20 @@
                 keywords: "setting cai dat he thong cau hinh role category danh muc"
             },
             {
-                title: "Most Enrolled Courses",
+                title: "Top 3 Most Enrolled Courses (Khóa học nổi bật)",
                 category: "Báo cáo / Thống kê",
-                description: "Bảng khóa học nhiều học viên đăng ký nhất",
+                description: "Top 3 khóa học nhiều học viên đăng ký nhất",
                 icon: "fa-solid fa-fire text-danger",
                 url: "${pageContext.request.contextPath}/admin/dashboard#tableMostEnrolled",
-                keywords: "most enrolled dang ky nhieu nhat hot courses bang xep hang"
+                keywords: "most enrolled dang ky nhieu nhat hot courses top 3 noi bat"
             },
             {
-                title: "Course Registration Revenue",
+                title: "Total Revenue (Tổng doanh thu khóa học)",
                 category: "Báo cáo / Thống kê",
-                description: "Bảng tổng số tiền doanh thu từ đăng ký khóa học",
-                icon: "fa-solid fa-sack-dollar text-success",
-                url: "${pageContext.request.contextPath}/admin/dashboard#tableRevenue",
-                keywords: "revenue doanh thu hoc phi tien dong gop registration"
-            },
-            {
-                title: "System Activity Logs",
-                category: "Bảo mật & Kiểm toán",
-                description: "Nhật ký hành động quản trị gần nhất (Audit logs)",
-                icon: "fa-solid fa-clock-rotate-left text-info",
-                url: "${pageContext.request.contextPath}/admin/dashboard#tableActivityLogs",
-                keywords: "audit logs nhat ky hoat dong he thong system log lich su"
+                description: "Thẻ chỉ số tổng doanh thu từ các lượt đăng ký khóa học",
+                icon: "fa-solid fa-sack-dollar text-warning",
+                url: "${pageContext.request.contextPath}/admin/dashboard#cardTotalRevenue",
+                keywords: "revenue doanh thu hoc phi tien dong gop registration total metrics"
             },
             {
                 title: "Account Information (Hồ sơ Admin)",

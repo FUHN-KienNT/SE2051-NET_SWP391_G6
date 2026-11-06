@@ -125,24 +125,25 @@
                                        required>
                             </div>
 
-                            <!-- Password -->
+                            <!-- Auto-generated Password -->
                             <div class="col-md-6">
-                                <label for="password"
-                                       class="form-label fw-semibold">
+                                <label class="form-label fw-semibold">
                                     Password
-                                    <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="password"
-                                       class="form-control"
-                                       id="password"
-                                       name="password"
-                                       placeholder="Enter password"
-                                       required>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">
+                                        <i class="fa-solid fa-key"></i>
+                                    </span>
+                                    <input type="text"
+                                           class="form-control bg-light text-muted"
+                                           value="Hệ thống tự động sinh ngẫu nhiên"
+                                           readonly disabled>
+                                </div>
 
-                                <div class="form-text">
-                                    Enter the initial password for this account.
-                                    Login information will be emailed to the user.
+                                <div class="form-text text-primary">
+                                    <i class="fa-solid fa-circle-info me-1"></i>
+                                    Mật khẩu ngẫu nhiên an toàn sẽ được hệ thống tự động sinh và gửi đến email của người dùng.
                                 </div>
                             </div>
 

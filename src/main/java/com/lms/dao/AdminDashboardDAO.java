@@ -212,9 +212,8 @@ public class AdminDashboardDAO extends DBContext {
     public List<User> getLockedUsers() throws SQLException {
         String sql = """
                 SELECT u.user_id, u.full_name, u.email, u.status,
-                       COALESCE(r.setting_name, 'STUDENT') AS role_name
+                       COALESCE((SELECT setting_name FROM setting WHERE setting_id = u.role_id), 'STUDENT') AS role_name
                 FROM "user" u
-                LEFT JOIN setting r ON r.setting_id = u.role_id AND r.setting_type = 'ROLE'
                 WHERE u.status = 'LOCKED'
                 ORDER BY u.user_id DESC
                 """;
@@ -281,21 +280,27 @@ public class AdminDashboardDAO extends DBContext {
 
     /**
      * Bảng danh sách những khóa học được đăng ký nhiều nhất, hỗ trợ sắp xếp Tăng/Giảm (ASC / DESC).
+     * Mặc định lấy top 3 khóa học nổi bật.
      */
     public List<EnrolledCourse> getMostEnrolledCourses(boolean ascending) throws SQLException {
+        return getMostEnrolledCourses(ascending, 3);
+    }
+
+    /**
+     * Lấy danh sách khóa học được đăng ký nhiều nhất với giới hạn số lượng (limit).
+     */
+    public List<EnrolledCourse> getMostEnrolledCourses(boolean ascending, int limit) throws SQLException {
         String orderDir = ascending ? "ASC" : "DESC";
+        String limitClause = (limit > 0) ? "LIMIT " + limit : "";
         String sql = """
                 SELECT c.course_id, c.title, c.status,
-                       COALESCE(cat.setting_name, 'Uncategorized') AS category_name,
-                       COALESCE(creator.full_name, 'Chưa chỉ định') AS instructor_name,
-                       COUNT(r.registration_id)::INTEGER AS registration_count
+                       COALESCE((SELECT setting_name FROM setting WHERE setting_id = c.category_id), 'Uncategorized') AS category_name,
+                       COALESCE((SELECT full_name FROM "user" WHERE user_id = c.created_by), 'Chưa chỉ định') AS instructor_name,
+                       (SELECT COUNT(*) FROM registration r WHERE r.course_id = c.course_id AND r.status IN ('ACTIVE', 'COMPLETED'))::INTEGER AS registration_count
                 FROM course c
-                LEFT JOIN setting cat ON cat.setting_id = c.category_id AND cat.setting_type = 'CATEGORY'
-                LEFT JOIN "user" creator ON creator.user_id = c.created_by
-                LEFT JOIN registration r ON r.course_id = c.course_id AND r.status IN ('ACTIVE', 'COMPLETED')
-                GROUP BY c.course_id, c.title, c.status, cat.setting_name, creator.full_name
                 ORDER BY registration_count %s, c.course_id %s
-                """.formatted(orderDir, orderDir);
+                %s
+                """.formatted(orderDir, orderDir, limitClause);
 
         List<EnrolledCourse> list = new ArrayList<>();
         try (Connection conn = openConnection();
@@ -324,12 +329,9 @@ public class AdminDashboardDAO extends DBContext {
 
         String sql = """
                 SELECT c.course_id, c.title,
-                       COALESCE(cat.setting_name, 'Uncategorized') AS category_name,
-                       COUNT(r.registration_id)::INTEGER AS registration_count
+                       COALESCE((SELECT setting_name FROM setting WHERE setting_id = c.category_id), 'Uncategorized') AS category_name,
+                       (SELECT COUNT(*) FROM registration r WHERE r.course_id = c.course_id AND r.status IN ('ACTIVE', 'COMPLETED'))::INTEGER AS registration_count
                 FROM course c
-                LEFT JOIN setting cat ON cat.setting_id = c.category_id AND cat.setting_type = 'CATEGORY'
-                LEFT JOIN registration r ON r.course_id = c.course_id AND r.status IN ('ACTIVE', 'COMPLETED')
-                GROUP BY c.course_id, c.title, cat.setting_name
                 ORDER BY registration_count DESC, c.course_id ASC
                 """;
 
