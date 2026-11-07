@@ -214,13 +214,12 @@ public class UserService {
 
         // Gửi thông tin tài khoản về email người dùng
         try {
-            emailSender.sendAccountCreated(email, fullName, email, password, roleName(roleId));
-            return new Result("Tạo tài khoản thành công! Mật khẩu khởi tạo: " + password
-                    + " (Đã gửi thông tin đến " + email + ").", null);
+            emailSender.sendAccountCreated(email, fullName, email, password, roleName(roleId), phone, form.address(), form.note());
+            return new Result("Tạo tài khoản thành công!", null);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Could not send account email to " + email, e);
-            return new Result("Tạo tài khoản thành công! Mật khẩu khởi tạo: " + password,
-                    "Không thể gửi email thông báo: " + e.getMessage());
+            return new Result("Tạo tài khoản thành công!",
+                    "Không thể gửi email thông báo đến " + email + ": " + e.getMessage());
         }
     }
 
