@@ -279,6 +279,98 @@ public class ExpertLessonDAO extends DBContext {
         }
     }
 
+    public Optional<Long> createLessonInNewModule(long expertId, long courseId,
+                                                  String moduleTitle, String lessonTitle,
+                                                  int lessonOrder, String content, String videoUrl)
+            throws SQLException {
+        String lockCourseSql = """
+                SELECT course_id
+                FROM course
+                WHERE course_id = ? AND created_by = ?
+                FOR UPDATE
+                """;
+        String nextModuleOrderSql =
+                "SELECT COALESCE(MAX(order_index), 0) + 1 FROM module WHERE course_id = ?";
+        String insertModuleSql = """
+                INSERT INTO module (course_id, title, order_index)
+                VALUES (?, ?, ?)
+                RETURNING module_id
+                """;
+        String insertLessonSql = """
+                INSERT INTO lesson (course_id, module_id, title, order_index, content, video_url)
+                VALUES (?, ?, ?, ?, ?, ?)
+                RETURNING lesson_id
+                """;
+
+        try (Connection connection = openConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement statement = connection.prepareStatement(lockCourseSql)) {
+                    statement.setLong(1, courseId);
+                    statement.setLong(2, expertId);
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        if (!resultSet.next()) {
+                            connection.rollback();
+                            return Optional.empty();
+                        }
+                    }
+                }
+
+                int moduleOrder;
+                try (PreparedStatement statement = connection.prepareStatement(nextModuleOrderSql)) {
+                    statement.setLong(1, courseId);
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        resultSet.next();
+                        moduleOrder = resultSet.getInt(1);
+                    }
+                }
+
+                long moduleId;
+                try (PreparedStatement statement = connection.prepareStatement(insertModuleSql)) {
+                    statement.setLong(1, courseId);
+                    statement.setString(2, moduleTitle);
+                    statement.setInt(3, moduleOrder);
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        if (!resultSet.next()) {
+                            connection.rollback();
+                            return Optional.empty();
+                        }
+                        moduleId = resultSet.getLong("module_id");
+                    }
+                }
+
+                Optional<Long> lessonId;
+                try (PreparedStatement statement = connection.prepareStatement(insertLessonSql)) {
+                    statement.setLong(1, courseId);
+                    statement.setLong(2, moduleId);
+                    statement.setString(3, lessonTitle);
+                    statement.setInt(4, lessonOrder);
+                    statement.setString(5, content);
+                    statement.setString(6, videoUrl);
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        lessonId = resultSet.next()
+                                ? Optional.of(resultSet.getLong("lesson_id"))
+                                : Optional.empty();
+                    }
+                }
+                if (lessonId.isEmpty()) {
+                    connection.rollback();
+                    return Optional.empty();
+                }
+
+                connection.commit();
+                return lessonId;
+            } catch (SQLException exception) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+                throw exception;
+            }
+        }
+    }
+
     public boolean deleteLesson(long lessonId, long expertId) throws SQLException {
         String sql = """
                 DELETE FROM lesson l

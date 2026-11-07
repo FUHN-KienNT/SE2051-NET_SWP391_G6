@@ -56,6 +56,8 @@ public class ExpertLessonCreateServlet extends BaseServlet {
             request.setAttribute("modules", modules);
             request.setAttribute("editMode", true);
             request.setAttribute("createMode", true);
+            request.setAttribute("createModule", false);
+            request.setAttribute("newModuleTitle", "");
             render(request, response, "expert/lesson-detail");
         } catch (NumberFormatException exception) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Khóa học không hợp lệ.");
@@ -78,47 +80,69 @@ public class ExpertLessonCreateServlet extends BaseServlet {
         String title = trim(request.getParameter("title"));
         String courseIdParameter = trim(request.getParameter("courseId"));
         String moduleIdParameter = trim(request.getParameter("moduleId"));
+        boolean createModule = "true".equals(request.getParameter("createModule"));
+        String newModuleTitle = trim(request.getParameter("newModuleTitle"));
         String orderIndexParameter = trim(request.getParameter("orderIndex"));
         String content = request.getParameter("content");
         String videoUrl = trim(request.getParameter("videoUrl"));
 
         long courseId;
-        long moduleId;
+        long moduleId = 0;
         int orderIndex;
         try {
             courseId = parsePositiveId(courseIdParameter);
-            moduleId = parsePositiveId(moduleIdParameter);
+            if (!createModule) {
+                moduleId = parsePositiveId(moduleIdParameter);
+            }
             orderIndex = Integer.parseInt(orderIndexParameter);
             if (orderIndex < 1) {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException exception) {
             renderWithError(request, response, expert,
-                    courseIdParameter, moduleIdParameter, orderIndexParameter,
-                    title, content, videoUrl, "Vui lòng chọn khóa học, Module và thứ tự hợp lệ.");
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, createModule, newModuleTitle,
+                    "Vui lòng chọn khóa học, Module và thứ tự hợp lệ.");
+            return;
+        }
+        if (createModule && newModuleTitle.isEmpty()) {
+            renderWithError(request, response, expert,
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, true, newModuleTitle, "Tên Module không được để trống.");
+            return;
+        }
+        if (createModule && newModuleTitle.length() > 200) {
+            renderWithError(request, response, expert,
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, true, newModuleTitle,
+                    "Tên Module không được vượt quá 200 ký tự.");
             return;
         }
         if (title.isEmpty()) {
             renderWithError(request, response, expert,
-                    courseIdParameter, moduleIdParameter, orderIndexParameter,
-                    title, content, videoUrl, "Tên bài học không được để trống.");
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, createModule, newModuleTitle,
+                    "Tên bài học không được để trống.");
             return;
         }
         if (title.length() > 200) {
             renderWithError(request, response, expert,
-                    courseIdParameter, moduleIdParameter, orderIndexParameter,
-                    title, content, videoUrl, "Tên bài học không được vượt quá 200 ký tự.");
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, createModule, newModuleTitle,
+                    "Tên bài học không được vượt quá 200 ký tự.");
             return;
         }
 
         try {
-            Optional<Long> lessonId = lessonDAO.createLesson(expert.getUserId(),
-                    courseId, moduleId, title, orderIndex,
-                    content == null ? "" : content, videoUrl);
+            Optional<Long> lessonId = createModule
+                    ? lessonDAO.createLessonInNewModule(expert.getUserId(), courseId,
+                            newModuleTitle, title, orderIndex, content == null ? "" : content, videoUrl)
+                    : lessonDAO.createLesson(expert.getUserId(), courseId, moduleId, title,
+                            orderIndex, content == null ? "" : content, videoUrl);
             if (lessonId.isEmpty()) {
                 renderWithError(request, response, expert,
-                        courseIdParameter, moduleIdParameter, orderIndexParameter,
-                        title, content, videoUrl,
+                        courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                        content, videoUrl, createModule, newModuleTitle,
                         "Không thể tạo bài học. Vui lòng kiểm tra khóa học và Module.");
                 return;
             }
@@ -126,8 +150,8 @@ public class ExpertLessonCreateServlet extends BaseServlet {
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not create expert lesson.", exception);
             renderWithError(request, response, expert,
-                    courseIdParameter, moduleIdParameter, orderIndexParameter,
-                    title, content, videoUrl,
+                    courseIdParameter, moduleIdParameter, orderIndexParameter, title,
+                    content, videoUrl, createModule, newModuleTitle,
                     "Không thể lưu bài học. Thứ tự có thể đã được sử dụng trong Module.");
         }
     }
@@ -135,7 +159,8 @@ public class ExpertLessonCreateServlet extends BaseServlet {
     private void renderWithError(HttpServletRequest request, HttpServletResponse response,
                                  User expert, String courseIdParameter, String moduleIdParameter,
                                  String orderIndexParameter, String title, String content,
-                                 String videoUrl, String errorMessage)
+                                 String videoUrl, boolean createModule, String newModuleTitle,
+                                 String errorMessage)
             throws ServletException, IOException {
         try {
             List<Course> courses = lessonDAO.findCourses(expert.getUserId());
@@ -156,6 +181,8 @@ public class ExpertLessonCreateServlet extends BaseServlet {
             request.setAttribute("modules", modules);
             request.setAttribute("editMode", true);
             request.setAttribute("createMode", true);
+            request.setAttribute("createModule", createModule);
+            request.setAttribute("newModuleTitle", newModuleTitle);
             request.setAttribute("errorMessage", errorMessage);
             render(request, response, "expert/lesson-detail");
         } catch (SQLException exception) {

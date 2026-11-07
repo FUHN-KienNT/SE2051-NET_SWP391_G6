@@ -8,6 +8,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var moduleSelect = document.getElementById('lessonModule');
     if (courseSelect && moduleSelect && courseSelect.name === 'courseId') {
         var orderInput = document.getElementById('lessonOrder');
+        var createNewModuleToggle = document.getElementById('createNewModule');
+        var existingModuleField = document.getElementById('existingModuleField');
+        var newModuleField = document.getElementById('newModuleField');
+        var newModuleTitle = document.getElementById('newModuleTitle');
 
         function filterModules(clearSelection) {
             var courseId = courseSelect.value;
@@ -29,17 +33,36 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        function updateModuleMode() {
+            var creatingModule = createNewModuleToggle && createNewModuleToggle.checked;
+            if (existingModuleField) existingModuleField.hidden = creatingModule;
+            if (newModuleField) newModuleField.hidden = !creatingModule;
+            moduleSelect.disabled = creatingModule;
+            moduleSelect.required = !creatingModule;
+            if (newModuleTitle) newModuleTitle.required = creatingModule;
+            if (creatingModule) {
+                if (orderInput) orderInput.value = '1';
+            } else {
+                setNextOrder();
+            }
+        }
+
         courseSelect.addEventListener('change', function () {
             filterModules(true);
-            var firstModule = Array.from(moduleSelect.options).find(function (option) {
-                return option.dataset.courseId && !option.disabled;
-            });
-            if (firstModule) {
-                moduleSelect.value = firstModule.value;
+            if (!createNewModuleToggle || !createNewModuleToggle.checked) {
+                var firstModule = Array.from(moduleSelect.options).find(function (option) {
+                    return option.dataset.courseId && !option.disabled;
+                });
+                if (firstModule) {
+                    moduleSelect.value = firstModule.value;
+                }
             }
-            setNextOrder();
+            updateModuleMode();
         });
         moduleSelect.addEventListener('change', setNextOrder);
+        if (createNewModuleToggle) {
+            createNewModuleToggle.addEventListener('change', updateModuleMode);
+        }
         filterModules(false);
         if (!moduleSelect.value && courseSelect.value) {
             var firstModule = Array.from(moduleSelect.options).find(function (option) {
@@ -50,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 setNextOrder();
             }
         }
+        updateModuleMode();
     }
 
     // ── Word count ──

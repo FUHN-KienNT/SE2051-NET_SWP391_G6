@@ -130,18 +130,38 @@
                                 </label>
                                 <c:choose>
                                     <c:when test="${editMode}">
-                                        <select class="form-select eld-input" id="lessonModule" name="moduleId" required>
-                                            <c:if test="${createMode}">
-                                                <option value="">-- Chọn Module --</option>
-                                            </c:if>
-                                            <c:forEach var="module" items="${modules}">
-                                                <option value="${module.moduleId}" data-course-id="${module.courseId}"
-                                                        data-next-order="${module.nextLessonOrder}"
-                                                    ${module.moduleId == lesson.moduleId ? 'selected' : ''}>
-                                                    <c:out value="${module.title}" />
-                                                </option>
-                                            </c:forEach>
-                                        </select>
+                                        <div id="existingModuleField"
+                                             <c:if test="${createModule}">hidden</c:if>>
+                                            <select class="form-select eld-input" id="lessonModule"
+                                                    name="moduleId" required>
+                                                <c:if test="${createMode}">
+                                                    <option value="">-- Chọn Module --</option>
+                                                </c:if>
+                                                <c:forEach var="module" items="${modules}">
+                                                    <option value="${module.moduleId}" data-course-id="${module.courseId}"
+                                                            data-next-order="${module.nextLessonOrder}"
+                                                        ${module.moduleId == lesson.moduleId ? 'selected' : ''}>
+                                                        <c:out value="${module.title}" />
+                                                    </option>
+                                                </c:forEach>
+                                            </select>
+                                        </div>
+                                        <c:if test="${createMode}">
+                                            <div class="form-check mt-2">
+                                                <input class="form-check-input" type="checkbox" id="createNewModule"
+                                                       name="createModule" value="true"
+                                                       ${createModule ? 'checked' : ''}>
+                                                <label class="form-check-label" for="createNewModule">
+                                                    Tạo Module mới cho khóa học này
+                                                </label>
+                                            </div>
+                                            <div id="newModuleField" class="mt-2"
+                                                 <c:if test="${not createModule}">hidden</c:if>>
+                                                <input type="text" class="form-control eld-input" id="newModuleTitle"
+                                                       name="newModuleTitle" value="<c:out value='${newModuleTitle}' />"
+                                                       maxlength="200" placeholder="Nhập tên Module mới...">
+                                            </div>
+                                        </c:if>
                                     </c:when>
                                     <c:otherwise>
                                         <div class="eld-readonly-value"><c:out value="${moduleTitle}" /></div>
