@@ -141,9 +141,8 @@
                                     <th style="width: 140px;">Setting Type</th>
                                     <th>Setting Name</th>
                                     <th>Description</th>
-                                    <th style="width: 100px;" class="text-center">Order</th>
                                     <th style="width: 110px;" class="text-center">Status</th>
-                                    <th class="text-center" style="width: 280px; min-width: 280px;">Action</th>
+                                    <th class="text-center" style="width: 220px; min-width: 220px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -189,13 +188,6 @@
                                             </span>
                                         </td>
 
-                                        <%-- Order --%>
-                                        <td class="text-center">
-                                            <span class="badge bg-light text-dark border">
-                                                ${s.displayOrder}
-                                            </span>
-                                        </td>
-
                                         <%-- Status --%>
                                         <td class="text-center">
                                             <c:choose>
@@ -212,27 +204,18 @@
                                             </c:choose>
                                         </td>
 
-                                        <%-- Actions: Details | Update | Active/Deactive --%>
+                                        <%-- Actions: Details | Active/Deactive --%>
                                         <td class="text-center">
                                             <div class="d-inline-flex gap-1 flex-nowrap align-items-center justify-content-center">
 
-                                                <%-- Detail --%>
+                                                <%-- Detail (View & Update) --%>
                                                 <form action="${pageContext.request.contextPath}/admin/settings"
                                                       method="post" class="m-0 d-inline-block">
                                                     <input type="hidden" name="action" value="detail">
                                                     <input type="hidden" name="id" value="${s.settingId}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary btn-action-table">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary btn-action-table"
+                                                            title="View & Edit Setting Details">
                                                         <i class="fa-solid fa-eye me-1"></i>Detail
-                                                    </button>
-                                                </form>
-
-                                                <%-- Update --%>
-                                                <form action="${pageContext.request.contextPath}/admin/settings"
-                                                      method="post" class="m-0 d-inline-block">
-                                                    <input type="hidden" name="action" value="updateForm">
-                                                    <input type="hidden" name="id" value="${s.settingId}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-warning btn-action-table">
-                                                        <i class="fa-solid fa-pen me-1"></i>Update
                                                     </button>
                                                 </form>
 
@@ -280,7 +263,7 @@
                                 <%-- Empty result --%>
                                 <c:if test="${empty settings}">
                                     <tr>
-                                        <td colspan="7" class="text-center text-muted py-4">
+                                        <td colspan="6" class="text-center text-muted py-4">
                                             <i class="fa-solid fa-sliders me-2"></i>
                                             Không tìm thấy cấu hình nào phù hợp.
                                         </td>
