@@ -111,6 +111,12 @@ public class SettingServlet extends HttpServlet {
             throws ServletException, IOException {
         long id = parseLong(request.getParameter("id"), -1);
         if (id <= 0) {
+            Object attrId = request.getAttribute("id");
+            if (attrId != null) {
+                id = parseLong(String.valueOf(attrId), -1);
+            }
+        }
+        if (id <= 0) {
             request.setAttribute("errorMessage", "Mã cài đặt (Setting ID) không hợp lệ.");
             showList(request, response);
             return;
@@ -124,6 +130,7 @@ public class SettingServlet extends HttpServlet {
                 return;
             }
             request.setAttribute("setting", opt.get());
+            request.setAttribute("types", settingService.getDistinctTypes());
             request.getRequestDispatcher(VIEW_DETAIL).forward(request, response);
         } catch (SQLException e) {
             request.setAttribute("errorMessage", "Lỗi khi tải chi tiết: " + e.getMessage());
@@ -168,27 +175,7 @@ public class SettingServlet extends HttpServlet {
 
     private void showUpdateForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        long id = parseLong(request.getParameter("id"), -1);
-        if (id <= 0) {
-            request.setAttribute("errorMessage", "Mã cài đặt không hợp lệ.");
-            showList(request, response);
-            return;
-        }
-
-        try {
-            Optional<Setting> opt = settingService.getSetting(id);
-            if (opt.isEmpty()) {
-                request.setAttribute("errorMessage", "Không tìm thấy cài đặt #" + id);
-                showList(request, response);
-                return;
-            }
-            request.setAttribute("setting", opt.get());
-            request.setAttribute("types", settingService.getDistinctTypes());
-            request.getRequestDispatcher(VIEW_UPDATE).forward(request, response);
-        } catch (SQLException e) {
-            request.setAttribute("errorMessage", "Lỗi khi tải thông tin: " + e.getMessage());
-            showList(request, response);
-        }
+        showDetail(request, response);
     }
 
     private void updateSetting(HttpServletRequest request, HttpServletResponse response)
@@ -209,7 +196,8 @@ public class SettingServlet extends HttpServlet {
         try {
             settingService.updateSetting(id, type, name, description, order, status, currentAdminName(request));
             request.setAttribute("successMessage", "Cập nhật cấu hình ID #" + id + " thành công!");
-            showList(request, response);
+            request.setAttribute("id", id);
+            showDetail(request, response);
         } catch (IllegalArgumentException e) {
             request.setAttribute("errorMessage", e.getMessage());
             try {
@@ -222,13 +210,14 @@ public class SettingServlet extends HttpServlet {
                 s.setDisplayOrder(order);
                 s.setStatus(status);
                 request.setAttribute("setting", s);
-                request.getRequestDispatcher(VIEW_UPDATE).forward(request, response);
+                request.getRequestDispatcher(VIEW_DETAIL).forward(request, response);
             } catch (SQLException ignored) {
                 showList(request, response);
             }
         } catch (SQLException e) {
             request.setAttribute("errorMessage", "Lỗi cơ sở dữ liệu: " + e.getMessage());
-            showList(request, response);
+            request.setAttribute("id", id);
+            showDetail(request, response);
         }
     }
 
