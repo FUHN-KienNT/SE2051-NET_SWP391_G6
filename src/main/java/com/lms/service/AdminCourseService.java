@@ -295,7 +295,7 @@ public class AdminCourseService {
 
     // =========================
     // STATUS ACTIONS (PUBLISH / DRAFT / REJECT)
-    // Publish -> PUBLISHED (hiển thị cho học viên, yêu cầu có ít nhất 1 bài học)
+    // Publish -> PUBLISHED (hiển thị cho học viên, có thể publish trực tiếp khi đang ở trạng thái DRAFT không bắt buộc phải có bài học)
     // Draft   -> DRAFT (chuyển về bản nháp, Expert có thể chỉnh sửa và publish lại)
     // Reject  -> INACTIVE (từ chối, Expert không thể tự publish nữa)
     // =========================
@@ -312,10 +312,6 @@ public class AdminCourseService {
 
         if (normalizedStatus.equals(row.course().getStatus())) {
             throw new UserServiceException("Course is already " + normalizedStatus + ".");
-        }
-
-        if (STATUS_PUBLISHED.equals(normalizedStatus) && row.course().getLessonCount() == 0) {
-            throw new UserServiceException("Cannot publish a course without any lesson.");
         }
 
         if (!courseDAO.updateStatus(id, normalizedStatus)) {
