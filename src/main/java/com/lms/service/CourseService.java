@@ -6,7 +6,6 @@ import com.lms.model.CheckoutOrder;
 import com.lms.model.Course;
 import com.lms.model.Registration;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -17,7 +16,6 @@ import java.util.Set;
  */
 public class CourseService {
 
-    public static final int PAGE_SIZE = 6;
     private static final Set<String> VALID_PAYMENT_METHODS = Set.of("VNPAY", "SEPAY");
 
     private final CourseDAO courseDAO;
@@ -35,59 +33,6 @@ public class CourseService {
     /** Courses featured on the public home page, ordered by enrollment count. */
     public List<Course> getFeaturedCourses() throws SQLException {
         return courseDAO.findTop10FeaturedCourses();
-    }
-
-    /** Kết quả phân trang danh sách khóa học public. */
-    public record PublishedCoursePage(
-            List<Course> courses,
-            List<String> categories,
-            List<String> instructors,
-            int currentPage,
-            int totalPages,
-            int totalItems,
-            int fromItem,
-            int toItem
-    ) {}
-
-    // =========================
-    // PUBLIC LIST
-    // =========================
-
-    public PublishedCoursePage getPublishedCoursePage(
-            String keyword,
-            String category,
-            String instructor,
-            int page
-    ) throws SQLException {
-
-        keyword = keyword == null ? "" : keyword.trim();
-        category = category == null ? "" : category.trim();
-        instructor = instructor == null ? "" : instructor.trim();
-        if (page < 1) {
-            page = 1;
-        }
-
-        int totalItems = courseDAO.countPublishedCourses(keyword, category, instructor);
-        int totalPages = Math.max(1, (int) Math.ceil(totalItems / (double) PAGE_SIZE));
-        if (page > totalPages) {
-            page = totalPages;
-        }
-
-        List<Course> courses = totalItems == 0
-                ? Collections.emptyList()
-                : courseDAO.findPublishedCourses(keyword, category, instructor, page, PAGE_SIZE);
-
-        List<String> categories = courseDAO.findPublishedCategories();
-        List<String> instructors = courseDAO.findPublishedInstructors();
-
-        int fromIndex = (page - 1) * PAGE_SIZE;
-        int fromItem = totalItems == 0 ? 0 : fromIndex + 1;
-        int toItem = totalItems == 0 ? 0 : fromIndex + courses.size();
-
-        return new PublishedCoursePage(
-                courses, categories, instructors,
-                page, totalPages, totalItems, fromItem, toItem
-        );
     }
 
     // =========================

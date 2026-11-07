@@ -115,7 +115,7 @@
                                         <c:otherwise>
                                             <li class="nav-item">
                                                 <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                                   href="${pageContext.request.contextPath}/courses"
+                                                   href="${pageContext.request.contextPath}/student/home#recommended-courses">
                                                     <i class="bi bi-compass me-1"></i>Khám phá khóa học
                                                 </a>
                                             </li>

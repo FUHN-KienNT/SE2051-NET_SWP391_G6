@@ -90,7 +90,6 @@ public class StudentDashboardDAO extends DBContext {
                     AND student_registration.course_id = c.course_id
               )
             ORDER BY student_count DESC, c.course_id DESC
-            LIMIT 3
             """.formatted(COURSE_COLUMNS, COURSE_JOINS);
 
     public DashboardData loadDashboard(long studentId) throws SQLException {

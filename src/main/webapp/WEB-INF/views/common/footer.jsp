@@ -25,7 +25,7 @@
             <div class="col-6 col-md-4 col-lg-2 offset-lg-1">
                 <h6 class="footer-title text-white fw-bold mb-3 text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">Khám phá</h6>
                 <ul class="footer-links list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
-                    <li><a href="${pageContext.request.contextPath}/courses" class="text-secondary text-decoration-none hover-white">Khóa học</a></li>
+                    <li><a href="${pageContext.request.contextPath}/student/home#recommended-courses" class="text-secondary text-decoration-none hover-white">Khóa học</a></li>
                     <li><a href="${pageContext.request.contextPath}/learning-paths" class="text-secondary text-decoration-none hover-white">Lộ trình học</a></li>
                     <li><a href="${pageContext.request.contextPath}/instructors" class="text-secondary text-decoration-none hover-white">Giảng viên</a></li>
                     <li><a href="${pageContext.request.contextPath}/library" class="text-secondary text-decoration-none hover-white">Thư viện tài liệu</a></li>
