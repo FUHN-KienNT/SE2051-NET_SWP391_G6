@@ -161,8 +161,22 @@
                                                 <button
                                                     class="btn btn-light d-flex align-items-center gap-2 dropdown-toggle rounded-pill px-3 py-1 border"
                                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                                                    <c:set var="hasHeaderAvatar"
+                                                           value="${not empty sessionScope.user and sessionScope.user.hasAvatar}" />
+                                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold overflow-hidden"
                                                          style="width: 28px; height: 28px; font-size: 13px;">
+                                                        <c:choose>
+                                                            <c:when test="${hasHeaderAvatar}">
+                                                                <img id="headerAvatarImage"
+                                                                     src="${pageContext.request.contextPath}/profile?action=avatar&amp;v=${sessionScope.headerAvatarCacheKey}"
+                                                                     alt="Ảnh đại diện" class="w-100 h-100 object-fit-cover">
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <img id="headerAvatarImage" alt="Ảnh đại diện"
+                                                                     class="w-100 h-100 object-fit-cover d-none">
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                        <span id="headerAvatarFallback" class="${hasHeaderAvatar ? 'd-none' : ''}">
                                                         <c:choose>
                                                             <c:when test="${not empty sessionScope.user.fullName}">
                                                                 <c:out value="${sessionScope.user.fullName.substring(0, 1).toUpperCase()}" />
@@ -172,6 +186,7 @@
                                                             </c:when>
                                                             <c:otherwise>S</c:otherwise>
                                                         </c:choose>
+                                                        </span>
                                                     </div>
                                                     <span class="small fw-semibold text-dark">
                                                         <c:choose>

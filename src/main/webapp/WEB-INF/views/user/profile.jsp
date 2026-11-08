@@ -11,12 +11,12 @@
     <c:when test="${formSubmitted}">
         <c:set var="displayFullName" value="${formFullName}" />
         <c:set var="displayPhone" value="${formPhone}" />
-        <c:set var="displayAddress" value="${formAddress}" />
+        <c:set var="displayNote" value="${formNote}" />
     </c:when>
     <c:otherwise>
         <c:set var="displayFullName" value="${profile.fullName}" />
         <c:set var="displayPhone" value="${profile.phone}" />
-        <c:set var="displayAddress" value="${profile.address}" />
+        <c:set var="displayNote" value="${profile.note}" />
     </c:otherwise>
 </c:choose>
 
@@ -25,7 +25,7 @@
         <header class="mb-4">
             <p class="profile-eyebrow mb-2">TÀI KHOẢN HỌC VIÊN</p>
             <h1 class="h2 fw-bold mb-2">Hồ sơ cá nhân</h1>
-            <p class="text-secondary mb-0">Quản lý thông tin liên hệ và ảnh đại diện của bạn.</p>
+            <p class="text-secondary mb-0">Quản lý thông tin cá nhân, giới thiệu và ảnh đại diện của bạn.</p>
         </header>
 
         <c:if test="${not empty successMessage}">
@@ -170,13 +170,13 @@
                         </div>
 
                         <div class="col-12">
-                            <label for="address" class="form-label fw-semibold">Địa chỉ hiện tại</label>
+                            <label for="note" class="form-label fw-semibold">Giới thiệu</label>
                             <div class="input-group profile-input-group">
-                                <span class="input-group-text align-items-start pt-3"><i class="bi bi-geo-alt"></i></span>
-                                <textarea class="form-control" id="address" name="address" rows="3" maxlength="255"
-                                          placeholder="Nhập địa chỉ hiện tại"><c:out value="${displayAddress}" /></textarea>
+                                <span class="input-group-text align-items-start pt-3"><i class="bi bi-person-lines-fill"></i></span>
+                                <textarea class="form-control" id="note" name="note" rows="4"
+                                          placeholder="Viết vài dòng giới thiệu về bạn"><c:out value="${displayNote}" /></textarea>
                             </div>
-                            <div class="form-text">Tối đa 255 ký tự.</div>
+                            <div class="form-text">Thông tin này được lưu trong hồ sơ của bạn.</div>
                         </div>
 
                         <div class="col-12 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 pt-3 border-top">
@@ -229,6 +229,13 @@
                 preview.src = event.target.result;
                 preview.classList.remove('d-none');
                 if (placeholder) placeholder.classList.add('d-none');
+                const headerAvatar = document.getElementById('headerAvatarImage');
+                const headerAvatarFallback = document.getElementById('headerAvatarFallback');
+                if (headerAvatar) {
+                    headerAvatar.src = event.target.result;
+                    headerAvatar.classList.remove('d-none');
+                }
+                if (headerAvatarFallback) headerAvatarFallback.classList.add('d-none');
             };
             reader.readAsDataURL(file);
         });

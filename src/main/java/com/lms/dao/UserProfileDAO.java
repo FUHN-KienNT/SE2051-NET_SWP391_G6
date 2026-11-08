@@ -17,7 +17,7 @@ public class UserProfileDAO extends DBContext {
                        u.email,
                        u.created_at,
                        u.phone,
-                       u.address,
+                       u.note,
                        u.status,
                        (u.avatar IS NOT NULL) AS has_avatar,
                        COUNT(r.registration_id)::INTEGER AS registered_course_count,
@@ -43,7 +43,7 @@ public class UserProfileDAO extends DBContext {
                         resultSet.getString("email"),
                         resultSet.getTimestamp("created_at"),
                         resultSet.getString("phone"),
-                        resultSet.getString("address"),
+                        resultSet.getString("note"),
                         resultSet.getString("status"),
                         resultSet.getBoolean("has_avatar"),
                         resultSet.getInt("registered_course_count"),
@@ -55,18 +55,18 @@ public class UserProfileDAO extends DBContext {
     /**
      * Updates only profile fields backed by the user table. A missing avatar keeps the current one.
      */
-    public boolean updateProfile(long userId, String fullName, String phone, String address,
+    public boolean updateProfile(long userId, String fullName, String phone, String note,
             byte[] avatar, String avatarType) throws SQLException {
         boolean hasNewAvatar = avatar != null && avatar.length > 0;
         String sql = hasNewAvatar
                 ? """
                   UPDATE "user"
-                  SET full_name = ?, phone = ?, address = ?, avatar = ?, avatar_type = ?
+                  SET full_name = ?, phone = ?, note = ?, avatar = ?, avatar_type = ?
                   WHERE user_id = ?
                   """
                 : """
                   UPDATE "user"
-                  SET full_name = ?, phone = ?, address = ?
+                  SET full_name = ?, phone = ?, note = ?
                   WHERE user_id = ?
                   """;
 
@@ -74,7 +74,7 @@ public class UserProfileDAO extends DBContext {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, fullName);
             statement.setString(2, phone);
-            statement.setString(3, address);
+            statement.setString(3, note);
             if (hasNewAvatar) {
                 statement.setBytes(4, avatar);
                 statement.setString(5, avatarType);
@@ -106,7 +106,7 @@ public class UserProfileDAO extends DBContext {
             String email,
             Timestamp createdAt,
             String phone,
-            String address,
+            String note,
             String status,
             boolean hasAvatar,
             int registeredCourseCount,
@@ -128,8 +128,8 @@ public class UserProfileDAO extends DBContext {
             return phone;
         }
 
-        public String getAddress() {
-            return address;
+        public String getNote() {
+            return note;
         }
 
         public String getStatus() {

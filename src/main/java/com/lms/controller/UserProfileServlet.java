@@ -73,11 +73,11 @@ public class UserProfileServlet extends BaseServlet {
         User currentUser = getCurrentUser(request);
         String fullName;
         String phone;
-        String address;
+        String note;
         try {
             fullName = trim(request.getParameter("fullName"));
             phone = trim(request.getParameter("phone"));
-            address = trim(request.getParameter("address"));
+            note = trim(request.getParameter("note"));
             if (!hasValidCsrfToken(request)) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 request.setAttribute("errorMessage", "Phiên lưu hồ sơ đã hết hạn. Vui lòng tải lại trang.");
@@ -90,10 +90,10 @@ public class UserProfileServlet extends BaseServlet {
             return;
         }
 
-        String validationError = validateProfile(fullName, phone, address);
+        String validationError = validateProfile(fullName, phone, note);
         if (validationError != null) {
             request.setAttribute("errorMessage", validationError);
-            setSubmittedValues(request, fullName, phone, address);
+            setSubmittedValues(request, fullName, phone, note);
             renderProfile(request, response, currentUser);
             return;
         }
@@ -104,29 +104,32 @@ public class UserProfileServlet extends BaseServlet {
                     currentUser.getUserId(),
                     fullName,
                     emptyToNull(phone),
-                    emptyToNull(address),
+                    emptyToNull(note),
                     upload == null ? null : upload.data(),
                     upload == null ? null : upload.contentType())) {
                 request.setAttribute("errorMessage", "Không tìm thấy hồ sơ cần cập nhật.");
-                setSubmittedValues(request, fullName, phone, address);
+                setSubmittedValues(request, fullName, phone, note);
                 renderProfile(request, response, currentUser);
                 return;
             }
 
             currentUser.setFullName(fullName);
             currentUser.setPhone(emptyToNull(phone));
-            currentUser.setAddress(emptyToNull(address));
+            currentUser.setNote(emptyToNull(note));
             if (upload != null) {
                 currentUser.setHasAvatar(true);
             }
             HttpSession session = request.getSession();
             session.setAttribute(AppConstants.AUTH_USER, currentUser);
             session.setAttribute("user", currentUser);
+            if (upload != null) {
+                session.setAttribute("headerAvatarCacheKey", System.currentTimeMillis());
+            }
             session.setAttribute(FLASH_SUCCESS_KEY, "Đã lưu thay đổi hồ sơ.");
             redirect(request, response, "/profile");
         } catch (IllegalArgumentException exception) {
             request.setAttribute("errorMessage", exception.getMessage());
-            setSubmittedValues(request, fullName, phone, address);
+            setSubmittedValues(request, fullName, phone, note);
             renderProfile(request, response, currentUser);
         } catch (IllegalStateException exception) {
             request.getSession().setAttribute("profileErrorMessage", "Ảnh đại diện không được vượt quá 2MB.");
@@ -134,7 +137,7 @@ public class UserProfileServlet extends BaseServlet {
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not update the user profile.", exception);
             request.setAttribute("errorMessage", "Không thể lưu hồ sơ lúc này. Vui lòng thử lại.");
-            setSubmittedValues(request, fullName, phone, address);
+            setSubmittedValues(request, fullName, phone, note);
             renderProfile(request, response, currentUser);
         }
     }
@@ -204,7 +207,7 @@ public class UserProfileServlet extends BaseServlet {
         return new AvatarUpload(data, contentType);
     }
 
-    private String validateProfile(String fullName, String phone, String address) {
+    private String validateProfile(String fullName, String phone, String note) {
         if (fullName.isBlank()) {
             return "Vui lòng nhập họ và tên.";
         }
@@ -216,9 +219,6 @@ public class UserProfileServlet extends BaseServlet {
         }
         if (!phone.isBlank() && !phone.replaceAll("[\\s-]", "").matches("^0\\d{9,10}$")) {
             return "Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.";
-        }
-        if (address.length() > 255) {
-            return "Địa chỉ tối đa 255 ký tự.";
         }
         return null;
     }
@@ -281,11 +281,11 @@ public class UserProfileServlet extends BaseServlet {
                 expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8));
     }
 
-    private void setSubmittedValues(HttpServletRequest request, String fullName, String phone, String address) {
+    private void setSubmittedValues(HttpServletRequest request, String fullName, String phone, String note) {
         request.setAttribute("formSubmitted", true);
         request.setAttribute("formFullName", fullName);
         request.setAttribute("formPhone", phone);
-        request.setAttribute("formAddress", address);
+        request.setAttribute("formNote", note);
     }
 
     private String trim(String value) {

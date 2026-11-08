@@ -38,11 +38,17 @@
                         </div>
                         <div class="mb-3">
                             <label for="newPassword" class="form-label small fw-semibold">Mật khẩu mới</label>
-                            <input type="password" class="form-control" id="newPassword" name="newPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="newPassword" name="newPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                                <button class="btn btn-outline-secondary password-toggle" type="button" data-password-target="newPassword" aria-label="Hiện mật khẩu mới"><i class="bi bi-eye"></i></button>
+                            </div>
                         </div>
                         <div class="mb-4">
                             <label for="confirmPassword" class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
-                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                                <button class="btn btn-outline-secondary password-toggle" type="button" data-password-target="confirmPassword" aria-label="Hiện mật khẩu xác nhận"><i class="bi bi-eye"></i></button>
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">Đặt lại mật khẩu</button>
                     </form>
@@ -57,5 +63,18 @@
         </div>
     </div>
 </main>
+
+<script>
+    document.querySelectorAll('.password-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.passwordTarget);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            button.setAttribute('aria-label', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+            button.querySelector('i').className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+</script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

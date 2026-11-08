@@ -47,7 +47,7 @@ public class CourseDAO extends DBContext {
             ) lesson_summary ON lesson_summary.course_id = c.course_id
             WHERE c.status = 'PUBLISHED'
             """;
-
+    //Performan
     public List<Course> findTop10FeaturedCourses() throws SQLException {
         String sql = BASE_SELECT + " ORDER BY student_count DESC, c.course_id DESC LIMIT 10";
         List<Course> courses = new ArrayList<>();

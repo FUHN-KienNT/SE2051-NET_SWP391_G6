@@ -79,18 +79,13 @@
                     <h4 class="fw-bold mb-1">System Admin Dashboard</h4>
                     <p class="text-muted small mb-0">Overview of users, course enrollments, revenue, and system activity logs.</p>
                 </div>
-                <div class="d-flex gap-2">
-                    <c:if test="${userMetrics.lockedCount > 0}">
-                        <button type="button" class="btn btn-danger btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#lockedUsersModal">
-                            <i class="fa-solid fa-lock-open me-1"></i>
-                            Unlock Accounts (${userMetrics.lockedCount})
-                        </button>
-                    </c:if>
+<!--                <div class="d-flex gap-2">
+                    
                     <a href="${pageContext.request.contextPath}/admin/dashboard" class="btn btn-outline-secondary btn-sm" title="Refresh">
                         <i class="fa-solid fa-rotate-right me-1"></i>
                         Refresh
                     </a>
-                </div>
+                </div>-->
             </div>
 
             <%-- Alert Messages --%>
