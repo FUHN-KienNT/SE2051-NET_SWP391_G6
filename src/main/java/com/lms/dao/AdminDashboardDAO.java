@@ -1,20 +1,16 @@
 package com.lms.dao;
 
-import com.lms.model.User;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * DAO cho Admin Dashboard: thống kê tài khoản, khóa học, doanh thu và nhật ký hoạt động.
+ * DAO cho Admin Dashboard: thống kê tài khoản, khóa học và doanh thu.
  */
 public class AdminDashboardDAO extends DBContext {
 
@@ -23,17 +19,13 @@ public class AdminDashboardDAO extends DBContext {
             int studentCount,
             int expertCount,
             int managerCount,
-            int adminCount,
-            int lockedCount,
-            List<User> lockedUsers
+            int adminCount
     ) {
         public int getTotalUsers() { return totalUsers; }
         public int getStudentCount() { return studentCount; }
         public int getExpertCount() { return expertCount; }
         public int getManagerCount() { return managerCount; }
         public int getAdminCount() { return adminCount; }
-        public int getLockedCount() { return lockedCount; }
-        public List<User> getLockedUsers() { return lockedUsers; }
     }
 
     public record CourseMetrics(
@@ -64,36 +56,12 @@ public class AdminDashboardDAO extends DBContext {
         public int getRegistrationCount() { return registrationCount; }
     }
 
-    public record CourseRevenue(
-            long courseId,
-            String title,
-            String categoryName,
-            double unitPrice,
-            int registrationCount,
+    public record RevenueSummary(
             double totalRevenue,
-            double revenueSharePercent
+            int totalRegistrations
     ) {
-        public long getCourseId() { return courseId; }
-        public String getTitle() { return title; }
-        public String getCategoryName() { return categoryName; }
-        public double getUnitPrice() { return unitPrice; }
-        public int getRegistrationCount() { return registrationCount; }
         public double getTotalRevenue() { return totalRevenue; }
-        public double getRevenueSharePercent() { return revenueSharePercent; }
-    }
-
-    public record ActivityLog(
-            long logId,
-            String adminName,
-            String actionType,
-            String description,
-            String formattedCreatedAt
-    ) {
-        public long getLogId() { return logId; }
-        public String getAdminName() { return adminName; }
-        public String getActionType() { return actionType; }
-        public String getDescription() { return description; }
-        public String getFormattedCreatedAt() { return formattedCreatedAt; }
+        public int getTotalRegistrations() { return totalRegistrations; }
     }
 
     public AdminDashboardDAO() {
@@ -150,7 +118,7 @@ public class AdminDashboardDAO extends DBContext {
     }
 
     /**
-     * Lấy các chỉ số người dùng: tổng số, số lượng theo từng Role và tài khoản bị khóa.
+     * Lấy các chỉ số người dùng: tổng số và số lượng theo từng Role.
      */
     public UserMetrics getUserMetrics() throws SQLException {
         int total = 0;
@@ -158,7 +126,6 @@ public class AdminDashboardDAO extends DBContext {
         int expert = 0;
         int manager = 0;
         int admin = 0;
-        int locked = 0;
 
         String roleStatsSql = """
                 SELECT COALESCE(r.setting_name, 'OTHER') AS role_name, COUNT(u.user_id) AS cnt
@@ -168,7 +135,6 @@ public class AdminDashboardDAO extends DBContext {
                 GROUP BY r.setting_name
                 """;
 
-        String lockedCountSql = "SELECT COUNT(*) FROM \"user\" WHERE status = 'LOCKED'";
         String totalUsersSql = "SELECT COUNT(*) FROM \"user\"";
 
         try (Connection conn = openConnection()) {
@@ -192,58 +158,9 @@ public class AdminDashboardDAO extends DBContext {
                     }
                 }
             }
-
-            try (PreparedStatement ps = conn.prepareStatement(lockedCountSql);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    locked = rs.getInt(1);
-                }
-            }
         }
 
-        List<User> lockedUsers = getLockedUsers();
-
-        return new UserMetrics(total, student, expert, manager, admin, locked, lockedUsers);
-    }
-
-    /**
-     * Danh sách tài khoản đang bị khóa (LOCKED) để hỗ trợ thao tác Unlock trực tiếp.
-     */
-    public List<User> getLockedUsers() throws SQLException {
-        String sql = """
-                SELECT u.user_id, u.full_name, u.email, u.status,
-                       COALESCE((SELECT setting_name FROM setting WHERE setting_id = u.role_id), 'STUDENT') AS role_name
-                FROM "user" u
-                WHERE u.status = 'LOCKED'
-                ORDER BY u.user_id DESC
-                """;
-        List<User> list = new ArrayList<>();
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                User u = new User();
-                u.setUserId(rs.getLong("user_id"));
-                u.setFullName(rs.getString("full_name"));
-                u.setEmail(rs.getString("email"));
-                u.setStatus(rs.getString("status"));
-                u.setRoleName(rs.getString("role_name"));
-                list.add(u);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * Mở khóa tài khoản (set status = ACTIVE).
-     */
-    public boolean unlockUser(long userId) throws SQLException {
-        String sql = "UPDATE \"user\" SET status = 'ACTIVE' WHERE user_id = ?";
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            return ps.executeUpdate() > 0;
-        }
+        return new UserMetrics(total, student, expert, manager, admin);
     }
 
     /**
@@ -276,14 +193,6 @@ public class AdminDashboardDAO extends DBContext {
         }
 
         return new CourseMetrics(total, active, draft, inactive);
-    }
-
-    /**
-     * Bảng danh sách những khóa học được đăng ký nhiều nhất, hỗ trợ sắp xếp Tăng/Giảm (ASC / DESC).
-     * Mặc định lấy top 3 khóa học nổi bật.
-     */
-    public List<EnrolledCourse> getMostEnrolledCourses(boolean ascending) throws SQLException {
-        return getMostEnrolledCourses(ascending, 3);
     }
 
     /**
@@ -321,89 +230,34 @@ public class AdminDashboardDAO extends DBContext {
     }
 
     /**
-     * Bảng xem tổng số tiền từ việc đăng ký khóa học (Revenue breakdown per course).
+     * Tính tổng doanh thu và tổng số lượt đăng ký từ tất cả các khóa học.
      */
-    public List<CourseRevenue> getCourseRevenueList() throws SQLException {
-        // Map học phí chuẩn từng khóa học
+    public RevenueSummary getRevenueSummary() throws SQLException {
         Map<Long, Double> coursePriceMap = getCoursePriceMap();
 
         String sql = """
-                SELECT c.course_id, c.title,
-                       COALESCE((SELECT setting_name FROM setting WHERE setting_id = c.category_id), 'Uncategorized') AS category_name,
+                SELECT c.course_id,
                        (SELECT COUNT(*) FROM registration r WHERE r.course_id = c.course_id AND r.status IN ('ACTIVE', 'COMPLETED'))::INTEGER AS registration_count
                 FROM course c
-                ORDER BY registration_count DESC, c.course_id ASC
                 """;
 
-        List<CourseRevenue> rawList = new ArrayList<>();
-        double totalSystemRevenue = 0;
+        double totalRevenue = 0;
+        int totalRegistrations = 0;
 
         try (Connection conn = openConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 long courseId = rs.getLong("course_id");
-                String title = rs.getString("title");
-                String category = rs.getString("category_name");
                 int regCount = rs.getInt("registration_count");
-
                 double unitPrice = coursePriceMap.getOrDefault(courseId, getDefaultPrice(courseId));
-                double revenue = regCount * unitPrice;
-                totalSystemRevenue += revenue;
 
-                rawList.add(new CourseRevenue(courseId, title, category, unitPrice, regCount, revenue, 0.0));
+                totalRevenue += (regCount * unitPrice);
+                totalRegistrations += regCount;
             }
         }
 
-        // Tính % đóng góp doanh thu
-        List<CourseRevenue> result = new ArrayList<>();
-        for (CourseRevenue item : rawList) {
-            double percent = (totalSystemRevenue > 0) ? (item.totalRevenue() * 100.0 / totalSystemRevenue) : 0.0;
-            result.add(new CourseRevenue(
-                    item.courseId(),
-                    item.title(),
-                    item.categoryName(),
-                    item.unitPrice(),
-                    item.registrationCount(),
-                    item.totalRevenue(),
-                    Math.round(percent * 10.0) / 10.0
-            ));
-        }
-
-        return result;
-    }
-
-    /**
-     * Lấy nhật ký hoạt động quản trị gần nhất.
-     */
-    public List<ActivityLog> getRecentActivityLogs(int limit) throws SQLException {
-        String sql = """
-                SELECT log_id, admin_name, action_type, description, created_at
-                FROM system_log
-                ORDER BY created_at DESC, log_id DESC
-                LIMIT ?
-                """;
-        List<ActivityLog> logs = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-
-        try (Connection conn = openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, Math.max(1, limit));
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Timestamp ts = rs.getTimestamp("created_at");
-                    String formattedDate = ts != null ? sdf.format(ts) : "";
-                    logs.add(new ActivityLog(
-                            rs.getLong("log_id"),
-                            rs.getString("admin_name"),
-                            rs.getString("action_type"),
-                            rs.getString("description"),
-                            formattedDate
-                    ));
-                }
-            }
-        }
-        return logs;
+        return new RevenueSummary(totalRevenue, totalRegistrations);
     }
 
     /**
