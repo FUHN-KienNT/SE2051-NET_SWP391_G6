@@ -21,7 +21,7 @@
                 <h6 class="footer-title text-white fw-bold mb-3 text-uppercase"
                     style="font-size: 0.85rem; letter-spacing: 0.5px;">Khám phá</h6>
                 <ul class="footer-links list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
-                    <li><a href="${pageContext.request.contextPath}/courses"
+                    <li><a href="${pageContext.request.contextPath}/student/home#recommended-courses"
                            class="text-secondary text-decoration-none hover-white">Tất cả khóa học</a></li>
                     <li><a href="#" class="text-secondary text-decoration-none hover-white">Lập trình & CNTT</a></li>
                     <li><a href="#" class="text-secondary text-decoration-none hover-white">Kinh doanh số</a></li>

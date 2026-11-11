@@ -4,6 +4,7 @@ import com.lms.dao.UserDAO;
 import com.lms.model.Role;
 import com.lms.model.User;
 
+import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -132,6 +133,31 @@ public class UserService {
     // CREATE
     // =========================
 
+    public static String generateRandomPassword() {
+        String upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        String lower = "abcdefghjkmnpqrstuvwxyz";
+        String digits = "23456789";
+        String specials = "@#$%&*";
+        String all = upper + lower + digits + specials;
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        sb.append(upper.charAt(random.nextInt(upper.length())));
+        sb.append(lower.charAt(random.nextInt(lower.length())));
+        sb.append(digits.charAt(random.nextInt(digits.length())));
+        sb.append(specials.charAt(random.nextInt(specials.length())));
+        for (int i = 4; i < 10; i++) {
+            sb.append(all.charAt(random.nextInt(all.length())));
+        }
+        char[] chars = sb.toString().toCharArray();
+        for (int i = chars.length - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            char temp = chars[i];
+            chars[i] = chars[j];
+            chars[j] = temp;
+        }
+        return new String(chars);
+    }
+
     public Result createUser(CreateUserForm form, AvatarFile avatar)
             throws UserServiceException, SQLException {
 
@@ -141,8 +167,11 @@ public class UserService {
         String status = trim(form.status());
         String phone = trim(form.phone());
 
+        if (password == null || password.isBlank()) {
+            password = generateRandomPassword();
+        }
+
         if (fullName.isBlank() || email.isBlank()
-                || password == null || password.isBlank()
                 || trim(form.roleId()).isBlank()) {
             throw new UserServiceException("Please fill in all required fields.");
         }
@@ -185,13 +214,12 @@ public class UserService {
 
         // Gửi thông tin tài khoản về email người dùng
         try {
-            emailSender.sendAccountCreated(email, fullName, email, password, roleName(roleId));
-            return new Result("User created successfully. Account information has been sent to "
-                    + email + ".", null);
+            emailSender.sendAccountCreated(email, fullName, email, password, roleName(roleId), phone, form.address(), form.note());
+            return new Result("Tạo tài khoản thành công!", null);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Could not send account email to " + email, e);
-            return new Result("User created successfully.",
-                    "Could not send account email: " + e.getMessage());
+            return new Result("Tạo tài khoản thành công!",
+                    "Không thể gửi email thông báo đến " + email + ": " + e.getMessage());
         }
     }
 

@@ -22,7 +22,7 @@
         <nav class="mb-3" aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item">
-                    <a href="${pageContext.request.contextPath}/courses">Khóa học</a>
+                    <a href="${pageContext.request.contextPath}/student/home#recommended-courses">Khóa học</a>
                 </li>
                 <li class="breadcrumb-item active">Lịch sử đăng ký</li>
             </ol>
@@ -34,7 +34,7 @@
                 <p class="checkout-subtitle mb-0">Theo dõi trạng thái đăng ký và hoàn tất thanh toán còn dang dở.</p>
             </div>
             <a class="btn btn-primary btn-sm"
-               href="${pageContext.request.contextPath}/courses">
+               href="${pageContext.request.contextPath}/student/home#recommended-courses">
                 <i class="bi bi-plus-lg me-1"></i> Đăng ký khóa mới
             </a>
         </div>
@@ -87,7 +87,7 @@
                 <div class="checkout-card reg-empty text-center">
                     <i class="bi bi-inbox d-block mb-3"></i>
                     <p class="text-muted mb-3">Bạn chưa có đăng ký khóa học nào.</p>
-                    <a class="btn btn-primary" href="${pageContext.request.contextPath}/courses">
+                    <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/home#recommended-courses">
                         Xem danh sách khóa học
                     </a>
                 </div>

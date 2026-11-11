@@ -89,7 +89,7 @@ body {
     border-color: var(--lms-primary);
 }
 
-/* ── 2. 4 Statistics Cards ── */
+/* ── 2. Learning Statistics ── */
 .stat-card {
     background: var(--lms-bg-card);
     border: 1px solid var(--lms-border);

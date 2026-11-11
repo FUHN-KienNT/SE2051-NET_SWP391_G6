@@ -69,11 +69,18 @@
                                 <c:set var="isCoursesNav" value="${param.activeNav == 'courses'}" />
                                 <c:set var="isMyCoursesNav" value="${param.activeNav == 'my-courses'}" />
                                 <c:set var="isExpert" value="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}" />
-                                <c:set var="isHomeActive" value="${param.activeNav == 'home' or param.activeNav == 'public-home'}" />
+                                <c:set var="isManager" value="${sessionScope.user.role == 'MANAGER' or sessionScope.user.roleId == 2 or sessionScope.account.role == 'Manager' or sessionScope.account.role == 'MANAGER'}" />
+                                <c:set var="isHomeActive" value="${param.activeNav == 'home' or param.activeNav == 'public-home' or param.activeNav == 'dashboard'}" />
                                 <!-- Main Nav Links -->
                                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                                     <li class="nav-item">
                                         <c:choose>
+                                            <c:when test="${isManager or param.activeNav == 'dashboard'}">
+                                                <a class="nav-link px-3 ${param.activeNav == 'dashboard' ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
+                                                   href="${pageContext.request.contextPath}/manager/dashboard">
+                                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                                </a>
+                                            </c:when>
                                             <c:when
                                                 test="${sessionScope.user.role == 'EXPERT' or sessionScope.user.roleId == 3 or sessionScope.account.role == 'Expert' or sessionScope.account.role == 'EXPERT'}">
                                                 <a class="nav-link px-3 ${isHomeActive ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
@@ -108,7 +115,7 @@
                                         <c:otherwise>
                                             <li class="nav-item">
                                                 <a class="nav-link px-3 ${isCoursesNav ? 'active fw-semibold text-primary' : 'fw-medium text-secondary'}"
-                                                   href="${pageContext.request.contextPath}/courses"
+                                                   href="${pageContext.request.contextPath}/student/home#recommended-courses">
                                                     <i class="bi bi-compass me-1"></i>Khám phá khóa học
                                                 </a>
                                             </li>

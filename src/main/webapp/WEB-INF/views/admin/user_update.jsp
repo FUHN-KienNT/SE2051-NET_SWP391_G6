@@ -68,7 +68,7 @@
 
                         <div class="row g-4">
 
-                            <!-- Avatar -->
+                            <!-- Avatar (Read-only) -->
                             <div class="col-md-3 text-center">
                                 <img id="avatarPreview" alt="Avatar"
                                      class="rounded-circle border shadow-sm ${userDetail.hasAvatar ? '' : 'd-none'}"
@@ -80,13 +80,7 @@
                                      style="width:150px;height:150px;">
                                     <i class="fa-solid fa-user fa-4x text-secondary"></i>
                                 </div>
-
-                                <label for="avatar" class="btn btn-sm btn-outline-primary mt-3">
-                                    <i class="fa-solid fa-upload me-1"></i> Change Avatar
-                                </label>
-                                <input type="file" id="avatar" name="avatar" class="d-none"
-                                       accept="image/png,image/jpeg,image/gif,image/webp">
-                                <div class="form-text">JPG, PNG, GIF, WEBP - max 2MB</div>
+                                <div class="text-muted small mt-2">Avatar</div>
                             </div>
 
                             <div class="col-md-9">
@@ -175,19 +169,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.getElementById("avatar").addEventListener("change", function () {
-        const file = this.files[0];
-        if (!file) return;
-        if (file.size > 2 * 1024 * 1024) {
-            alert("Avatar must be at most 2MB.");
-            this.value = "";
-            return;
-        }
-        const preview = document.getElementById("avatarPreview");
-        preview.src = URL.createObjectURL(file);
-        preview.classList.remove("d-none");
-        document.getElementById("avatarPlaceholder").classList.add("d-none");
-    });
+    const toggle = document.getElementById("sidebarToggle");
+    const sidebar = document.querySelector(".admin-sidebar");
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", () => {
+            sidebar.classList.toggle("show");
+        });
+    }
 </script>
 </body>
 </html>

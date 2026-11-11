@@ -1,7 +1,6 @@
 package com.lms.controller;
 
-import com.lms.mock.MockRegistrationData;
-import com.lms.model.Registration;
+import com.lms.dao.ManagerDashboardDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,39 +9,31 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
-// Manager Dashboard - Hưng (Course Registration)
+/**
+ * Controller cho Manager Dashboard:
+ * - Metrics: Tổng khóa học, Khóa học chờ duyệt, Tổng số lượng học sinh đăng ký khóa
+ * - Top 5 khóa học nhiều người đăng ký nhất (Tên course, Expert phụ trách, Số lượt đăng ký, State)
+ */
 @WebServlet(urlPatterns = {"/manager/dashboard"})
 public class ManagerDashboardServlet extends BaseServlet {
+
+    private ManagerDashboardDAO dashboardDAO;
+
+    @Override
+    public void init() {
+        dashboardDAO = new ManagerDashboardDAO();
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        List<Registration> registrations = MockRegistrationData.getAll();
+        ManagerDashboardDAO.ManagerMetrics metrics = dashboardDAO.getMetrics();
+        List<ManagerDashboardDAO.TopCourse> topCourses = dashboardDAO.getTop5Courses();
 
-        int total = registrations.size();
-        long submitted = countByStatus(registrations, "SUBMITTED");
-        long approved = countByStatus(registrations, "APPROVED");
-        long paid = countByStatus(registrations, "PAID");
-        long cancelled = countByStatus(registrations, "CANCELLED");
-
-        request.setAttribute("registrations", registrations);
-        request.setAttribute("totalRegistrations", total);
-        request.setAttribute("submittedCount", submitted);
-        request.setAttribute("approvedCount", approved);
-        request.setAttribute("paidCount", paid);
-        request.setAttribute("cancelledCount", cancelled);
+        request.setAttribute("metrics", metrics);
+        request.setAttribute("topCourses", topCourses);
 
         render(request, response, "manager/dashboard");
-    }
-
-    private long countByStatus(List<Registration> registrations, String status) {
-        long count = 0;
-        for (Registration registration : registrations) {
-            if (status.equalsIgnoreCase(registration.getStatus())) {
-                count++;
-            }
-        }
-        return count;
     }
 }

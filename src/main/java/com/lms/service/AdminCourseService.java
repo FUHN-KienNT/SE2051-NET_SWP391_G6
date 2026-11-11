@@ -2,6 +2,7 @@ package com.lms.service;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import com.lms.dao.AdminCourseDAO;
@@ -103,6 +104,143 @@ public class AdminCourseService {
         }
     }
 
+    public List<AdminCourseDAO.ExpertOption> getExperts() {
+        try {
+            return courseDAO.findExperts();
+        } catch (SQLException e) {
+            return List.of();
+        }
+    }
+
+    /**
+     * Admin tạo khóa học mới với trạng thái DRAFT gửi cho Expert thêm nội dung.
+     * Thumbnail được tải lên từ máy dưới dạng byte[] (dạng avatar).
+     */
+    public long createCourse(String title, String categoryIdParam, String priceParam,
+                             byte[] thumbnailData, String thumbnailType, String description, String expertIdParam,
+                             String moduleTitle, String lessonTitle) throws UserServiceException, SQLException {
+        title = trim(title);
+        if (title.isEmpty()) {
+            throw new UserServiceException("Tên khóa học (Course Title) không được để trống.");
+        }
+        if (title.length() > 200) {
+            throw new UserServiceException("Tên khóa học không được vượt quá 200 ký tự.");
+        }
+
+        Long categoryId = parseId(categoryIdParam);
+        if (categoryId == null || categoryId <= 0) {
+            throw new UserServiceException("Vui lòng chọn danh mục (Category) khóa học.");
+        }
+
+        double price = 0.0;
+        String priceStr = trim(priceParam);
+        if (!priceStr.isEmpty()) {
+            try {
+                price = Double.parseDouble(priceStr);
+            } catch (NumberFormatException e) {
+                throw new UserServiceException("Giá khóa học (Price) phải là số thực (double) hợp lệ.");
+            }
+        }
+        if (price < 0) {
+            throw new UserServiceException("Giá khóa học (Price) không được là số âm.");
+        }
+
+        validateThumbnail(thumbnailData, thumbnailType);
+
+        Long expertId = parseId(expertIdParam);
+        if (expertId == null || expertId <= 0) {
+            List<AdminCourseDAO.ExpertOption> experts = getExperts();
+            if (!experts.isEmpty()) {
+                expertId = experts.get(0).userId();
+            } else {
+                expertId = 3L; // Fallback default expert
+            }
+        }
+
+        return courseDAO.createCourse(title, categoryId, price, thumbnailData, thumbnailType, description, expertId, moduleTitle, lessonTitle);
+    }
+
+    /**
+     * Cập nhật thông tin chi tiết của khóa học từ màn hình Course Detail.
+     */
+    public void updateCourse(String idParam, String title, String categoryIdParam, String priceParam,
+                             byte[] thumbnailData, String thumbnailType, String description, String expertIdParam)
+            throws UserServiceException, SQLException {
+        Long courseId = requireId(idParam);
+
+        title = trim(title);
+        if (title.isEmpty()) {
+            throw new UserServiceException("Tên khóa học (Course Title) không được để trống.");
+        }
+        if (title.length() > 200) {
+            throw new UserServiceException("Tên khóa học không được vượt quá 200 ký tự.");
+        }
+
+        Long categoryId = parseId(categoryIdParam);
+        if (categoryId == null || categoryId <= 0) {
+            throw new UserServiceException("Vui lòng chọn danh mục (Category) khóa học.");
+        }
+
+        double price = 0.0;
+        String priceStr = trim(priceParam);
+        if (!priceStr.isEmpty()) {
+            try {
+                price = Double.parseDouble(priceStr);
+            } catch (NumberFormatException e) {
+                throw new UserServiceException("Giá khóa học (Price) phải là số thực (double) hợp lệ.");
+            }
+        }
+        if (price < 0) {
+            throw new UserServiceException("Giá khóa học (Price) không được là số âm.");
+        }
+
+        validateThumbnail(thumbnailData, thumbnailType);
+
+        Long expertId = parseId(expertIdParam);
+
+        if (!courseDAO.updateCourse(courseId, title, categoryId, price, thumbnailData, thumbnailType, description, expertId)) {
+            throw new UserServiceException("Không tìm thấy khóa học để cập nhật.", true);
+        }
+    }
+
+    public Optional<AdminCourseDAO.ThumbnailFile> getThumbnail(long courseId) throws SQLException {
+        return courseDAO.findThumbnail(courseId);
+    }
+
+    private void validateThumbnail(byte[] data, String contentType) throws UserServiceException {
+        if (data == null || data.length == 0) {
+            return;
+        }
+        if (data.length > 5 * 1024 * 1024) {
+            throw new UserServiceException("Dung lượng ảnh đại diện khóa học không được vượt quá 5MB.");
+        }
+        if (contentType != null && !contentType.startsWith("image/")) {
+            throw new UserServiceException("Ảnh đại diện phải thuộc định dạng hình ảnh hợp lệ (JPG, PNG, GIF, WEBP).");
+        }
+    }
+
+    public long addModule(String courseIdParam, String moduleTitle) throws UserServiceException, SQLException {
+        Long courseId = requireId(courseIdParam);
+        moduleTitle = trim(moduleTitle);
+        if (moduleTitle.isEmpty()) {
+            throw new UserServiceException("Tên chương (Module Title) không được để trống.");
+        }
+        return courseDAO.addModule(courseId, moduleTitle);
+    }
+
+    public long addLesson(String courseIdParam, String moduleIdParam, String lessonTitle) throws UserServiceException, SQLException {
+        Long courseId = requireId(courseIdParam);
+        Long moduleId = parseId(moduleIdParam);
+        if (moduleId == null || moduleId <= 0) {
+            throw new UserServiceException("Mã chương (Module ID) không hợp lệ.");
+        }
+        lessonTitle = trim(lessonTitle);
+        if (lessonTitle.isEmpty()) {
+            throw new UserServiceException("Tên bài học (Lesson Title) không được để trống.");
+        }
+        return courseDAO.addLesson(courseId, moduleId, lessonTitle);
+    }
+
     public CoursePage searchCourses(String keyword, String categoryParam, String status, String pageParam)
             throws UserServiceException, SQLException {
 
@@ -157,7 +295,7 @@ public class AdminCourseService {
 
     // =========================
     // STATUS ACTIONS (PUBLISH / DRAFT / REJECT)
-    // Publish -> PUBLISHED (hiển thị cho học viên, yêu cầu có ít nhất 1 bài học)
+    // Publish -> PUBLISHED (hiển thị cho học viên, có thể publish trực tiếp khi đang ở trạng thái DRAFT không bắt buộc phải có bài học)
     // Draft   -> DRAFT (chuyển về bản nháp, Expert có thể chỉnh sửa và publish lại)
     // Reject  -> INACTIVE (từ chối, Expert không thể tự publish nữa)
     // =========================
@@ -174,10 +312,6 @@ public class AdminCourseService {
 
         if (normalizedStatus.equals(row.course().getStatus())) {
             throw new UserServiceException("Course is already " + normalizedStatus + ".");
-        }
-
-        if (STATUS_PUBLISHED.equals(normalizedStatus) && row.course().getLessonCount() == 0) {
-            throw new UserServiceException("Cannot publish a course without any lesson.");
         }
 
         if (!courseDAO.updateStatus(id, normalizedStatus)) {

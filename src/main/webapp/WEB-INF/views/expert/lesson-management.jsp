@@ -11,13 +11,37 @@
     <div class="container">
         <section class="lesson-page-heading d-flex align-items-center gap-3">
             <span class="lesson-heading-icon"><i class="bi bi-journal-text"></i></span>
-            <div>
+            <div class="flex-grow-1">
                 <h1 class="lesson-heading-title">Quản lý bài học</h1>
                 <p class="lesson-heading-description mb-0">
                     Quản lý, theo dõi và tổ chức bài học trong các khóa học phụ trách.
                 </p>
             </div>
+            <a href="${pageContext.request.contextPath}/expert/lesson/create"
+               class="btn btn-primary d-flex align-items-center gap-2 flex-shrink-0 lesson-create-btn ms-auto">
+                <i class="bi bi-plus-lg"></i> Tạo bài học
+            </a>
         </section>
+
+        <!-- Alert thông báo xóa -->
+        <c:if test="${not empty deleteSuccess}">
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i><c:out value="${deleteSuccess}" />
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        </c:if>
+        <c:if test="${not empty deleteError}">
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i><c:out value="${deleteError}" />
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        </c:if>
+        <c:if test="${not empty createSuccess}">
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i><c:out value="${createSuccess}" />
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        </c:if>
 
         <section class="row g-3 lesson-statistics">
             <div class="col-12 col-md-6">
@@ -133,15 +157,22 @@
                                         </td>
                                         <td>
                                             <div class="lesson-row-actions" aria-label="Thao tác bài học">
-                                                <span class="lesson-action view" title="Xem" aria-label="Xem">
+                                                <a class="lesson-action view" title="Xem" aria-label="Xem"
+                                                   href="${pageContext.request.contextPath}/expert/lesson/detail?id=${lesson.lessonId}&mode=view">
                                                     <i class="bi bi-eye" aria-hidden="true"></i>
-                                                </span>
-                                                <span class="lesson-action edit" title="Sửa" aria-label="Sửa">
+                                                </a>
+                                                <a class="lesson-action edit" title="Sửa" aria-label="Sửa"
+                                                   href="${pageContext.request.contextPath}/expert/lesson/detail?id=${lesson.lessonId}&mode=edit">
                                                     <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                                </span>
-                                                <span class="lesson-action delete" title="Xóa" aria-label="Xóa">
-                                                    <i class="bi bi-trash3" aria-hidden="true"></i>
-                                                </span>
+                                                </a>
+                                                <form method="post" action="${pageContext.request.contextPath}/expert/lessons"
+                                                      class="lesson-delete-form" data-lesson-title="<c:out value='${lesson.title}' />">
+                                                    <input type="hidden" name="action" value="delete" />
+                                                    <input type="hidden" name="lessonId" value="${lesson.lessonId}" />
+                                                    <button type="submit" class="lesson-action delete" title="Xóa" aria-label="Xóa">
+                                                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>

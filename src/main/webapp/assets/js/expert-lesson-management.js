@@ -1,4 +1,13 @@
 (() => {
+    document.querySelectorAll(".lesson-delete-form").forEach(form => {
+        form.addEventListener("submit", event => {
+            const title = form.dataset.lessonTitle || "bài học này";
+            if (!window.confirm(`Bạn có chắc chắn muốn xóa "${title}" không?`)) {
+                event.preventDefault();
+            }
+        });
+    });
+
     const course = document.getElementById("filterCourse");
     const module = document.getElementById("filterModule");
     if (!course || !module) {

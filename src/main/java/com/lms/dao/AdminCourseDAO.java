@@ -25,6 +25,15 @@ public class AdminCourseDAO extends DBContext {
 
     private void ensureSampleCourses() {
         try (Connection conn = openConnection()) {
+            // Đảm bảo các cột price, thumbnail, description, thumbnail_data, thumbnail_type tồn tại
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE course ADD COLUMN IF NOT EXISTS price NUMERIC(12, 2) NOT NULL DEFAULT 0");
+                st.execute("ALTER TABLE course ADD COLUMN IF NOT EXISTS thumbnail VARCHAR(500)");
+                st.execute("ALTER TABLE course ADD COLUMN IF NOT EXISTS description TEXT");
+                st.execute("ALTER TABLE course ADD COLUMN IF NOT EXISTS thumbnail_data BYTEA");
+                st.execute("ALTER TABLE course ADD COLUMN IF NOT EXISTS thumbnail_type VARCHAR(50)");
+            } catch (SQLException ignored) {}
+
             try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM course")) {
                 if (rs.next() && rs.getInt(1) >= 8) {
                     return; // Đã đủ dữ liệu để phân trang
@@ -110,17 +119,18 @@ public class AdminCourseDAO extends DBContext {
 
     private static final String SELECT_COURSE = """
             SELECT c.course_id, c.category_id, c.title, c.status, c.created_by,
-                   cat.setting_name AS category_name,
-                   creator.full_name AS instructor_name,
-                   creator.email AS instructor_email,
+                   COALESCE(c.price, 0) AS price,
+                   c.thumbnail,
+                   c.description,
+                   (SELECT setting_name FROM setting WHERE setting_id = c.category_id) AS category_name,
+                   (SELECT full_name FROM "user" WHERE user_id = c.created_by) AS instructor_name,
+                   (SELECT email FROM "user" WHERE user_id = c.created_by) AS instructor_email,
                    (SELECT COUNT(*) FROM module m WHERE m.course_id = c.course_id)::INTEGER AS module_count,
                    (SELECT COUNT(*) FROM lesson l WHERE l.course_id = c.course_id)::INTEGER AS lesson_count,
                    (SELECT COUNT(*) FROM registration r WHERE r.course_id = c.course_id
                         AND r.status IN ('ACTIVE', 'COMPLETED'))::INTEGER AS student_count,
-                   (SELECT COUNT(*) FROM quiz q WHERE q.course_id = c.course_id)::INTEGER AS quiz_count
+                   0::INTEGER AS quiz_count
             FROM course c
-            LEFT JOIN setting cat ON cat.setting_id = c.category_id AND cat.setting_type = 'CATEGORY'
-            LEFT JOIN "user" creator ON creator.user_id = c.created_by
             """;
 
     /**
@@ -337,11 +347,231 @@ public class AdminCourseDAO extends DBContext {
         c.setTitle(rs.getString("title"));
         c.setStatus(rs.getString("status"));
         c.setCreatedBy(rs.getLong("created_by"));
+        c.setPrice(rs.getDouble("price"));
+        c.setThumbnail(rs.getString("thumbnail"));
+        c.setDescription(rs.getString("description"));
         c.setCategoryName(rs.getString("category_name"));
         c.setInstructorName(rs.getString("instructor_name"));
         c.setLessonCount(rs.getInt("lesson_count"));
         c.setStudentCount(rs.getInt("student_count"));
         return new CourseRow(c, rs.getString("instructor_email"),
                 rs.getInt("module_count"), rs.getInt("quiz_count"));
+    }
+
+    public record ExpertOption(long userId, String fullName, String email) {
+        public long getUserId() { return userId; }
+        public String getFullName() { return fullName; }
+        public String getEmail() { return email; }
+    }
+
+    public record ThumbnailFile(byte[] data, String contentType) {
+    }
+
+    public Optional<ThumbnailFile> findThumbnail(long courseId) throws SQLException {
+        String sql = "SELECT thumbnail_data, thumbnail_type FROM course WHERE course_id = ? AND thumbnail_data IS NOT NULL";
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    byte[] data = rs.getBytes("thumbnail_data");
+                    String type = rs.getString("thumbnail_type");
+                    if (data != null && data.length > 0) {
+                        return Optional.of(new ThumbnailFile(data, type));
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Danh sách giảng viên chuyên môn (Expert) để Admin chọn giao khóa học.
+     */
+    public List<ExpertOption> findExperts() throws SQLException {
+        String sql = """
+                SELECT u.user_id, u.full_name, u.email
+                FROM "user" u
+                WHERE u.role_id IN (SELECT setting_id FROM setting WHERE UPPER(setting_name) = 'EXPERT')
+                  AND u.status = 'ACTIVE'
+                ORDER BY u.full_name
+                """;
+        List<ExpertOption> list = new ArrayList<>();
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new ExpertOption(rs.getLong("user_id"), rs.getString("full_name"), rs.getString("email")));
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Admin tạo mới một khóa học với trạng thái mặc định DRAFT để gửi cho Expert sửa.
+     * Có thể nhập hoặc không nhập module và lesson ban đầu.
+     * Thumbnail được chọn tải lên từ máy dưới dạng byte[] (giống avatar).
+     */
+    public long createCourse(String title, long categoryId, double price, byte[] thumbnailData, String thumbnailType,
+                             String description, long expertId, String moduleTitle, String lessonTitle) throws SQLException {
+        boolean hasThumb = thumbnailData != null && thumbnailData.length > 0;
+        String insertCourseSql = hasThumb
+                ? """
+                  INSERT INTO course (title, category_id, price, description, status, created_by, thumbnail_data, thumbnail_type)
+                  VALUES (?, ?, ?, ?, 'DRAFT', ?, ?, ?)
+                  RETURNING course_id
+                  """
+                : """
+                  INSERT INTO course (title, category_id, price, description, status, created_by)
+                  VALUES (?, ?, ?, ?, 'DRAFT', ?)
+                  RETURNING course_id
+                  """;
+
+        long courseId;
+        try (Connection conn = openConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(insertCourseSql)) {
+                ps.setString(1, title);
+                ps.setLong(2, categoryId);
+                ps.setDouble(3, price);
+                ps.setString(4, (description == null || description.isBlank()) ? null : description.trim());
+                ps.setLong(5, expertId);
+                if (hasThumb) {
+                    ps.setBytes(6, thumbnailData);
+                    ps.setString(7, thumbnailType);
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        courseId = rs.getLong(1);
+                    } else {
+                        throw new SQLException("Creating course failed, no ID returned.");
+                    }
+                }
+            }
+
+            // Nếu có upload ảnh đại diện, lưu link relative để các trang render img src chuẩn
+            if (hasThumb) {
+                try (PreparedStatement psThumb = conn.prepareStatement("UPDATE course SET thumbnail = ? WHERE course_id = ?")) {
+                    psThumb.setString(1, "course-thumbnail?id=" + courseId);
+                    psThumb.setLong(2, courseId);
+                    psThumb.executeUpdate();
+                }
+            }
+
+            // Nếu admin có nhập module (không bắt buộc)
+            if (moduleTitle != null && !moduleTitle.isBlank()) {
+                String insertModSql = "INSERT INTO module (course_id, title, order_index) VALUES (?, ?, 1) RETURNING module_id";
+                long moduleId = -1;
+                try (PreparedStatement psMod = conn.prepareStatement(insertModSql)) {
+                    psMod.setLong(1, courseId);
+                    psMod.setString(2, moduleTitle.trim());
+                    try (ResultSet rsMod = psMod.executeQuery()) {
+                        if (rsMod.next()) {
+                            moduleId = rsMod.getLong(1);
+                        }
+                    }
+                }
+
+                // Nếu admin có nhập lesson (không bắt buộc)
+                if (moduleId > 0 && lessonTitle != null && !lessonTitle.isBlank()) {
+                    String insertLessonSql = "INSERT INTO lesson (course_id, module_id, title, order_index) VALUES (?, ?, ?, 1)";
+                    try (PreparedStatement psLes = conn.prepareStatement(insertLessonSql)) {
+                        psLes.setLong(1, courseId);
+                        psLes.setLong(2, moduleId);
+                        psLes.setString(3, lessonTitle.trim());
+                        psLes.executeUpdate();
+                    }
+                }
+            }
+        }
+        return courseId;
+    }
+
+    /**
+     * Cập nhật thông tin khóa học từ màn hình Course Detail.
+     * Nếu có file thumbnail mới tải lên từ máy thì cập nhật cả thumbnail_data, thumbnail_type và thumbnail.
+     * Nếu không chọn file mới (thumbnailData == null) thì giữ nguyên ảnh cũ.
+     */
+    public boolean updateCourse(long courseId, String title, long categoryId, double price,
+                                byte[] thumbnailData, String thumbnailType,
+                                String description, Long expertId) throws SQLException {
+        boolean hasThumb = thumbnailData != null && thumbnailData.length > 0;
+        StringBuilder sql = new StringBuilder("UPDATE course SET title = ?, category_id = ?, price = ?, description = ?");
+        if (hasThumb) {
+            sql.append(", thumbnail_data = ?, thumbnail_type = ?, thumbnail = ?");
+        }
+        if (expertId != null && expertId > 0) {
+            sql.append(", created_by = ?");
+        }
+        sql.append(" WHERE course_id = ?");
+
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            ps.setString(1, title);
+            ps.setLong(2, categoryId);
+            ps.setDouble(3, price);
+            ps.setString(4, (description == null || description.isBlank()) ? null : description.trim());
+            int idx = 5;
+            if (hasThumb) {
+                ps.setBytes(idx++, thumbnailData);
+                ps.setString(idx++, thumbnailType);
+                ps.setString(idx++, "course-thumbnail?id=" + courseId);
+            }
+            if (expertId != null && expertId > 0) {
+                ps.setLong(idx++, expertId);
+            }
+            ps.setLong(idx, courseId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    /**
+     * Thêm module mới vào khóa học.
+     */
+    public long addModule(long courseId, String title) throws SQLException {
+        String countSql = "SELECT COALESCE(MAX(order_index), 0) + 1 FROM module WHERE course_id = ?";
+        int nextOrder = 1;
+        try (Connection conn = openConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(countSql)) {
+                ps.setLong(1, courseId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) nextOrder = rs.getInt(1);
+                }
+            }
+            String insertSql = "INSERT INTO module (course_id, title, order_index) VALUES (?, ?, ?) RETURNING module_id";
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setLong(1, courseId);
+                ps.setString(2, title.trim());
+                ps.setInt(3, nextOrder);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong(1) : -1;
+                }
+            }
+        }
+    }
+
+    /**
+     * Thêm lesson mới vào module của khóa học.
+     */
+    public long addLesson(long courseId, long moduleId, String title) throws SQLException {
+        String countSql = "SELECT COALESCE(MAX(order_index), 0) + 1 FROM lesson WHERE module_id = ?";
+        int nextOrder = 1;
+        try (Connection conn = openConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(countSql)) {
+                ps.setLong(1, moduleId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) nextOrder = rs.getInt(1);
+                }
+            }
+            String insertSql = "INSERT INTO lesson (course_id, module_id, title, order_index) VALUES (?, ?, ?, ?) RETURNING lesson_id";
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setLong(1, courseId);
+                ps.setLong(2, moduleId);
+                ps.setString(3, title.trim());
+                ps.setInt(4, nextOrder);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong(1) : -1;
+                }
+            }
+        }
     }
 }

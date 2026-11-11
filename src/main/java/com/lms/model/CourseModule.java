@@ -6,6 +6,7 @@ public class CourseModule {
     private Long courseId;
     private String title;
     private Integer orderIndex;
+    private Integer nextLessonOrder;
 
     public CourseModule() {
     }
@@ -48,5 +49,12 @@ public class CourseModule {
     public void setOrderIndex(Integer orderIndex) {
         this.orderIndex = orderIndex;
     }
-}
 
+    public Integer getNextLessonOrder() {
+        return nextLessonOrder;
+    }
+
+    public void setNextLessonOrder(Integer nextLessonOrder) {
+        this.nextLessonOrder = nextLessonOrder;
+    }
+}

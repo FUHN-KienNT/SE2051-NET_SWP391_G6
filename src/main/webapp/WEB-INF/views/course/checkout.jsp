@@ -18,7 +18,7 @@
 
         <c:if test="${not empty error}">
             <div class="alert alert-danger">${error}</div>
-            <a class="btn btn-outline-primary btn-sm" href="${pageContext.request.contextPath}/courses">Về danh sách</a>
+            <a class="btn btn-outline-primary btn-sm" href="${pageContext.request.contextPath}/student/home#recommended-courses">Về danh sách</a>
         </c:if>
 
         <c:if test="${alreadyRegistered}">
@@ -35,7 +35,7 @@
         <c:if test="${empty error and empty alreadyRegistered and not empty course}">
             <nav class="mb-3" aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/courses">Khóa học</a></li>
+                    <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/student/home#recommended-courses">Khóa học</a></li>
                     <li class="breadcrumb-item">
                         <a href="${pageContext.request.contextPath}/courses/detail?id=${course.courseId}">
                             <c:out value="${course.title}" />

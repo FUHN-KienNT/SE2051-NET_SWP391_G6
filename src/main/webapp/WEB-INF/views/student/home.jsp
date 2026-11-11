@@ -41,11 +41,11 @@
                 </section>
 
                 <!-- ══════════════════════════════════════════════
-             2. 4 STATISTICS CARDS
+             2. LEARNING STATISTICS
              ══════════════════════════════════════════════ -->
-                <section class="row g-3 mb-4">
+                <section class="row g-4 mb-4">
                     <!-- Card 1: Khóa học đang học -->
-                    <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="col-12 col-md-6">
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">KHÓA HỌC ĐANG HỌC</div>
@@ -62,26 +62,8 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Khóa đã hoàn thành -->
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="stat-card">
-                            <div>
-                                <div class="stat-label">KHÓA ĐÃ HOÀN THÀNH</div>
-                                <div class="stat-value">
-                                    <c:out value="${completedCourseCount}" />
-                                </div>
-                                <span class="stat-badge green">
-                                    <i class="bi bi-check-circle-fill"></i> Đạt mục tiêu
-                                </span>
-                            </div>
-                            <div class="stat-icon green">
-                                <i class="bi bi-check-circle-fill"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Bài học hoàn thành -->
-                    <div class="col-12 col-sm-6 col-lg-3">
+                    <!-- Card 2: Bài học hoàn thành -->
+                    <div class="col-12 col-md-6">
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">BÀI HỌC HOÀN THÀNH</div>
@@ -95,24 +77,6 @@
                             </div>
                             <div class="stat-icon cyan">
                                 <i class="bi bi-camera-video-fill"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Bài kiểm tra đạt -->
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="stat-card">
-                            <div>
-                                <div class="stat-label">BÀI KIỂM TRA ĐẠT</div>
-                                <div class="stat-value">
-                                    <c:out value="${passedQuizCount}" />
-                                </div>
-                                <span class="stat-badge amber">
-                                    <i class="bi bi-award-fill"></i> Đạt điểm qua môn
-                                </span>
-                            </div>
-                            <div class="stat-icon amber">
-                                <i class="bi bi-lightbulb-fill"></i>
                             </div>
                         </div>
                     </div>
@@ -137,6 +101,7 @@
                                 <i class="bi bi-search"></i> Tìm khóa học
                             </label>
                             <input id="recommendedKeyword" class="form-control" type="text"
+                                   value="<c:out value='${param.keyword}' />"
                                    placeholder="Tìm kiếm khóa học theo tên, công nghệ...">
                         </div>
                         <div class="explore-field">

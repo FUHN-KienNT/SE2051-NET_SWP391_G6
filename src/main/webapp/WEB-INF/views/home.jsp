@@ -41,7 +41,7 @@
                         <h2 class="public-home-section-title">Khóa học nổi bật</h2>
                         <p class="public-home-section-description">Những khóa học được quan tâm và đăng ký nhiều nhất</p>
                     </div>
-                    <a href="${pageContext.request.contextPath}/courses"
+                    <a href="${pageContext.request.contextPath}/student/home#recommended-courses"
                         class="public-home-all-courses">
                         Xem tất cả khóa học <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                     </a>

@@ -45,15 +45,31 @@ public class SmtpEmailSender {
                 + "If you did not sign in with Google, please contact the LMS support team.");
     }
 
-    /** Gửi thông tin tài khoản vừa được admin tạo cho người dùng. */
+    /** Gửi thông tin tài khoản vừa được admin tạo cho người dùng kèm đầy đủ thông tin: họ tên, email, mật khẩu, số điện thoại, vai trò, địa chỉ, ghi chú. */
+    public void sendAccountCreated(String recipient, String fullName, String email,
+            String password, String roleName, String phone, String address, String note) throws MessagingException {
+        String phoneStr = (phone == null || phone.isBlank()) ? "Chưa cập nhật" : phone.trim();
+        String addressStr = (address == null || address.isBlank()) ? "Chưa cập nhật" : address.trim();
+        String noteStr = (note == null || note.isBlank()) ? "Không có" : note.trim();
+
+        String body = "Xin chào " + fullName + ",\n\n"
+                + "Tài khoản của bạn trên hệ thống LMS đã được quản trị viên tạo thành công với thông tin chi tiết như sau:\n\n"
+                + "• Họ và tên (Full Name): " + fullName + "\n"
+                + "• Email đăng nhập: " + email + "\n"
+                + "• Mật khẩu khởi tạo (Password): " + password + "\n"
+                + "• Số điện thoại (Phone Number): " + phoneStr + "\n"
+                + "• Vai trò (Role): " + roleName + "\n"
+                + "• Địa chỉ (Address): " + addressStr + "\n"
+                + "• Ghi chú (Note): " + noteStr + "\n\n"
+                + "Vui lòng đăng nhập hệ thống và đổi lại mật khẩu của bạn để đảm bảo tính bảo mật.\n\n"
+                + "Trân trọng,\nBan quản trị hệ thống LMS";
+
+        send(recipient, "Thông tin tài khoản LMS của bạn đã được tạo thành công", body);
+    }
+
     public void sendAccountCreated(String recipient, String fullName, String email,
             String password, String roleName) throws MessagingException {
-        send(recipient, "Your LMS account has been created", "Hello " + fullName + ",\n\n"
-                + "An administrator has created an LMS account for you.\n\n"
-                + "Email (login): " + email + "\n"
-                + "Password: " + password + "\n"
-                + "Role: " + roleName + "\n\n"
-                + "Please sign in and change your password as soon as possible.");
+        sendAccountCreated(recipient, fullName, email, password, roleName, null, null, null);
     }
 
     /** Thông báo cho người dùng khi admin cập nhật tài khoản. */

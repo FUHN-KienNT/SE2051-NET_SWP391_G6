@@ -20,7 +20,7 @@
         <nav class="mb-3" aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item">
-                    <a href="${pageContext.request.contextPath}/courses">Khóa học</a>
+                    <a href="${pageContext.request.contextPath}/student/home#recommended-courses">Khóa học</a>
                 </li>
                 <li class="breadcrumb-item">
                     <a href="${pageContext.request.contextPath}/courses/detail?id=${order.courseId}">
@@ -69,7 +69,7 @@
                     ← Về chi tiết khóa học
                 </a>
                 <a class="btn btn-outline-secondary"
-                   href="${pageContext.request.contextPath}/courses">
+                   href="${pageContext.request.contextPath}/student/home#recommended-courses">
                     Về danh sách khóa học
                 </a>
             </div>

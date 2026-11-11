@@ -25,9 +25,8 @@ public class UserDAO extends DBContext implements BaseDao<User, Long> {
                    u.google_sub, u.google_password_email_sent,
                    u.phone, u.address, u.note,
                    (u.avatar IS NOT NULL) AS has_avatar,
-                   r.setting_name AS role_name
+                   (SELECT setting_name FROM setting WHERE setting_id = u.role_id) AS role_name
             FROM "user" u
-            LEFT JOIN setting r ON r.setting_id = u.role_id AND r.setting_type = 'ROLE'
             """;
 
     public Optional<User> findByEmailAndPassword(String email, String password)

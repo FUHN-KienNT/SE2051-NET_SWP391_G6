@@ -21,7 +21,7 @@
                     </c:choose>
                 </span>
             </div>
-            <a href="${pageContext.request.contextPath}/courses" class="btn btn-outline-primary btn-sm">
+            <a href="${pageContext.request.contextPath}/student/home#recommended-courses" class="btn btn-outline-primary btn-sm">
                 Về danh sách khóa học
             </a>
         </c:if>
@@ -33,7 +33,7 @@
                         <a href="${pageContext.request.contextPath}/home">Trang chủ</a>
                     </li>
                     <li class="breadcrumb-item">
-                        <a href="${pageContext.request.contextPath}/courses">Khóa học</a>
+                        <a href="${pageContext.request.contextPath}/student/home#recommended-courses">Khóa học</a>
                     </li>
                     <li class="breadcrumb-item active" aria-current="page">
                         <c:out value="${course.title}" />
