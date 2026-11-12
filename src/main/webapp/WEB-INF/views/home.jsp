@@ -59,11 +59,22 @@
                             <c:forEach var="course" items="${featuredCourses}" varStatus="loop">
                                 <div class="col">
                                     <div class="card h-100 course-card public-home-course-card">
-                                        <div class="course-thumb-blank public-home-course-thumb">
+                                        <div class="course-thumb-blank public-home-course-thumb${not empty course.urlImage ? ' public-home-course-thumb--image' : ''}">
                                             <span class="public-home-course-rank">
                                                 #<c:out value="${loop.count}" />
                                             </span>
-                                            <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                                            <c:choose>
+                                                <c:when test="${not empty course.urlImage}">
+                                                    <c:set var="resolvedCourseImage" value="${course.urlImage.startsWith('http') ? course.urlImage : (course.urlImage.startsWith('/') ? pageContext.request.contextPath.concat(course.urlImage) : pageContext.request.contextPath.concat('/').concat(course.urlImage))}" />
+                                                    <img class="public-home-course-image"
+                                                         src="<c:out value='${resolvedCourseImage}'/>"
+                                                         alt="Ảnh khóa học <c:out value='${course.title}'/>"
+                                                         loading="lazy">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
                                         <div class="card-body p-3 d-flex flex-column">
                                             <span class="public-home-course-category mb-2">

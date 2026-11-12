@@ -223,7 +223,7 @@ public class AuthServlet extends BaseServlet {
         request.setAttribute("csrfToken", csrfToken(request));
         render(request, response, "auth/change-password");
     }
-
+    //Creat CSRF_token save to database 
     private String csrfToken(HttpServletRequest request) {
         HttpSession session = request.getSession();
         String token = (String) session.getAttribute("passwordChangeCsrfToken");

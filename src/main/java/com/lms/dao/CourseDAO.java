@@ -23,6 +23,7 @@ public class CourseDAO extends DBContext {
                    c.created_by,
                    c.description,
                    c.thumbnail,
+                   COALESCE(NULLIF(c.url_image, ''), c.thumbnail) AS url_image,
                    c.duration_hours,
                    c.learning_objectives,
                    c.target_audience,
@@ -90,6 +91,10 @@ public class CourseDAO extends DBContext {
         }
         try {
             course.setThumbnail(resultSet.getString("thumbnail"));
+        } catch (SQLException ignored) {
+        }
+        try {
+            course.setUrlImage(resultSet.getString("url_image"));
         } catch (SQLException ignored) {
         }
         try {

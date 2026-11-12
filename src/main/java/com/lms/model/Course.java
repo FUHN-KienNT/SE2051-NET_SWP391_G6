@@ -14,6 +14,7 @@ public class Course {
     /* ── Các trường bổ sung cho Expert Dashboard ── */
     private String categoryName;
     private String thumbnail;
+    private String urlImage;
     private int lessonCount;
     private int studentCount;
     private String createdDate;
@@ -117,6 +118,14 @@ public class Course {
 
     public void setThumbnail(String thumbnail) {
         this.thumbnail = thumbnail;
+    }
+
+    public String getUrlImage() {
+        return urlImage;
+    }
+
+    public void setUrlImage(String urlImage) {
+        this.urlImage = urlImage;
     }
 
     public int getLessonCount() {

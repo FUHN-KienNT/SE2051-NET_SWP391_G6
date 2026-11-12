@@ -1,10 +1,9 @@
 package com.lms.controller;
 
-import com.lms.dao.UserProfileDAO;
-import com.lms.dao.UserProfileDAO.Avatar;
-import com.lms.dao.UserProfileDAO.ProfileSummary;
 import com.lms.model.User;
-import com.lms.service.UserService;
+import com.lms.service.UserProfileService;
+import com.lms.service.UserProfileService.AvatarFile;
+import com.lms.service.UserProfileService.Profile;
 import com.lms.util.AppConstants;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -19,7 +18,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.sql.SQLException;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -29,8 +27,8 @@ import java.util.logging.Logger;
 @WebServlet("/profile")
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
-        maxFileSize = UserService.MAX_AVATAR_BYTES,
-        maxRequestSize = UserService.MAX_AVATAR_BYTES + 1024 * 1024
+        maxFileSize = UserProfileService.MAX_AVATAR_BYTES,
+        maxRequestSize = UserProfileService.MAX_AVATAR_BYTES + 1024 * 1024
 )
 public class UserProfileServlet extends BaseServlet {
 
@@ -39,7 +37,7 @@ public class UserProfileServlet extends BaseServlet {
     private static final String FLASH_SUCCESS_KEY = "profileSuccessMessage";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private final UserProfileDAO profileDAO = new UserProfileDAO();
+    private final UserProfileService profileService = new UserProfileService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -90,23 +88,9 @@ public class UserProfileServlet extends BaseServlet {
             return;
         }
 
-        String validationError = validateProfile(fullName, phone, note);
-        if (validationError != null) {
-            request.setAttribute("errorMessage", validationError);
-            setSubmittedValues(request, fullName, phone, note);
-            renderProfile(request, response, currentUser);
-            return;
-        }
-
         try {
-            AvatarUpload upload = readAvatar(request);
-            if (!profileDAO.updateProfile(
-                    currentUser.getUserId(),
-                    fullName,
-                    emptyToNull(phone),
-                    emptyToNull(note),
-                    upload == null ? null : upload.data(),
-                    upload == null ? null : upload.contentType())) {
+            AvatarFile upload = readAvatar(request);
+            if (!profileService.updateProfile(currentUser.getUserId(), fullName, phone, note, upload)) {
                 request.setAttribute("errorMessage", "Không tìm thấy hồ sơ cần cập nhật.");
                 setSubmittedValues(request, fullName, phone, note);
                 renderProfile(request, response, currentUser);
@@ -134,7 +118,7 @@ public class UserProfileServlet extends BaseServlet {
         } catch (IllegalStateException exception) {
             request.getSession().setAttribute("profileErrorMessage", "Ảnh đại diện không được vượt quá 2MB.");
             redirect(request, response, "/profile");
-        } catch (SQLException exception) {
+        } catch (java.sql.SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not update the user profile.", exception);
             request.setAttribute("errorMessage", "Không thể lưu hồ sơ lúc này. Vui lòng thử lại.");
             setSubmittedValues(request, fullName, phone, note);
@@ -145,7 +129,7 @@ public class UserProfileServlet extends BaseServlet {
     private void renderProfile(HttpServletRequest request, HttpServletResponse response, User currentUser)
             throws ServletException, IOException {
         try {
-            ProfileSummary profile = profileDAO.findByUserId(currentUser.getUserId())
+            Profile profile = profileService.findProfile(currentUser.getUserId())
                     .orElseThrow(() -> new ServletException("Không tìm thấy hồ sơ người dùng."));
             request.setAttribute("profile", profile);
             request.setAttribute("currentUser", currentUser);
@@ -157,7 +141,7 @@ public class UserProfileServlet extends BaseServlet {
                 request.getSession().removeAttribute("profileErrorMessage");
             }
             render(request, response, "user/profile");
-        } catch (SQLException exception) {
+        } catch (java.sql.SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not load the user profile.", exception);
             throw new ServletException("Không thể tải hồ sơ người dùng.", exception);
         }
@@ -165,7 +149,7 @@ public class UserProfileServlet extends BaseServlet {
 
     private void serveAvatar(long userId, HttpServletResponse response) throws IOException {
         try {
-            Optional<Avatar> avatar = profileDAO.findAvatar(userId);
+            Optional<AvatarFile> avatar = profileService.findAvatar(userId);
             if (avatar.isEmpty()) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
@@ -175,18 +159,18 @@ public class UserProfileServlet extends BaseServlet {
             response.setHeader("X-Content-Type-Options", "nosniff");
             response.setContentLength(avatar.get().data().length);
             response.getOutputStream().write(avatar.get().data());
-        } catch (SQLException exception) {
+        } catch (java.sql.SQLException exception) {
             LOGGER.log(Level.WARNING, "Could not load the profile avatar.", exception);
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
 
-    private AvatarUpload readAvatar(HttpServletRequest request) throws IOException, ServletException {
+    private AvatarFile readAvatar(HttpServletRequest request) throws IOException, ServletException {
         Part part = request.getPart("avatar");
         if (part == null || part.getSize() == 0) {
             return null;
         }
-        if (part.getSize() > UserService.MAX_AVATAR_BYTES) {
+        if (part.getSize() > UserProfileService.MAX_AVATAR_BYTES) {
             throw new IllegalArgumentException("Ảnh đại diện không được vượt quá 2MB.");
         }
 
@@ -194,68 +178,7 @@ public class UserProfileServlet extends BaseServlet {
         try (InputStream input = part.getInputStream()) {
             data = input.readAllBytes();
         }
-        String contentType = detectImageType(data);
-        if (contentType == null) {
-            throw new IllegalArgumentException("Chỉ chấp nhận ảnh JPG, PNG, GIF hoặc WEBP.");
-        }
-
-        String declaredType = part.getContentType();
-        if (declaredType != null && !declaredType.isBlank()
-                && !contentType.equalsIgnoreCase(declaredType.split(";", 2)[0].trim())) {
-            throw new IllegalArgumentException("Định dạng ảnh tải lên không hợp lệ.");
-        }
-        return new AvatarUpload(data, contentType);
-    }
-
-    private String validateProfile(String fullName, String phone, String note) {
-        if (fullName.isBlank()) {
-            return "Vui lòng nhập họ và tên.";
-        }
-        if (fullName.length() > 100) {
-            return "Họ và tên tối đa 100 ký tự.";
-        }
-        if (phone.length() > 20) {
-            return "Số điện thoại tối đa 20 ký tự.";
-        }
-        if (!phone.isBlank() && !phone.replaceAll("[\\s-]", "").matches("^0\\d{9,10}$")) {
-            return "Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.";
-        }
-        return null;
-    }
-
-    private String detectImageType(byte[] data) {
-        if (data.length >= 3
-                && (data[0] & 0xff) == 0xff && (data[1] & 0xff) == 0xd8 && (data[2] & 0xff) == 0xff) {
-            return "image/jpeg";
-        }
-        if (data.length >= 8
-                && (data[0] & 0xff) == 0x89 && data[1] == 0x50 && data[2] == 0x4e && data[3] == 0x47
-                && data[4] == 0x0d && data[5] == 0x0a && data[6] == 0x1a && data[7] == 0x0a) {
-            return "image/png";
-        }
-        if (startsWithAscii(data, "GIF87a") || startsWithAscii(data, "GIF89a")) {
-            return "image/gif";
-        }
-        if (data.length >= 12 && startsWithAscii(data, "RIFF") && asciiAt(data, 8, "WEBP")) {
-            return "image/webp";
-        }
-        return null;
-    }
-
-    private boolean startsWithAscii(byte[] data, String value) {
-        return asciiAt(data, 0, value);
-    }
-
-    private boolean asciiAt(byte[] data, int offset, String value) {
-        if (data.length < offset + value.length()) {
-            return false;
-        }
-        for (int index = 0; index < value.length(); index++) {
-            if (data[offset + index] != (byte) value.charAt(index)) {
-                return false;
-            }
-        }
-        return true;
+        return new AvatarFile(data, part.getContentType());
     }
 
     private String csrfToken(HttpServletRequest request) {
@@ -296,6 +219,4 @@ public class UserProfileServlet extends BaseServlet {
         return value == null || value.isBlank() ? null : value;
     }
 
-    private record AvatarUpload(byte[] data, String contentType) {
-    }
 }

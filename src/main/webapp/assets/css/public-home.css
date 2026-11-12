@@ -285,6 +285,19 @@
     color: rgba(255, 255, 255, 0.9);
 }
 
+.public-home-page .public-home-course-thumb--image::before,
+.public-home-page .public-home-course-thumb--image::after {
+    display: none;
+}
+
+.public-home-page .public-home-course-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .public-home-page .public-home-course-thumb::before,
 .public-home-page .public-home-course-thumb::after {
     position: absolute;

@@ -450,9 +450,11 @@ public class AdminCourseDAO extends DBContext {
 
             // Nếu có upload ảnh đại diện, lưu link relative để các trang render img src chuẩn
             if (hasThumb) {
-                try (PreparedStatement psThumb = conn.prepareStatement("UPDATE course SET thumbnail = ? WHERE course_id = ?")) {
+                try (PreparedStatement psThumb = conn.prepareStatement(
+                        "UPDATE course SET thumbnail = ?, url_image = ? WHERE course_id = ?")) {
                     psThumb.setString(1, "course-thumbnail?id=" + courseId);
-                    psThumb.setLong(2, courseId);
+                    psThumb.setString(2, "course-thumbnail?id=" + courseId);
+                    psThumb.setLong(3, courseId);
                     psThumb.executeUpdate();
                 }
             }
@@ -497,7 +499,7 @@ public class AdminCourseDAO extends DBContext {
         boolean hasThumb = thumbnailData != null && thumbnailData.length > 0;
         StringBuilder sql = new StringBuilder("UPDATE course SET title = ?, category_id = ?, price = ?, description = ?");
         if (hasThumb) {
-            sql.append(", thumbnail_data = ?, thumbnail_type = ?, thumbnail = ?");
+            sql.append(", thumbnail_data = ?, thumbnail_type = ?, thumbnail = ?, url_image = ?");
         }
         if (expertId != null && expertId > 0) {
             sql.append(", created_by = ?");
@@ -514,6 +516,7 @@ public class AdminCourseDAO extends DBContext {
             if (hasThumb) {
                 ps.setBytes(idx++, thumbnailData);
                 ps.setString(idx++, thumbnailType);
+                ps.setString(idx++, "course-thumbnail?id=" + courseId);
                 ps.setString(idx++, "course-thumbnail?id=" + courseId);
             }
             if (expertId != null && expertId > 0) {
