@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public class CourseService {
 
-    private static final Set<String> VALID_PAYMENT_METHODS = Set.of("VNPAY", "SEPAY");
+    private static final Set<String> VALID_PAYMENT_METHODS = Set.of("SEPAY");
 
     private final CourseDAO courseDAO;
     private final RegistrationDAO registrationDAO;
@@ -56,7 +56,7 @@ public class CourseService {
     }
 
     /**
-     * Validate payment method. Trả về tên chuẩn (VNPAY/SEPAY) hoặc empty nếu không hợp lệ.
+     * Validate payment method. VNPay is not enabled until its gateway is implemented.
      */
     public Optional<String> normalizePaymentMethod(String paymentMethod) {
         if (paymentMethod == null || paymentMethod.isBlank()) {

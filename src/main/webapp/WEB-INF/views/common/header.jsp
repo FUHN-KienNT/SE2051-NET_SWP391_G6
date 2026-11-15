@@ -147,7 +147,7 @@
                                     </div>
                                 </form>
 
-                                <!-- Notification Bell -->
+<!--                                 Notification Bell 
                                 <div class="position-relative me-lg-2 mb-2 mb-lg-0">
                                     <a href="#" class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center"
                                        style="width: 36px; height: 36px;" title="Thông báo">
@@ -157,7 +157,7 @@
                                           style="font-size: 0.6rem; padding: 3px 5px;">
                                         3
                                     </span>
-                                </div>
+                                </div>-->
 
                                 <!-- Auth / User Profile Actions -->
                                 <div class="d-flex align-items-center gap-2">

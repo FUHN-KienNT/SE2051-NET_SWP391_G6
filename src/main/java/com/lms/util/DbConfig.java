@@ -3,7 +3,7 @@ package com.lms.util;
 public record DbConfig(String url, String username, String password) {
     public static DbConfig fromEnvironment() {
         return new DbConfig(
-                envOrProperty("DB_URL", "jdbc:postgresql://localhost:5432/lms"),
+                envOrProperty("DB_URL", "jdbc:postgresql://localhost:5432/lms_complete"),
                 envOrProperty("DB_USERNAME", "postgres"),
                 envOrProperty("DB_PASSWORD", "123456"));
     }

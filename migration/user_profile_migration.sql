@@ -1,5 +1,6 @@
 -- Adds the account creation date used by the user profile screen.
 -- Run after learningmanagement.sql (email_verification_token and registration tables).
+BEGIN;
 
 ALTER TABLE "user"
     ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ;
@@ -23,3 +24,5 @@ WHERE u.created_at IS NULL
       EXISTS (SELECT 1 FROM email_verification_token t WHERE t.user_id = u.user_id)
       OR EXISTS (SELECT 1 FROM registration r WHERE r.user_id = u.user_id)
   );
+
+COMMIT;

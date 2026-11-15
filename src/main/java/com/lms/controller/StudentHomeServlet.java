@@ -1,8 +1,8 @@
 package com.lms.controller;
 
-import com.lms.dao.StudentDashboardDAO;
-import com.lms.dao.StudentDashboardDAO.DashboardData;
+import com.lms.dto.StudentDashboardDTO;
 import com.lms.model.User;
+import com.lms.service.StudentDashboardService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +21,7 @@ import java.util.logging.Logger;
 public class StudentHomeServlet extends BaseServlet {
 
     private static final Logger LOGGER = Logger.getLogger(StudentHomeServlet.class.getName());
-    private final StudentDashboardDAO dashboardDAO = new StudentDashboardDAO();
+    private final StudentDashboardService dashboardService = new StudentDashboardService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -33,13 +33,13 @@ public class StudentHomeServlet extends BaseServlet {
         //Chỗ này sao không dùng session mà lại lấy user trong request
         User currentUser = getCurrentUser(request);
         String studentName = currentUser.getFullName();
-        DashboardData dashboardData;
+        StudentDashboardDTO dashboardData;
         try {
             //Get attribute of Role
-            dashboardData = dashboardDAO.loadDashboard(currentUser.getUserId());
+            dashboardData = dashboardService.loadDashboard(currentUser.getUserId());
         } catch (SQLException exception) {
             LOGGER.log(Level.SEVERE, "Could not load the student dashboard.", exception);
-            dashboardData = DashboardData.empty();
+            dashboardData = StudentDashboardDTO.empty();
             request.setAttribute("dashboardError", true);
         }
 

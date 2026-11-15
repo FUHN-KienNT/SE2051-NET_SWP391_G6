@@ -46,7 +46,7 @@
             </nav>
 
             <h1 class="checkout-title mb-1">Xác nhận đăng ký &amp; thanh toán</h1>
-            <p class="checkout-subtitle mb-4">Kiểm tra đơn hàng, chọn phương thức thanh toán rồi hoàn tất đăng ký.</p>
+            <p class="checkout-subtitle mb-4">Kiểm tra khóa học và thông tin trước khi chuyển sang thanh toán online.</p>
 
             <div class="row g-4">
                 <div class="col-lg-7">
@@ -100,18 +100,18 @@
                         <h2 class="checkout-section-title">Phương thức thanh toán</h2>
                         <div class="payment-methods mb-4">
                             <label class="payment-option">
-                                <input type="radio" name="paymentMethod" value="VNPAY" required />
+                                <input type="radio" name="paymentMethod" value="VNPAY" disabled />
                                 <span class="payment-option-box">
                                     <span class="payment-option-icon"><i class="bi bi-credit-card-2-front"></i></span>
                                     <span class="payment-option-copy">
                                         <strong>VNPay</strong>
-                                        <small>Thanh toán qua cổng VNPay</small>
+                                        <small>Chưa được tích hợp</small>
                                     </span>
-                                    <span class="payment-option-check"><i class="bi bi-check-circle-fill"></i></span>
+                                    <span class="badge text-bg-secondary">Sắp có</span>
                                 </span>
                             </label>
                             <label class="payment-option">
-                                <input type="radio" name="paymentMethod" value="SEPAY" />
+                                <input type="radio" name="paymentMethod" value="SEPAY" checked required />
                                 <span class="payment-option-box">
                                     <span class="payment-option-icon"><i class="bi bi-qr-code"></i></span>
                                     <span class="payment-option-copy">

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.lms.dto.StudentDashboardDTO;
 import com.lms.model.Course;
 
 /**
@@ -92,7 +93,7 @@ public class StudentDashboardDAO extends DBContext {
             ORDER BY student_count DESC, c.course_id DESC
             """.formatted(COURSE_COLUMNS, COURSE_JOINS);
 
-    public DashboardData loadDashboard(long studentId) throws SQLException {
+    public StudentDashboardDTO loadDashboard(long studentId) throws SQLException {
         try (Connection connection = openConnection()) {
             List<Course> learningCourses = loadLearningCourses(connection, studentId);
             List<Course> recommendedCourses = loadRecommendedCourses(connection, studentId);
@@ -100,7 +101,7 @@ public class StudentDashboardDAO extends DBContext {
             LessonStatistics lessonStatistics = loadLessonStatistics(connection, studentId);
             int passedQuizCount = countPassedQuizzes(connection, studentId);
 
-            return new DashboardData(learningCourses, recommendedCourses, completedCourseCount,
+            return new StudentDashboardDTO(learningCourses, recommendedCourses, completedCourseCount,
                     lessonStatistics.completedLessons(), lessonStatistics.completedThisWeek(),
                     passedQuizCount);
         }
@@ -223,21 +224,4 @@ public class StudentDashboardDAO extends DBContext {
 
     }
 
-    public record DashboardData(
-            List<Course> learningCourses,
-            List<Course> recommendedCourses,
-            int completedCourseCount,
-            int completedLessonCount,
-            int completedLessonsThisWeek,
-            int passedQuizCount) {
-
-        public DashboardData {
-            learningCourses = List.copyOf(learningCourses);
-            recommendedCourses = List.copyOf(recommendedCourses);
-        }
-
-        public static DashboardData empty() {
-            return new DashboardData(List.of(), List.of(), 0, 0, 0, 0);
-        }
-    }
 }

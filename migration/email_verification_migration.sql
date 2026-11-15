@@ -44,12 +44,21 @@ END $$;
 DO $$
 DECLARE
     primary_key_name TEXT;
+    token_id_attnum SMALLINT;
 BEGIN
+    SELECT attnum
+    INTO token_id_attnum
+    FROM pg_attribute
+    WHERE attrelid = 'email_verification_token'::regclass
+      AND attname = 'token_id'
+      AND NOT attisdropped;
+
     SELECT conname
     INTO primary_key_name
     FROM pg_constraint
     WHERE conrelid = 'email_verification_token'::regclass
-      AND contype = 'p';
+      AND contype = 'p'
+      AND conkey <> ARRAY[token_id_attnum]::SMALLINT[];
 
     IF primary_key_name IS NOT NULL THEN
         EXECUTE format(
@@ -58,8 +67,16 @@ BEGIN
         );
     END IF;
 
-    ALTER TABLE email_verification_token
-        ADD CONSTRAINT email_verification_token_pkey PRIMARY KEY (token_id);
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conrelid = 'email_verification_token'::regclass
+          AND contype = 'p'
+          AND conkey = ARRAY[token_id_attnum]::SMALLINT[]
+    ) THEN
+        ALTER TABLE email_verification_token
+            ADD CONSTRAINT email_verification_token_pkey PRIMARY KEY (token_id);
+    END IF;
 END $$;
 
 ALTER TABLE email_verification_token

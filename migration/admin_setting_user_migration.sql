@@ -1,8 +1,22 @@
 --------------------------------------------------------------------------------
--- MIGRATION: Gộp ROLE + CATEGORY -> SETTING, thêm thông tin hồ sơ cho USER
--- Chạy 1 lần trên DB đang dùng (giữ nguyên dữ liệu cũ). PostgreSQL 14+
+-- LEGACY-ONLY MIGRATION: convert the old role/category tables to setting.
+-- Do not run on a fresh database or a database that already has public.setting.
+-- This intentionally removes the old role/category tables after conversion.
 --------------------------------------------------------------------------------
 BEGIN;
+
+DO $$
+BEGIN
+    IF to_regclass('public.setting') IS NOT NULL THEN
+        RAISE EXCEPTION
+            'Legacy migration refused: public.setting already exists; this database is already on the unified schema.';
+    END IF;
+
+    IF to_regclass('public.role') IS NULL OR to_regclass('public.category') IS NULL THEN
+        RAISE EXCEPTION
+            'Legacy migration requires both public.role and public.category.';
+    END IF;
+END $$;
 
 -- 1. Bảng setting
 CREATE TABLE IF NOT EXISTS setting
@@ -59,7 +73,8 @@ ALTER TABLE "user" ADD COLUMN IF NOT EXISTS avatar      BYTEA        NULL;
 ALTER TABLE "user" ADD COLUMN IF NOT EXISTS avatar_type VARCHAR(50)  NULL;
 
 -- 6. Xóa bảng cũ
-DROP TABLE IF EXISTS category CASCADE;
-DROP TABLE IF EXISTS role CASCADE;
+-- Fail and roll back if an unexpected dependency still uses either legacy table.
+DROP TABLE category;
+DROP TABLE role;
 
 COMMIT;

@@ -1,8 +1,10 @@
 -- Populate the existing lesson rows only. Run after lesson_content_video_migration.sql.
--- Each row is guarded by its ID and current course/module/lesson titles.
+-- Match by ID and titles; fill blank fields only so reruns preserve edited lesson content.
+BEGIN;
+
 UPDATE lesson AS lesson
-SET content = seed.content,
-    video_url = seed.video_url
+SET content = COALESCE(NULLIF(BTRIM(lesson.content), ''), seed.content),
+    video_url = COALESCE(NULLIF(BTRIM(lesson.video_url), ''), seed.video_url)
 FROM (
     VALUES
     (
@@ -112,4 +114,9 @@ WHERE lesson.lesson_id = seed.lesson_id
   AND lesson.course_id = course.course_id
   AND lesson.module_id = module.module_id
   AND lesson.title = seed.lesson_title
-RETURNING lesson.lesson_id;
+  AND (
+      NULLIF(BTRIM(lesson.content), '') IS NULL
+      OR NULLIF(BTRIM(lesson.video_url), '') IS NULL
+  );
+
+COMMIT;

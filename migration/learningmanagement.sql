@@ -6,43 +6,27 @@
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
--- 0. DỌN DẸP BẢNG CŨ (CLEANUP CẢ BẢNG MỚI LẪN BẢNG CŨ NẾU TỒN TẠI)
+-- 0. FRESH DATABASE GUARD
+-- This file initializes an empty database. Never drop existing LMS data here.
 --------------------------------------------------------------------------------
-DROP VIEW IF EXISTS users CASCADE;
+BEGIN;
 
-DROP TABLE IF EXISTS quiz_answer CASCADE;
-DROP TABLE IF EXISTS quiz_attempt CASCADE;
-DROP TABLE IF EXISTS answer_option CASCADE;
-DROP TABLE IF EXISTS question CASCADE;
-DROP TABLE IF EXISTS quiz_module CASCADE;
-DROP TABLE IF EXISTS quiz CASCADE;
-DROP TABLE IF EXISTS lesson_progress CASCADE;
-DROP TABLE IF EXISTS lesson CASCADE;
-DROP TABLE IF EXISTS module CASCADE;
-DROP TABLE IF EXISTS registration CASCADE;
-DROP TABLE IF EXISTS course CASCADE;
-DROP TABLE IF EXISTS category CASCADE;
-DROP TABLE IF EXISTS "user" CASCADE;
-DROP TABLE IF EXISTS role CASCADE;
-DROP TABLE IF EXISTS setting CASCADE;
+DO $$
+DECLARE
+    existing_objects TEXT;
+BEGIN
+    SELECT string_agg(table_name, ', ' ORDER BY table_name)
+    INTO existing_objects
+    FROM information_schema.tables
+    WHERE table_schema = current_schema()
+      AND table_type IN ('BASE TABLE', 'VIEW');
 
--- Dọn dẹp các bảng PascalCase từ phiên bản cũ (nếu có)
-DROP TABLE IF EXISTS Notifications CASCADE;
-DROP TABLE IF EXISTS QuizAnswers CASCADE;
-DROP TABLE IF EXISTS QuizQuestions CASCADE;
-DROP TABLE IF EXISTS QuizAttempts CASCADE;
-DROP TABLE IF EXISTS AnswerOptions CASCADE;
-DROP TABLE IF EXISTS Questions CASCADE;
-DROP TABLE IF EXISTS QuizModules CASCADE;
-DROP TABLE IF EXISTS Quizzes CASCADE;
-DROP TABLE IF EXISTS LessonProgress CASCADE;
-DROP TABLE IF EXISTS Lessons CASCADE;
-DROP TABLE IF EXISTS Modules CASCADE;
-DROP TABLE IF EXISTS Registrations CASCADE;
-DROP TABLE IF EXISTS CourseExperts CASCADE;
-DROP TABLE IF EXISTS Courses CASCADE;
-DROP TABLE IF EXISTS Users CASCADE;
-DROP TABLE IF EXISTS Roles CASCADE;
+    IF existing_objects IS NOT NULL THEN
+        RAISE EXCEPTION
+            'learningmanagement.sql only initializes an empty schema. Existing public objects: %',
+            existing_objects;
+    END IF;
+END $$;
 
 --------------------------------------------------------------------------------
 -- 1. SETTING (Gộp ROLE + CATEGORY thành một bảng cấu hình chung)
@@ -505,3 +489,5 @@ INSERT INTO quiz_attempt (user_id, quiz_id, score, submitted_at) VALUES
 INSERT INTO quiz_answer (attempt_id, question_id, option_id, is_correct) VALUES
 (1, 1, 2, TRUE),
 (1, 2, 5, TRUE);
+
+COMMIT;

@@ -5,18 +5,15 @@
 
 package com.lms.controller;
 
-import com.lms.model.CheckoutOrder;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
 /**
- * Kết thúc flow Checkout (phase hiện tại).
- * Phase sau: tạo URL VNPay/SePay từ CheckoutOrder rồi redirect cổng thanh toán.
+ * Backward-compatible redirect to the new payment information screen.
  */
 @WebServlet(urlPatterns = {"/payment/init"})
 public class PaymentInitServlet extends BaseServlet {
@@ -29,17 +26,11 @@ public class PaymentInitServlet extends BaseServlet {
             return;
         }
 
-        HttpSession session = request.getSession(false);
-        CheckoutOrder order = session != null
-                ? (CheckoutOrder) session.getAttribute(CheckoutOrder.SESSION_KEY)
-                : null;
-
-        if (order == null) {
+        String paymentId = request.getParameter("id");
+        if (paymentId == null || paymentId.isBlank()) {
             redirect(request, response, "/courses");
             return;
         }
-
-        request.setAttribute("order", order);
-        render(request, response, "course/payment_init");
+        redirect(request, response, "/payment/info?id=" + paymentId);
     }
 }

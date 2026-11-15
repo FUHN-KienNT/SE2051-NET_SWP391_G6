@@ -20,6 +20,9 @@ ALTER TABLE password_reset_token
     ADD COLUMN IF NOT EXISTS otp_code CHAR(6);
 
 ALTER TABLE password_reset_token
+    ADD COLUMN IF NOT EXISTS token_hash VARCHAR(64);
+
+ALTER TABLE password_reset_token
     ADD COLUMN IF NOT EXISTS failed_attempts SMALLINT NOT NULL DEFAULT 0;
 
 -- Older builds stored reset links; expire those rows before enabling code-based reset.
@@ -50,6 +53,16 @@ BEGIN
         ALTER TABLE password_reset_token
             ADD CONSTRAINT ck_password_reset_attempts
             CHECK (failed_attempts BETWEEN 0 AND 5);
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'ck_password_reset_token_hash'
+          AND conrelid = 'password_reset_token'::regclass
+    ) THEN
+        ALTER TABLE password_reset_token
+            ADD CONSTRAINT ck_password_reset_token_hash
+            CHECK (token_hash IS NULL OR token_hash ~ '^[0-9a-f]{64}$');
     END IF;
 END $$;
 

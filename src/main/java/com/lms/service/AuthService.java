@@ -117,7 +117,7 @@ public class AuthService {
         User user = new User();
         user.setFullName(userDTO.getFullName());
         user.setEmail(userDTO.getEmail());
-        user.setPassword(userDTO.getPassword());
+        user.setPassword(PasswordHasher.hash(userDTO.getPassword()));
         user.setRoleId(STUDENT_ROLE_ID);
         user.setStatus(PENDING_STATUS);
         return user;

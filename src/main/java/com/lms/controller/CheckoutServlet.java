@@ -5,15 +5,15 @@
 
 package com.lms.controller;
 
-import com.lms.model.CheckoutOrder;
 import com.lms.model.Course;
+import com.lms.model.PaymentOrder;
 import com.lms.model.User;
 import com.lms.service.CourseService;
+import com.lms.service.PaymentService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -24,7 +24,7 @@ import java.util.logging.Logger;
 /**
  * Course Checkout – chỉ khóa CÓ PHÍ.
  * GET  /courses/checkout?id=  → form tóm tắt
- * POST /courses/checkout      → PENDING_PAYMENT + session + redirect /payment/init
+ * POST /courses/checkout      → persist pending payment + redirect /payment/info
  *
  * Controller mỏng: authorize + parse → CourseService → set attribute / redirect.
  */
@@ -34,10 +34,12 @@ public class CheckoutServlet extends BaseServlet {
     private static final Logger LOGGER = Logger.getLogger(CheckoutServlet.class.getName());
 
     private CourseService courseService;
+    private PaymentService paymentService;
 
     @Override
     public void init() {
         courseService = new CourseService();
+        paymentService = new PaymentService();
     }
 
     @Override
@@ -96,7 +98,6 @@ public class CheckoutServlet extends BaseServlet {
 
         Long courseId = parseId(request.getParameter("courseId"));
         String paymentMethodRaw = request.getParameter("paymentMethod");
-        String voucherCode = request.getParameter("voucherCode");
 
         if (courseId == null) {
             redirect(request, response, "/courses");
@@ -105,35 +106,18 @@ public class CheckoutServlet extends BaseServlet {
 
         Optional<String> paymentMethodOpt = courseService.normalizePaymentMethod(paymentMethodRaw);
         if (paymentMethodOpt.isEmpty()) {
-            request.setAttribute("error", "Vui lòng chọn phương thức thanh toán (VNPay hoặc SePay).");
+            request.setAttribute("error", "Hiện tại hệ thống chỉ hỗ trợ thanh toán qua SePay.");
             doGetRestore(request, response, courseId);
             return;
         }
-        String paymentMethod = paymentMethodOpt.get();
 
         User user = getCurrentUser(request);
         try {
-            Course course = courseService.findPublishedCourseById(courseId).orElse(null);
-            if (course == null || course.isFree()) {
-                redirect(request, response, "/courses/detail?id=" + courseId);
-                return;
-            }
-
-            if (courseService.isAlreadyRegistered(user.getUserId(), courseId)) {
-                redirect(request, response, "/student/my-courses");
-                return;
-            }
-
-            long registrationId = courseService.createPendingPaymentRegistration(
-                    user.getUserId(), courseId);
-
-            CheckoutOrder order = courseService.buildCheckoutOrder(
-                    registrationId, course, paymentMethod, voucherCode);
-
-            HttpSession session = request.getSession();
-            session.setAttribute(CheckoutOrder.SESSION_KEY, order);
-
-            redirect(request, response, "/payment/init");
+            PaymentOrder payment = paymentService.createPendingPayment(user.getUserId(), courseId);
+            redirect(request, response, "/payment/info?id=" + payment.getPaymentId());
+        } catch (IllegalArgumentException e) {
+            request.setAttribute("error", e.getMessage());
+            doGetRestore(request, response, courseId);
         } catch (SQLException e) {
             LOGGER.log(Level.WARNING, "Checkout POST failed", e);
             request.setAttribute("error", "Không tạo được đăng ký. Vui lòng thử lại.");

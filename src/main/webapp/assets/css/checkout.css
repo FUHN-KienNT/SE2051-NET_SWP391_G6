@@ -187,6 +187,133 @@
     padding: 0.65rem 1rem;
 }
 
+.payment-info-course {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-bottom: 1rem;
+}
+
+.payment-info-course-icon,
+.online-payment-logo,
+.online-payment-method-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: #2563eb;
+    background: #eff6ff;
+    font-size: 1.25rem;
+    flex: 0 0 auto;
+}
+
+.payment-info-course-title {
+    color: #0f172a;
+    font-weight: 750;
+    line-height: 1.35;
+}
+
+.payment-info-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.payment-info-field span,
+.payment-result-meta span {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.payment-info-field strong,
+.payment-info-field code {
+    color: #0f172a;
+    overflow-wrap: anywhere;
+}
+
+.payment-info-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+}
+
+.payment-info-status small {
+    color: #64748b;
+}
+
+.online-payment-card {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.online-payment-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.online-payment-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px dashed #dbe3ee;
+}
+
+.online-payment-total span {
+    color: #64748b;
+}
+
+.online-payment-total strong {
+    color: #1d4ed8;
+    font-size: 1.4rem;
+}
+
+.online-payment-method {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.payment-result-card {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.payment-result-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    font-size: 1.8rem;
+}
+
+.payment-result-icon.success { color: #15803d; background: #dcfce7; }
+.payment-result-icon.pending { color: #b45309; background: #fef3c7; }
+.payment-result-icon.error { color: #b91c1c; background: #fee2e2; }
+
+.payment-result-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid #eef2f7;
+}
+
 /* Registration history */
 .reg-stat-card {
     background: #fff;
