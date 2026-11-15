@@ -25,8 +25,8 @@ public final class ConnectionManager {
             // Nếu sai mật khẩu (SQLState 28P01), tự động thử các mật khẩu phổ biến trong nhóm (123, 123456, postgres)
             if ("28P01".equals(e.getSQLState())) {
                 String[] fallbacks = "123".equals(CONFIG.password())
-                        ? new String[]{"123456", "postgres", "root", ""}
-                        : new String[]{"123", "123456", "postgres", ""};
+                        ? new String[]{"123", "postgres", "root", ""}
+                        : new String[]{"123", "123", "postgres", ""};
                 for (String altPass : fallbacks) {
                     if (altPass.equals(CONFIG.password())) continue;
                     try {

@@ -63,26 +63,17 @@
 
                         <div class="row g-3">
 
-                            <%-- Setting Type (Text Input) --%>
+                            <%-- Setting Type (Combo Box) --%>
                             <div class="col-md-6">
                                 <label for="settingType" class="form-label fw-semibold">
                                     Setting Type <span class="text-danger">*</span>
                                 </label>
-                                <input type="text" class="form-control" id="settingType" name="settingType"
-                                       list="settingTypeList"
-                                       value="<c:out value='${settingType}'/>"
-                                       placeholder="Nhập loại cấu hình (VD: ROLE, CATEGORY...)"
-                                       maxlength="30" required>
-                                <datalist id="settingTypeList">
-                                    <option value="ROLE">ROLE (Vai trò)</option>
-                                    <option value="CATEGORY">CATEGORY (Danh mục)</option>
-                                    <c:forEach items="${types}" var="t">
-                                        <c:if test="${t != 'ROLE' && t != 'CATEGORY'}">
-                                            <option value="${t}"></option>
-                                        </c:if>
-                                    </c:forEach>
-                                </datalist>
-                                <div class="form-text">Nhập loại cấu hình dạng văn bản (VD: ROLE, CATEGORY...).</div>
+                                <select class="form-select" id="settingType" name="settingType" required>
+                                    <option value="">-- Chọn loại cấu hình --</option>
+                                    <option value="CATEGORY" ${settingType == 'CATEGORY' ? 'selected' : ''}>CATEGORY (Danh mục khóa học)</option>
+                                    <option value="ROLE" ${settingType == 'ROLE' ? 'selected' : ''}>ROLE (Vai trò tài khoản)</option>
+                                </select>
+                                <div class="form-text">Chọn loại cấu hình (CATEGORY hoặc ROLE).</div>
                             </div>
 
                             <%-- Setting Name --%>
